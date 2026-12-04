@@ -22,5 +22,7 @@
   ],
   "supportUrl": "https://leftoffai.com/faq",
   "documentationUrl": "https://leftoffai.com/faq",
+  "privacyPolicyUrl": "https://leftoffai.com/privacy",
+  "termsOfServiceUrl": "https://leftoffai.com/terms",
   "icon": "./.claude-plugin/icon.png"
 }
