@@ -1,0 +1,383 @@
+// LEFTOFF_MANAGED — rewritten by `npx leftoff-ai init`. Network runs only after login.
+import { randomUUID } from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import { isUntouched, memoryPaths, TEMPLATES } from './engine.js'
+import {
+  CONFLICT_FILES,
+  DEFAULT_SYNC_URL,
+  MAX_CIPHERTEXT,
+  SYNC_FILES,
+  decryptText,
+  deriveKey,
+  encryptText,
+  hashContent,
+  parseClientKey,
+  planSync,
+} from '../lib/pro-core.js'
+
+const TEMPLATE_BY_NAME = {
+  'BRIEF.md': TEMPLATES.brief,
+  'DECISIONS.md': TEMPLATES.decisions,
+  'SESSIONS.md': TEMPLATES.sessions,
+  'NEXT.md': TEMPLATES.next,
+}
+
+function licensePath(root) {
+  return path.join(root, '.handoff', 'state', 'license.json')
+}
+
+function syncStatePath(root) {
+  return path.join(root, '.handoff', 'state', 'sync.json')
+}
+
+function projectPath(root) {
+  return path.join(root, '.handoff', 'project.json')
+}
+
+export function loadLicense(root) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(licensePath(root), 'utf8'))
+    if (!parsed?.key) return null
+    return parseClientKey(parsed.key)
+  } catch (error) {
+    if (error.code === 'LICENSE') throw error
+    return null
+  }
+}
+
+export function saveLicense(root, key) {
+  const parsed = parseClientKey(key)
+  fs.mkdirSync(path.dirname(licensePath(root)), { recursive: true })
+  fs.writeFileSync(licensePath(root), `${JSON.stringify({ key: key.trim() }, null, 2)}\n`)
+  return parsed
+}
+
+export function clearLicense(root) {
+  fs.rmSync(licensePath(root), { force: true })
+}
+
+function readSyncState(root) {
+  try {
+    return JSON.parse(fs.readFileSync(syncStatePath(root), 'utf8'))
+  } catch {
+    return { files: {} }
+  }
+}
+
+function writeSyncState(root, state) {
+  fs.mkdirSync(path.dirname(syncStatePath(root)), { recursive: true })
+  fs.writeFileSync(syncStatePath(root), `${JSON.stringify(state, null, 2)}\n`)
+}
+
+export function ensureProjectId(root) {
+  const file = projectPath(root)
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
+    if (typeof parsed.id === 'string' && /^[0-9a-f-]{36}$/i.test(parsed.id)) {
+      return { id: parsed.id, created: false }
+    }
+  } catch {
+    // Create one below.
+  }
+  const id = cryptoRandom()
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, `${JSON.stringify({ id }, null, 2)}\n`)
+  return { id, created: true }
+}
+
+function cryptoRandom() {
+  return randomUUID()
+}
+
+function readLocalFiles(root) {
+  const paths = memoryPaths(root)
+  return SYNC_FILES.map((name) => {
+    const key = name.replace(/\.md$/, '').toLowerCase()
+    const file = paths[key]
+    const exists = fs.existsSync(file)
+    const content = exists ? fs.readFileSync(file, 'utf8') : ''
+    const updatedAt = exists ? fs.statSync(file).mtime.toISOString() : new Date(0).toISOString()
+    const template = TEMPLATE_BY_NAME[name]
+    return {
+      name,
+      content,
+      updatedAt,
+      untouched: Boolean(template) && isUntouched(content, template),
+    }
+  })
+}
+
+function endpointFor(root, override) {
+  if (override) return String(override).replace(/\/$/, '')
+  if (process.env.LEFTOFF_SYNC_URL) return process.env.LEFTOFF_SYNC_URL.replace(/\/$/, '')
+  try {
+    const parsed = JSON.parse(fs.readFileSync(path.join(root, '.handoff', 'config.json'), 'utf8'))
+    if (typeof parsed.syncUrl === 'string' && /^https:\/\//.test(parsed.syncUrl)) {
+      return parsed.syncUrl.replace(/\/$/, '')
+    }
+  } catch {
+    // Use the hosted default.
+  }
+  return DEFAULT_SYNC_URL
+}
+
+function autoSyncEnabled(root) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(path.join(root, '.handoff', 'config.json'), 'utf8'))
+    return parsed.autoSync === true
+  } catch {
+    return false
+  }
+}
+
+async function request(url, { method, credential, body, timeout, fetchImpl }) {
+  const fetcher = fetchImpl || globalThis.fetch
+  if (typeof fetcher !== 'function') {
+    const error = new Error('This Node runtime has no fetch.')
+    error.code = 'SYNC'
+    throw error
+  }
+  const response = await fetcher(url, {
+    method,
+    headers: {
+      authorization: `Bearer ${credential}`,
+      'content-type': 'application/json',
+    },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(timeout || 8000),
+  })
+  const text = await response.text()
+  let payload = {}
+  if (text) {
+    try {
+      payload = JSON.parse(text)
+    } catch {
+      payload = {}
+    }
+  }
+  if (response.status === 401) {
+    const error = new Error('The license key was rejected. Log in with a current Pro key.')
+    error.code = 'LICENSE'
+    throw error
+  }
+  if (!response.ok) {
+    const error = new Error(payload.error ? `Sync failed (${payload.error}).` : `Sync failed (${response.status}).`)
+    error.code = 'SYNC'
+    throw error
+  }
+  return payload
+}
+
+function decryptRemote(files, key) {
+  return (files || []).map((file) => {
+    let content
+    try {
+      content = decryptText(file, key)
+    } catch {
+      const error = new Error('Could not decrypt the synced notes. This license key does not match the one that wrote them.')
+      error.code = 'SYNC'
+      throw error
+    }
+    return { name: file.name, content, updatedAt: file.updatedAt }
+  })
+}
+
+function remember(state, name, content, updatedAt) {
+  state.files[name] = { hash: hashContent(content), updatedAt }
+}
+
+function writeConflict(root, name, content) {
+  const dir = path.join(root, '.handoff', 'conflicts')
+  fs.mkdirSync(dir, { recursive: true })
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+  const base = name.replace(/\.md$/, '')
+  const dest = path.join(dir, `${base}-${stamp}.md`)
+  fs.writeFileSync(dest, content.endsWith('\n') ? content : `${content}\n`)
+  return path.relative(root, dest).split(path.sep).join('/')
+}
+
+function applyPull(root, plan) {
+  const notes = []
+  const paths = memoryPaths(root)
+  for (const conflict of plan.conflicts) {
+    if (!CONFLICT_FILES.has(conflict.name)) continue
+    const saved = writeConflict(root, conflict.name, conflict.content)
+    notes.push(`kept the other copy at ${saved}`)
+  }
+  for (const file of plan.pull) {
+    const key = file.name.replace(/\.md$/, '').toLowerCase()
+    const dest = paths[key]
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.writeFileSync(dest, file.content)
+    const when = new Date(file.updatedAt)
+    if (!Number.isNaN(when.getTime())) fs.utimesSync(dest, when, when)
+    notes.push(`pulled ${file.name}`)
+  }
+  return notes
+}
+
+export async function pullSync(root, options = {}) {
+  const license = options.license || loadLicense(root)
+  if (!license) {
+    const error = new Error('Not logged in. Run login with a Pro license key. No request was sent.')
+    error.code = 'LICENSE'
+    throw error
+  }
+  const project = ensureProjectId(root)
+  const endpoint = endpointFor(root, options.endpoint)
+  const payload = await request(`${endpoint}?project=${encodeURIComponent(project.id)}`, {
+    method: 'GET',
+    credential: license.credential,
+    timeout: options.timeout,
+    fetchImpl: options.fetchImpl,
+  })
+  const remote = decryptRemote(payload.files, deriveKey(license.enc))
+  const plan = planSync({
+    localFiles: readLocalFiles(root),
+    remoteFiles: remote,
+    synced: readSyncState(root),
+  })
+  const notes = applyPull(root, plan)
+  const state = readSyncState(root)
+  const remoteByName = new Map(remote.map((file) => [file.name, file]))
+  for (const file of plan.pull) remember(state, file.name, file.content, file.updatedAt)
+  for (const file of plan.skip) {
+    const remoteFile = remoteByName.get(file.name)
+    if (remoteFile) remember(state, file.name, remoteFile.content, remoteFile.updatedAt)
+  }
+  writeSyncState(root, state)
+  if (project.created) notes.unshift('created .handoff/project.json — commit it so other machines sync this repo')
+  if (!notes.length) notes.push('already up to date')
+  if (plan.push.length) notes.push(`${plan.push.length} local file${plan.push.length === 1 ? '' : 's'} still need sync push`)
+  return { notes, project }
+}
+
+export async function pushSync(root, options = {}) {
+  const license = options.license || loadLicense(root)
+  if (!license) {
+    const error = new Error('Not logged in. Run login with a Pro license key. No request was sent.')
+    error.code = 'LICENSE'
+    throw error
+  }
+  const project = ensureProjectId(root)
+  const endpoint = endpointFor(root, options.endpoint)
+  const payload = await request(`${endpoint}?project=${encodeURIComponent(project.id)}`, {
+    method: 'GET',
+    credential: license.credential,
+    timeout: options.timeout,
+    fetchImpl: options.fetchImpl,
+  })
+  const key = deriveKey(license.enc)
+  const remote = decryptRemote(payload.files, key)
+  const localFiles = readLocalFiles(root)
+  const plan = planSync({ localFiles, remoteFiles: remote, synced: readSyncState(root) })
+  const notes = []
+  for (const conflict of plan.conflicts) {
+    if (!plan.push.some((file) => file.name === conflict.name)) continue
+    const saved = writeConflict(root, conflict.name, conflict.content)
+    notes.push(`kept the other copy at ${saved}`)
+  }
+  if (plan.push.length) {
+    const files = plan.push.map((file) => {
+      const sealed = encryptText(file.content, key)
+      if (sealed.ciphertext.length > MAX_CIPHERTEXT) {
+        const error = new Error(`${file.name} is too large to sync. Shorten it and try again.`)
+        error.code = 'SYNC'
+        throw error
+      }
+      return { name: file.name, updatedAt: file.updatedAt, ...sealed }
+    })
+    const result = await request(`${endpoint}?project=${encodeURIComponent(project.id)}`, {
+      method: 'PUT',
+      credential: license.credential,
+      body: { files },
+      timeout: options.timeout,
+      fetchImpl: options.fetchImpl,
+    })
+    const state = readSyncState(root)
+    for (const file of plan.push) {
+      if ((result.kept || []).includes(file.name)) {
+        notes.push(`left ${file.name} on the server (it is newer); run sync pull`)
+      } else {
+        remember(state, file.name, file.content, file.updatedAt)
+        notes.push(`pushed ${file.name}`)
+      }
+    }
+    writeSyncState(root, state)
+  }
+  for (const file of plan.pull) notes.push(`${file.name} is newer on the other machine; run sync pull`)
+  if (project.created) notes.unshift('created .handoff/project.json — commit it so other machines sync this repo')
+  if (!notes.length) notes.push('nothing to push')
+  return { notes, project }
+}
+
+export async function runProCommand(root, command, flags = {}, io = {}) {
+  const log = io.log || ((message) => process.stdout.write(`${message}\n`))
+  const warn = io.warn || ((message) => process.stderr.write(`${message}\n`))
+  const options = { fetchImpl: io.fetchImpl, endpoint: io.endpoint, timeout: io.timeout }
+  try {
+    if (command === 'login') {
+      const key = flags._?.[1]
+      if (!key) {
+        warn('Usage: login <license-key>')
+        return 1
+      }
+      saveLicense(root, key)
+      const project = ensureProjectId(root)
+      log('Logged in on this machine. The server checks the signature when you sync.')
+      if (project.created) log('Created .handoff/project.json. Commit it so other machines sync this repo.')
+      log('Sync with `sync push` or `sync pull`. Set "autoSync": true in .handoff/config.json to sync from the hooks.')
+      return 0
+    }
+    if (command === 'logout') {
+      clearLicense(root)
+      log('Removed the license from this machine. Notes already here stay here.')
+      return 0
+    }
+    if (command === 'sync') {
+      const action = flags._?.[1] || 'both'
+      if (!loadLicense(root)) {
+        warn('Not logged in. Run login with a Pro license key. No request was sent.')
+        return 1
+      }
+      if (action === 'pull') {
+        const result = await pullSync(root, options)
+        for (const note of result.notes) log(note)
+        return 0
+      }
+      if (action === 'push') {
+        const result = await pushSync(root, options)
+        for (const note of result.notes) log(note)
+        return 0
+      }
+      if (action !== 'both') {
+        warn('Usage: sync [push|pull]')
+        return 1
+      }
+      const pulled = await pullSync(root, options)
+      const pushed = await pushSync(root, options)
+      for (const note of [...pulled.notes, ...pushed.notes]) log(note)
+      return 0
+    }
+  } catch (error) {
+    if (error.code === 'LICENSE' || error.code === 'SYNC' || error.name === 'TimeoutError') {
+      warn(error.name === 'TimeoutError' ? 'Sync timed out.' : error.message)
+      return 1
+    }
+    throw error
+  }
+  return null
+}
+
+export async function maybeAutoSync(root, mode) {
+  if (mode !== 'session-start' && mode !== 'stop') return
+  if (!autoSyncEnabled(root)) return
+  if (!loadLicense(root)) return
+  try {
+    if (mode === 'session-start') await pullSync(root, { timeout: 8000 })
+    else await pushSync(root, { timeout: 8000 })
+  } catch (error) {
+    process.stderr.write(`leftoff sync: ${error.message}\n`)
+  }
+}

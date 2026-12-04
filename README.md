@@ -1,0 +1,217 @@
+# leftoff
+
+**Shared project memory in the repo — where we left off, for the whole team.** Works with Claude Code, Cursor / Grok Build and any agent tool.
+
+[Website](https://leftoffai.com) · [GitHub](https://github.com/Leftoff/leftoff) · [npm](https://www.npmjs.com/package/leftoff-ai) · [FAQ](https://leftoffai.com/faq) · MIT licensed
+
+```bash
+npx leftoff-ai init
+```
+
+Leftoff is shared project memory that lives in the repo. You commit the handoff with the code, so the whole team has the same notes. The same files work in Claude Code, Cursor / Grok Build, and other agent tools at once. It is a clear record of where you left off.
+
+Claude Code's auto memory is private to your machine and to Claude. Leftoff's handoff lives in the repo, is shared through git, and works across tools. They can be used together. Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and `/leftoff` command work the same as in Cursor.
+
+No account. No API key. No network. After `init`, it works offline on macOS, Linux, and Windows.
+
+The npm package is `leftoff-ai`. The command is still `leftoff`. From a checkout of this repo, `node bin/leftoff.js` runs the same CLI.
+
+## 30-second quickstart
+
+```bash
+npx leftoff-ai init
+```
+
+From a checkout, before or instead of the registry copy:
+
+```bash
+node bin/leftoff.js init
+```
+
+Commit the `.handoff` markdown. Open the repo in Claude Code or Cursor / Grok Build. The next session reads `NEXT.md` first.
+
+When you are done, either tell the agent to hand off, run `/leftoff`, or save it yourself:
+
+```bash
+npx leftoff-ai save --did "Auth middleware" --next "Add refresh tokens"
+npx leftoff-ai status
+```
+
+## Demo flow
+
+This is the whole product, short enough to record.
+
+```text
+$ npx leftoff-ai init
+created   .handoff/BRIEF.md
+created   .handoff/DECISIONS.md
+created   .handoff/SESSIONS.md
+created   .handoff/NEXT.md
+wired     CLAUDE.md, SessionStart, Stop, PreCompact, and /leftoff
+wired     Cursor / Grok Build rule, hooks, and /leftoff
+
+$ npx leftoff-ai save --did "Auth middleware" --next "Add refresh tokens"
+saved     .handoff/SESSIONS.md
+updated   .handoff/NEXT.md
+
+$ npx leftoff-ai status
+NEXT.md        12 lines     fresh · just now
+BRIEF.md       18 lines     untouched
+SESSIONS.md    1 entry      fresh · just now
+Overall  fresh
+```
+
+Open the repo in Claude Code, Cursor / Grok Build, or another agent. It should know the next step is refresh tokens, from the notes in the repo.
+
+## What init creates
+
+```text
+.handoff/
+  BRIEF.md            what this repo is
+  DECISIONS.md        choices already made
+  SESSIONS.md         the last few sessions
+  NEXT.md             start here next time
+  config.json         caps and nudge switches
+  leftoff.mjs         offline status, save, and tidy
+  hooks/              node scripts the agents run
+  archive/            older notes, not loaded into context
+  state/              gitignored hook bookkeeping
+.cursor/rules/leftoff.mdc
+.cursor/hooks.json
+.cursor/commands/leftoff.md
+.cursor/rules/leftoff-snapshot.mdc   generated at session start, gitignored
+.claude/settings.json
+.claude/commands/leftoff.md
+CLAUDE.md             a marked section, appended
+.gitignore            two generated paths, appended
+```
+
+`init` is safe to re-run.
+
+- Memory files are created only if they are missing. A brief you already edited is never replaced.
+- `CLAUDE.md`, `.gitignore`, and the JSON settings files are merged. Your text and your other hooks stay.
+- The blocks between `leftoff` markers are ours. Init rewrites those blocks so the instructions can improve. Everything outside them is kept.
+- If a file we would have created is already yours and has no leftoff marker, init leaves it alone and says so.
+- Invalid JSON is left untouched. JSON with comments is rewritten, and the original is copied once to `*.leftoff-backup`.
+
+## How Claude Code picks it up
+
+`CLAUDE.md` holds the standing instructions. The facts themselves are injected by hooks in `.claude/settings.json`, because they change every session:
+
+- `SessionStart` (startup, resume, clear, compact, and fork) puts a capped copy of the memory into context, including after compaction.
+- `Stop` blocks the turn once per session when the worktree changed and `.handoff` did not. Claude keeps going long enough to write the notes, then stops.
+- `PreCompact` does the same once before context is summarized. If the notes are already current, the hook instead tells the summary to keep them.
+
+`/leftoff` lives at `.claude/commands/leftoff.md`.
+
+The hook scripts are `.mjs` files under `.handoff/hooks`, so they run with `node` even when the repo itself is CommonJS. They do not import the package and do not need a network.
+
+Cursor / Grok Build can also load `.claude/settings.json` when third-party config import is on. The hooks claim a per-session lock, so a double fire does not inject the memory twice or nag twice.
+
+## How Cursor / Grok Build picks it up
+
+Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and `/leftoff` command work the same as in Cursor.
+
+`.cursor/rules/leftoff.mdc` is `alwaysApply: true`, so every chat is told to read the four memory files before exploring the repo, and to update them when a task finishes or you say to hand off.
+
+`.cursor/hooks.json` adds three hooks:
+
+- `sessionStart` refreshes a gitignored snapshot rule, `.cursor/rules/leftoff-snapshot.mdc`. Some Cursor builds drop `additional_context` from `sessionStart`. The snapshot is the copy that still lands in the prompt. If it disagrees with `.handoff`, the files win.
+- `stop` sends one follow-up per conversation, and only after git shows real edits that were not written back to `.handoff`. `loop_limit` is 1.
+- `preCompact` tells you when memory is stale. Cursor cannot block compaction from this hook.
+
+`/leftoff` is a project command in `.cursor/commands/leftoff.md`.
+
+Cloud agents do not run `sessionStart`. They still get the always-on rule, which tells them to read the files.
+
+## Commands
+
+```bash
+npx leftoff-ai init
+node .handoff/leftoff.mjs status [--json]
+node .handoff/leftoff.mjs save --did "what changed" --next "what is next"
+node .handoff/leftoff.mjs handoff --did "what changed"   # same as save
+node .handoff/leftoff.mjs tidy                            # rotate logs past the cap
+```
+
+`status`, `save`, and `tidy` live in the repo after init, so they work when `npx` did not put a `leftoff` command on your PATH, and they work offline. `npx leftoff-ai status` is the same program when you would rather not use the local file. `leftoff` and `leftoff-ai` do the same thing if you installed the package.
+
+`save` flags:
+
+| Flag | Effect |
+| --- | --- |
+| `--did` | Session note. Omit it if you only want to update the plan or record a decision. |
+| `--title` | Heading. Defaults to `--did`. |
+| `--next`, `--blocked`, `--dont` | Repeatable. Replaces that section of `NEXT.md`. |
+| `--files` | Repeatable. Stored on the session entry. |
+| `--decision`, `--why`, `--rejected` | One decision, prepended to `DECISIONS.md`. |
+| `--cwd` | Project directory. Defaults to the current directory. |
+
+Times written by `save` are UTC. Headings start with `YYYY-MM-DD HH:mm` so rotation can sort them.
+
+## Keeping it small
+
+| File | Cap |
+| --- | --- |
+| `NEXT.md` | 40 lines. Current plan only. |
+| `BRIEF.md` | 100 lines. No code samples. |
+| `DECISIONS.md` | 15 full entries, newest first. |
+| `SESSIONS.md` | 8 full entries, newest first. |
+
+`save`, `tidy`, and the session-start hook move older entries into `.handoff/archive` as one line each. The archive is not injected. The hook bundle sent to Claude is capped at 8,000 characters, under Claude Code's 10,000-character context limit. `status` says when a file is over its cap, and whether memory is untouched, fresh (under 2 days), aging, or stale (14 days or more).
+
+Turn the automatic nudge off in `.handoff/config.json` if you only want the explicit `/leftoff` command. Init will not overwrite that file once it exists.
+
+```json
+{
+  "sessionLimit": 8,
+  "decisionLimit": 15,
+  "contextBudget": 8000,
+  "stopNudge": true,
+  "compactNudge": true,
+  "autoSync": false
+}
+```
+
+## What this does not do
+
+- Neither tool can make the model write files after the session has already ended. The automatic update runs at the end of a turn where files changed, and again before compaction. If you want a guaranteed note, run `/leftoff` or `node .handoff/leftoff.mjs save`.
+- Cursor / Grok Build's `sessionStart` hook does not run for cloud agents, and on some desktop surfaces its `additional_context` is dropped. The always-on rule and the snapshot cover those cases.
+- Two sessions that end together can overwrite `NEXT.md` in git. Pro sync keeps a conflict copy when that happens across machines. There is no line-by-line merge.
+- Memory is plain markdown in the repo. Do not put secrets in it. Anything you commit, the next clone gets.
+
+## Pro sync
+
+Pro copies the four memory files between machines without putting them on a server in the clear. The free commands (`status`, `save`, `tidy`, and the hooks while you are logged out) never open a network connection.
+
+```bash
+npx leftoff-ai login <license-key>
+npx leftoff-ai sync push
+npx leftoff-ai sync pull
+```
+
+`node .handoff/leftoff.mjs login` does the same thing after `init` from this version. On a checkout created by 0.1.1, run `npx leftoff-ai init` once so that local script learns `login`. `sync` with no extra word pulls, then pushes. The first sync writes `.handoff/project.json`. Commit that file so the other machine joins the same project. The license stays in `.handoff/state/`, which is gitignored.
+
+Each file is encrypted on your machine with a key derived from the license. The sync API stores ciphertext, a timestamp, and the license id. A newer timestamp wins. For `NEXT.md` and `SESSIONS.md`, the copy that lost is saved under `.handoff/conflicts/` so you can still read it. `BRIEF.md` and `DECISIONS.md` are last-writer-wins with no extra copy.
+
+Set `"autoSync": true` in `.handoff/config.json` to pull when a session starts and push when it stops. If you are not logged in, the hooks still do not call the network. `logout` removes the key from this machine and leaves the notes in place.
+
+A license key is three dot-separated parts: a payload, an HMAC signature, and an encryption secret. The server checks the signature and never needs the encryption secret. Production keys are issued by a signed Stripe webhook after checkout and shown on the thanks page. For a local key, set `LEFTOFF_LICENSE_SECRET` and run `node scripts/dev-license.mjs`. Point the CLI at a dev API with `LEFTOFF_SYNC_URL` or `"syncUrl"` in `.handoff/config.json`. The default API is `https://leftoffai.com/api/sync`.
+
+Deploying the API means deploying this repository to the Netlify site, not the npm package. The static zip of the landing page does not include the functions. Set `LEFTOFF_LICENSE_SECRET` and `STRIPE_WEBHOOK_SECRET` in the Netlify UI. Leave `LEFTOFF_DEV_KEYS` unset on that site. The webhook secret is the `whsec_...` value for `https://leftoffai.com/api/stripe/webhook`.
+
+## Develop
+
+Node 18 or newer.
+
+```bash
+npm install
+npm test
+npm run site
+```
+
+The site is a static page in `site/`. `npm run site` serves it at <http://127.0.0.1:47321>. `npm run site:build` writes `dist-site/` for any static host.
+
+## License
+
+MIT. The type on the landing page (Fraunces, Inter, JetBrains Mono) is SIL Open Font License. Copies of those licenses are in `site/fonts/`.

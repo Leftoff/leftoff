@@ -1,0 +1,26 @@
+{
+  "name": "leftoff",
+  "displayName": "Leftoff",
+  "version": "0.2.0",
+  "description": "Shared project memory in the repo: where we left off, for the whole team. Set up Leftoff, save a handoff and check freshness from Claude Code.",
+  "author": {
+    "name": "Leftoff",
+    "email": "support@leftoffai.com",
+    "url": "https://leftoffai.com"
+  },
+  "homepage": "https://leftoffai.com",
+  "repository": "https://github.com/Leftoff/leftoff",
+  "license": "MIT",
+  "keywords": [
+    "leftoff",
+    "project-memory",
+    "handoff",
+    "shared-memory",
+    "claude-code",
+    "cursor",
+    "grok-build"
+  ],
+  "supportUrl": "https://leftoffai.com/faq",
+  "documentationUrl": "https://leftoffai.com/faq",
+  "icon": "./.claude-plugin/icon.png"
+}

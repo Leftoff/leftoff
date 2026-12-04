@@ -1,0 +1,21 @@
+// LEFTOFF_MANAGED — rewritten by `npx leftoff-ai init`. Limits live in .handoff/config.json.
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { handleHook, readStdin } from './engine.js'
+import { maybeAutoSync } from './pro.js'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+const mode = process.argv[2]
+
+if (mode === 'session-start' || mode === 'stop' || mode === 'precompact') {
+  readStdin()
+    .then(async (input) => {
+      await maybeAutoSync(root, mode)
+      const { body } = handleHook(mode, input, { root })
+      process.stdout.write(body)
+    })
+    .catch((error) => {
+      process.stderr.write(`leftoff: ${error.message}\n`)
+      process.stdout.write('{}\n')
+    })
+}

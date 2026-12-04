@@ -1,0 +1,130 @@
+// LEFTOFF_MANAGED — rewritten by `npx leftoff-ai init`. Runs offline. No global install.
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { INIT_CMD, LOCAL_CMD, applySave, formatStatus, inspectMemory, tidyMemory } from './hooks/engine.mjs'
+import { runProCommand } from './hooks/pro.mjs'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+
+const HELP = `leftoff
+Project memory for this repo. No global install and no network.
+
+Usage
+  ${LOCAL_CMD} status [--json]
+  ${LOCAL_CMD} save --did "what changed" --next "what is next"
+  ${LOCAL_CMD} handoff --did "what changed"
+  ${LOCAL_CMD} tidy
+  ${LOCAL_CMD} login <license-key>
+  ${LOCAL_CMD} logout
+  ${LOCAL_CMD} sync
+  ${LOCAL_CMD} sync push
+  ${LOCAL_CMD} sync pull
+
+Pro sync talks to the network only after login. status, save, and tidy never do.
+
+save flags
+  --did <text>         session note
+  --title <text>       short heading; defaults to --did
+  --next <text>        repeatable; replaces the Now list
+  --blocked <text>     repeatable; replaces Blocked
+  --dont <text>        repeatable; replaces Don't redo
+  --files <text>       repeatable; files touched
+  --decision <text>    decision title
+  --why <text>         why that decision
+  --rejected <text>    what you did not pick
+
+Refresh the wiring with \`${INIT_CMD} init\`.
+`
+
+function parseArgs(argv) {
+  const flags = { _: [] }
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i]
+    if (arg === '--') {
+      flags._.push(...argv.slice(i + 1))
+      break
+    }
+    if (arg.startsWith('--')) {
+      const body = arg.slice(2)
+      const eq = body.indexOf('=')
+      if (eq !== -1) pushFlag(flags, body.slice(0, eq), body.slice(eq + 1))
+      else if (argv[i + 1] != null && !argv[i + 1].startsWith('--')) pushFlag(flags, body, argv[++i])
+      else flags[body] = true
+    } else if (arg.startsWith('-') && arg.length === 2) flags[arg.slice(1)] = true
+    else flags._.push(arg)
+  }
+  return flags
+}
+
+function pushFlag(flags, key, value) {
+  if (flags[key] == null) flags[key] = value
+  else if (Array.isArray(flags[key])) flags[key].push(value)
+  else flags[key] = [flags[key], value]
+}
+
+function asList(value) {
+  if (value == null || value === true) return []
+  return Array.isArray(value) ? value.map(String) : [String(value)]
+}
+
+async function main() {
+  const flags = parseArgs(process.argv.slice(2))
+  const log = (message) => process.stdout.write(`${message}\n`)
+  const warn = (message) => process.stderr.write(`${message}\n`)
+  if (flags.help || flags.h || flags._.length === 0) {
+    log(HELP.trimEnd())
+    return 0
+  }
+  const command = flags._[0]
+  try {
+    if (command === 'login' || command === 'logout' || command === 'sync') {
+      return await runProCommand(root, command, flags, { log, warn })
+    }
+    if (command === 'init') {
+      warn(`Wiring comes from the package. Run \`${INIT_CMD} init\`.`)
+      return 1
+    }
+    if (command === 'status') {
+      const report = inspectMemory(root)
+      if (flags.json) log(JSON.stringify(report, null, 2))
+      else log(formatStatus(report).trimEnd())
+      return report.initialized ? 0 : 1
+    }
+    if (command === 'tidy') {
+      const notes = tidyMemory(root)
+      if (!notes.length) log('Memory is already within the caps.')
+      else for (const note of notes) log(note)
+      return 0
+    }
+    if (command === 'save' || command === 'handoff') {
+      const result = applySave(root, {
+        did: typeof flags.did === 'string' ? flags.did : '',
+        title: typeof flags.title === 'string' ? flags.title : '',
+        next: asList(flags.next),
+        blocked: asList(flags.blocked),
+        dont: asList(flags.dont),
+        files: asList(flags.files),
+        decision: typeof flags.decision === 'string' ? flags.decision : '',
+        why: typeof flags.why === 'string' ? flags.why : '',
+        rejected: typeof flags.rejected === 'string' ? flags.rejected : '',
+      })
+      for (const note of result.notes) log(note)
+      return 0
+    }
+  } catch (error) {
+    if (error.code === 'NOT_INIT' || error.code === 'USAGE') {
+      warn(error.message)
+      return 1
+    }
+    throw error
+  }
+  warn(`Unknown command \`${command}\`. See \`${LOCAL_CMD} --help\`.`)
+  return 1
+}
+
+main().then((code) => {
+  process.exit(code)
+}).catch((error) => {
+  process.stderr.write(`leftoff: ${error.message}\n`)
+  process.exit(1)
+})

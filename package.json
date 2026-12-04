@@ -1,0 +1,46 @@
+{
+  "name": "leftoff-ai",
+  "version": "0.2.0",
+  "description": "Shared project memory in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit the handoff with the code.",
+  "type": "module",
+  "bin": {
+    "leftoff": "./bin/leftoff.js",
+    "leftoff-ai": "./bin/leftoff.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "site": "vite --host 127.0.0.1 --port 47321 --strictPort",
+    "site:build": "vite build"
+  },
+  "keywords": [
+    "claude-code",
+    "cursor",
+    "grok-build",
+    "ai-agents",
+    "context",
+    "memory"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Leftoff/leftoff.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Leftoff/leftoff/issues"
+  },
+  "homepage": "https://leftoffai.com/",
+  "dependencies": {
+    "@netlify/blobs": "^8.2.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
+  }
+}

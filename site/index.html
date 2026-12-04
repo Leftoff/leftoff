@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Leftoff — Shared project memory in the repo</title>
+    <meta name="description" content="A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://leftoffai.com/" />
+    <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
+    <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
+    <meta name="application-name" content="Leftoff" />
+    <meta name="author" content="Leftoff" />
+    <meta name="keywords" content="shared project memory, Claude Code, Cursor, Grok Build, in-repo handoff, AI coding context handoff, project memory, leftoff-ai" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Leftoff" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Leftoff — Shared project memory in the repo" />
+    <meta property="og:description" content="A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off." />
+    <meta property="og:url" content="https://leftoffai.com/" />
+    <meta property="og:image" content="https://leftoffai.com/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Leftoff — Shared project memory in the repo" />
+    <meta name="twitter:description" content="A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off." />
+    <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
+    <meta name="twitter:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
+    <meta name="theme-color" content="#e7e1d6" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="./fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "VideoObject",
+      "@id": "https://leftoffai.com/#demo-video",
+      "name": "Leftoff in 28 seconds",
+      "description": "A short walkthrough of Leftoff. Init writes a handoff into the repo, a session ends with the plan in NEXT.md, and Claude Code, Cursor / Grok Build, and other agents pick up where the team left off.",
+      "thumbnailUrl": [
+        "https://leftoffai.com/media/leftoff-demo-poster.jpg",
+        "https://leftoffai.com/media/leftoff-demo-poster.webp"
+      ],
+      "contentUrl": "https://leftoffai.com/media/leftoff-demo.mp4",
+      "embedUrl": "https://leftoffai.com/#demo",
+      "uploadDate": "2026-12-04",
+      "duration": "PT28S"
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://leftoffai.com/#org",
+      "name": "Leftoff",
+      "url": "https://leftoffai.com/",
+      "logo": "https://leftoffai.com/icon-512.png"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://leftoffai.com/#website",
+      "url": "https://leftoffai.com/",
+      "name": "Leftoff",
+      "description": "A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://leftoffai.com/#org"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://leftoffai.com/#app",
+      "name": "Leftoff",
+      "alternateName": [
+        "leftoff-ai",
+        "Leftoff AI"
+      ],
+      "url": "https://leftoffai.com/",
+      "image": "https://leftoffai.com/og.jpg",
+      "description": "A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "AI coding tools",
+      "operatingSystem": "macOS, Linux, Windows",
+      "softwareRequirements": "Node.js 18 or later",
+      "softwareVersion": "0.2.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
+      "installUrl": "https://www.npmjs.com/package/leftoff-ai",
+      "isAccessibleForFree": true,
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Leftoff CLI",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock"
+        },
+        {
+          "@type": "Offer",
+          "name": "Leftoff Pro: Founding Member",
+          "description": "Lifetime Leftoff Pro. $49 once, early supporter price. Encrypted cross-machine sync today, more Pro features as they ship.",
+          "price": "49.00",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00"
+        }
+      ],
+      "featureList": [
+        "Shared in-repo handoff for Claude Code, Cursor / Grok Build, and other agent tools",
+        "In-repo session handoff (NEXT, BRIEF, DECISIONS, SESSIONS)",
+        "Automatic read on session start and write-back on stop or compact",
+        "Works offline after npx leftoff-ai init",
+        "No account and no API key",
+        "Leftoff Pro: encrypted cross-machine sync (Founding Member, $49 lifetime)"
+      ],
+      "sameAs": [
+        "https://www.npmjs.com/package/leftoff-ai"
+      ],
+      "author": {
+        "@id": "https://leftoffai.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://leftoffai.com/#webpage",
+      "url": "https://leftoffai.com/",
+      "name": "Leftoff — Shared project memory in the repo",
+      "description": "A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off.",
+      "isPartOf": {
+        "@id": "https://leftoffai.com/#website"
+      },
+      "about": {
+        "@id": "https://leftoffai.com/#app"
+      },
+      "primaryImageOfPage": "https://leftoffai.com/og.jpg"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://leftoffai.com/#faq",
+      "url": "https://leftoffai.com/",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Leftoff?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Leftoff is a shared project handoff that lives in the repository. You commit it with the code, so the whole team has the same notes. Claude Code, Cursor / Grok Build, and other agent tools read and update those files. It is a clear record of where you left off, and it can sit alongside a tool's own private memory."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Claude Code already has memory, why use Leftoff?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Claude's auto memory is private to your machine and to Claude, while Leftoff's handoff lives in the repo, is shared with your team through git, and works across tools. They can be used together."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Claude Code keep memory between sessions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Init wires CLAUDE.md plus SessionStart, Stop, and PreCompact hooks. Claude Code injects a capped copy of the memory when a session starts, resumes, or compacts, and it nudges a write-back when the worktree changed. You can also run /leftoff or node .handoff/leftoff.mjs save."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Cursor memory work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "npx leftoff-ai init adds a Cursor rule and hooks. A new chat is told to read the .handoff files before exploring the repo. When the work finishes, or when you run /leftoff, the agent writes the memory back so the next session keeps your AI coding context. Cursor / Grok Build uses those same .cursor files."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work with Grok Build?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and /leftoff command work the same as in Cursor."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where are the files, and is my code private?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Memory lives as markdown in .handoff/ inside the repo: NEXT.md, BRIEF.md, DECISIONS.md, and SESSIONS.md. The free CLI needs no account and no API key, and it works offline after init. Nothing is uploaded unless you turn on Pro sync. Do not put secrets in the notes; anything you commit travels with the repo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Leftoff free? What is Pro?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today; the server stores ciphertext only. More Pro features ship to Founding Members as they land."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I get a refund on Leftoff Pro?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Email support@leftoffai.com within 14 days if you want a refund."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+</head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="nav">
+      <a class="wordmark" href="#top">
+        <svg class="logo-mark" viewBox="-4 -4 216 298" width="21" height="29" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="leftoffNavGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#BCFB05"/>
+              <stop offset="1" stop-color="#00B4FB"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#leftoffNavGrad)" d="M 17.5,0 H 190.5 A 17.5 17.5 0 0 1 208,17.5 V 279.5 A 10.5 10.5 0 0 1 190.6441,287.4528 L 111.1823,218.9513 A 11 11 0 0 0 96.8177,218.9513 L 17.3559,287.4528 A 10.5 10.5 0 0 1 0,279.5 V 17.5 A 17.5 17.5 0 0 1 17.5,0 Z"/>
+        </svg>
+        leftoff
+      </a>
+      <nav>
+        <a href="#problem">The problem</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a href="#pro">Pro</a>
+      </nav>
+    </header>
+
+    <main id="content">
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow">Shared project memory</p>
+          <h1><span class="line">Where we left off,</span><span class="line">in the repo,</span><span class="line">for the whole team.</span></h1>
+          <p class="deck">
+            Leftoff writes that handoff into the repo and you commit it with the code, so the whole team shares it. The same notes work in Claude Code, Cursor / Grok Build, and other agent tools at once.
+          </p>
+          <div class="install">
+            <code id="install-command">npx leftoff-ai init</code>
+            <button type="button" data-copy data-target="install-command">Copy</button>
+          </div>
+          <p class="fine">
+            Free and open source. No account. No API key. Nothing to configure. It works offline after init.
+            <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a>
+          </p>
+        </div>
+        <div class="terminal" data-session-terminal>
+          <div class="terminal-bar">
+            <span></span><span></span><span></span>
+            <em>session</em>
+          </div>
+          <pre class="terminal-static"><span class="prompt">$</span> npx leftoff-ai init
+<span class="dim">created</span>  .handoff/
+<span class="dim">created</span>  .handoff/NEXT.md
+<span class="dim">created</span>  .handoff/BRIEF.md
+<span class="dim">created</span>  .handoff/DECISIONS.md
+<span class="dim">created</span>  .handoff/SESSIONS.md
+
+<span class="prompt">$</span> claude
+<span class="ok">Loaded .handoff/NEXT.md — resuming: …</span></pre>
+          <pre class="terminal-live" data-terminal-live aria-hidden="true"></pre>
+        </div>
+      </section>
+
+      <section class="demo" id="demo" aria-labelledby="demo-heading">
+        <p class="eyebrow">See it in action</p>
+        <h2 id="demo-heading">The next chat starts from the last one.</h2>
+        <figure class="demo-frame">
+          <div class="demo-player">
+            <video
+              id="demo-video"
+              data-demo-video
+              width="1920"
+              height="1080"
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="/media/leftoff-demo-poster.jpg"
+              controlslist="nodownload noplaybackrate noremoteplayback"
+              disablepictureinpicture
+              aria-label="Leftoff demo video"
+              aria-describedby="demo-caption"
+            >
+              <source src="/media/leftoff-demo.mp4" type="video/mp4" />
+            </video>
+            <button type="button" class="demo-play" data-demo-play hidden aria-label="Play demo video">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M8.2 5.8v12.4L19 12 8.2 5.8z"/>
+              </svg>
+            </button>
+          </div>
+          <figcaption id="demo-caption">
+            28 seconds: <code>npx leftoff-ai init</code> writes a short handoff into the repo. A session ends with the plan in NEXT.md. Claude Code, Cursor / Grok Build, and other agents pick up where the team left off.
+          </figcaption>
+        </figure>
+        <p class="demo-transcript" id="demo-transcript">
+          Transcript: <code>npx leftoff-ai init</code> writes a short handoff into the repo. Plain markdown: BRIEF, DECISIONS, SESSIONS, NEXT. A session ends with the plan in NEXT.md. Claude Code, Cursor / Grok Build, and other agents read the same files.
+        </p>
+      </section>
+
+      <section class="quotes" id="problem">
+        <figure>
+          <blockquote>After a point I'm not coding anymore, I'm doing context maintenance.</blockquote>
+          <figcaption>r/cursor</figcaption>
+        </figure>
+        <figure>
+          <blockquote>Agent learns my codebase during a session, session ends, next session it's back to square one.</blockquote>
+          <figcaption>r/cursor</figcaption>
+        </figure>
+      </section>
+
+      <section class="problem">
+        <div>
+          <p class="eyebrow">What goes missing</p>
+          <h2>Private notes do not tell the team where you left off.</h2>
+        </div>
+        <div class="prose">
+          <p>
+            A long session settles the plan, the decision, and the bug in the middle of the work. Those notes help the next person and the next tool when they live in the repo, next to the code.
+          </p>
+          <p>
+            People keep <code>DECISIONS.md</code> and session notes by hand, then the notes scatter. Leftoff is that notebook, committed with the project, and opened by Claude Code, Cursor / Grok Build, and other agents from the same files.
+          </p>
+        </div>
+      </section>
+
+      <section class="works" aria-labelledby="works-heading">
+        <p class="eyebrow">Works with</p>
+        <h2 id="works-heading">Claude Code, Cursor / Grok Build, and other agent tools.</h2>
+        <ul class="badges">
+          <li>Claude Code</li>
+          <li>Cursor / Grok Build</li>
+          <li>Codex</li>
+          <li>any agent tool</li>
+        </ul>
+      </section>
+
+      <section class="how" id="how">
+        <p class="eyebrow">Three steps</p>
+        <h2>A memory the next session can trust.</h2>
+        <ol>
+          <li>
+            <span>01</span>
+            <h3>Init</h3>
+            <p><code>npx leftoff-ai init</code> adds a small <code>.handoff</code> folder and points both agents at it. Run it again whenever you want. Notes you already wrote stay put.</p>
+          </li>
+          <li>
+            <span>02</span>
+            <h3>Start</h3>
+            <p>A new session reads what to do next, what the project is, which decisions are settled, and the last few sessions. It does not get the archive, and it does not get a novel.</p>
+          </li>
+          <li>
+            <span>03</span>
+            <h3>Leave</h3>
+            <p>When the task is done, or when the context is about to be compacted, the agent writes the memory back. You can also run <code>/leftoff</code>, or <code>node .handoff/leftoff.mjs save</code>, <code>status</code>, and <code>tidy</code>.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="files">
+        <div class="files-intro">
+          <p class="eyebrow">Four short files</p>
+          <h2>Small enough to reread every session.</h2>
+          <p>Old sessions and decisions roll into <code>.handoff/archive</code>. The archive stays in the repo and stays out of the prompt.</p>
+          <pre class="tree" aria-hidden="true">.handoff/
+├── NEXT.md
+├── BRIEF.md
+├── DECISIONS.md
+└── SESSIONS.md</pre>
+        </div>
+        <ul>
+          <li>
+            <code>NEXT.md</code>
+            <p>Start here. The current plan, what is blocked, and what not to redo.</p>
+            <em>40 lines</em>
+          </li>
+          <li>
+            <code>BRIEF.md</code>
+            <p>What this repo is, the stack, the layout, how to run it.</p>
+            <em>100 lines</em>
+          </li>
+          <li>
+            <code>DECISIONS.md</code>
+            <p>Choices that would be costly to reverse, with the option you rejected.</p>
+            <em>15 entries</em>
+          </li>
+          <li>
+            <code>SESSIONS.md</code>
+            <p>The last few sessions, a handful of lines each. Then they compress.</p>
+            <em>8 entries</em>
+          </li>
+        </ul>
+      </section>
+
+      <section class="faq" id="faq">
+        <p class="eyebrow">Questions</p>
+        <h2>Claude Code, Cursor / Grok Build, and what stays in the repo.</h2>
+        <p class="faq-intro">Short answers below. The <a href="/faq">FAQ</a> has setup detail, every file init creates, and the caps.</p>
+        <details>
+          <summary>What is Leftoff?</summary>
+          <p>Leftoff is a shared project handoff that lives in the repository. You commit it with the code, so the whole team has the same notes. Claude Code, Cursor / Grok Build, and other agent tools read and update those files. It is a clear record of where you left off, and it can sit alongside a tool's own private memory.</p>
+        </details>
+        <details>
+          <summary>Claude Code already has memory, why use Leftoff?</summary>
+          <p>Claude's auto memory is private to your machine and to Claude, while Leftoff's handoff lives in the repo, is shared with your team through git, and works across tools. They can be used together.</p>
+        </details>
+        <details>
+          <summary>How does Claude Code keep memory between sessions?</summary>
+          <p>Init wires CLAUDE.md plus SessionStart, Stop, and PreCompact hooks. Claude Code injects a capped copy of the memory when a session starts, resumes, or compacts, and it nudges a write-back when the worktree changed. You can also run <code>/leftoff</code> or <code>node .handoff/leftoff.mjs save</code>.</p>
+        </details>
+        <details>
+          <summary>How does Cursor memory work?</summary>
+          <p><code>npx leftoff-ai init</code> adds a Cursor rule and hooks. A new chat is told to read the .handoff files before exploring the repo. When the work finishes, or when you run <code>/leftoff</code>, the agent writes the memory back so the next session keeps your AI coding context. Cursor / Grok Build uses those same .cursor files.</p>
+        </details>
+        <details>
+          <summary>Does it work with Grok Build?</summary>
+          <p>Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and <code>/leftoff</code> command work the same as in Cursor.</p>
+        </details>
+        <details>
+          <summary>Where are the files, and is my code private?</summary>
+          <p>Memory lives as markdown in <code>.handoff/</code> inside the repo: NEXT.md, BRIEF.md, DECISIONS.md, and SESSIONS.md. The free CLI needs no account and no API key, and it works offline after init. Nothing is uploaded unless you turn on Pro sync. Do not put secrets in the notes; anything you commit travels with the repo.</p>
+        </details>
+        <details>
+          <summary>Is Leftoff free? What is Pro?</summary>
+          <p>The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today; the server stores ciphertext only. More Pro features ship to Founding Members as they land. <a href="#pro">Become a Founding Member</a>.</p>
+        </details>
+        <details>
+          <summary>Can I get a refund on Leftoff Pro?</summary>
+          <p>Email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a> within 14 days if you want a refund.</p>
+        </details>
+      </section>
+
+      <section class="pro" id="pro">
+        <div>
+          <p class="eyebrow">Founding Member</p>
+          <h2>Leftoff Pro, $49 once, lifetime.</h2>
+          <p>
+            Early supporter price. Encrypted cross-machine sync is available today, so the same notes show up on every machine without committing them. More Pro features, including archive search and a private layer, ship to Founding Members as they land, with no extra charge.
+          </p>
+          <ul class="pro-features">
+            <li>Encrypted sync across your computers. The server stores ciphertext only.</li>
+            <li>Your license key appears right after checkout.</li>
+            <li>The CLI stays free and open source.</li>
+          </ul>
+        </div>
+        <div class="pro-buy">
+          <div class="buy-card">
+            <p class="price">$49</p>
+            <p class="price-note">once, lifetime access</p>
+            <a class="buy" href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a>
+            <p class="fine">Questions or a refund: email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a> within 14 days.</p>
+          </div>
+          <form
+            id="waitlist"
+            name="waitlist"
+            method="POST"
+            action="/thanks.html"
+            data-netlify="true"
+            netlify-honeypot="bot-field"
+          >
+            <input type="hidden" name="form-name" value="waitlist" />
+            <p class="honeypot">
+              <label>Don’t fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+            </p>
+            <label for="email">Want a note when new Pro features ship?</label>
+            <div class="row">
+              <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com" />
+              <button type="submit">Join the list</button>
+            </div>
+            <p data-note class="form-note" role="status"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="install install-footer">
+        <code id="install-command-2">npx leftoff-ai init</code>
+        <button type="button" data-copy data-target="install-command-2">Copy</button>
+      </div>
+      <ul class="footer-links">
+        <li><a href="/#pro">Founding Member</a></li>
+        <li><a href="/faq">FAQ</a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+      </ul>
+      <p>
+        Leftoff. Local files, no account. MIT licensed.
+        Type set in Fraunces, Inter, and JetBrains Mono, under the SIL Open Font License.
+      </p>
+    </footer>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

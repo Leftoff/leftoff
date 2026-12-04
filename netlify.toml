@@ -1,0 +1,87 @@
+[build]
+  command = "npm run site:build"
+  publish = "dist-site"
+
+[functions]
+  directory = "netlify/functions"
+
+# LEFTOFF_LICENSE_SECRET signs license keys. Required for /api/sync.
+# LEFTOFF_DEV_KEYS=1 turns on /api/dev/license. Leave it unset in production.
+# STRIPE_WEBHOOK_SECRET is the whsec_ signing secret for /api/stripe/webhook (Pro checkout). Required for key issuing.
+# LEFTOFF_PAYMENT_LINK_IDS optionally overrides the allowed Payment Link ids.
+
+# This file applies when Netlify builds the repo.
+# A zip upload of dist-site uses public/_headers instead, which is copied into the build.
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+[[headers]]
+  for = "/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/og.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[redirects]]
+  from = "https://www.leftoffai.com/*"
+  to = "https://leftoffai.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.leftoffai.com/*"
+  to = "https://leftoffai.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://leftoff-ai.netlify.app/*"
+  to = "https://leftoffai.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://leftoff-ai.netlify.app/*"
+  to = "https://leftoffai.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://leftoffai.com/*"
+  to = "https://leftoffai.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/docs"
+  to = "/faq"
+  status = 301
+
+[[redirects]]
+  from = "/docs/"
+  to = "/faq"
+  status = 301
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"

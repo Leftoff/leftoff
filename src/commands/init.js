@@ -1,0 +1,137 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import {
+  CLAUDE_COMMAND,
+  CLAUDE_SECTION,
+  CURSOR_COMMAND,
+  GITIGNORE_BLOCK,
+  RULE_MDC,
+} from '../lib/copy.js'
+import { mergeClaudeHooks, mergeCursorHooks, mergeHashBlock, mergeJsonFile, mergeMarked } from '../lib/merge.js'
+import { DEFAULT_CONFIG, TEMPLATES } from '../hook/engine.js'
+
+const HOOK_SOURCE = fileURLToPath(new URL('../hook/', import.meta.url))
+
+function ensureNewline(text) {
+  return text.endsWith('\n') ? text : `${text}\n`
+}
+
+function writeIfMissing(file, contents) {
+  if (fs.existsSync(file)) return 'unchanged'
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, ensureNewline(contents))
+  return 'created'
+}
+
+function writeManaged(file, contents) {
+  const text = ensureNewline(contents)
+  if (!fs.existsSync(file)) {
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, text)
+    return 'created'
+  }
+  const current = fs.readFileSync(file, 'utf8')
+  const managed = current.includes('LEFTOFF_MANAGED') || current.includes('<!-- leftoff:start -->')
+  if (!managed) return 'skipped'
+  if (current === text) return 'unchanged'
+  fs.writeFileSync(file, text)
+  return 'updated'
+}
+
+function mergeText(file, produce) {
+  const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : ''
+  const next = produce(current)
+  if (!current) {
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, ensureNewline(next))
+    return 'created'
+  }
+  if (current === next) return 'unchanged'
+  fs.writeFileSync(file, next.endsWith('\n') ? next : `${next}\n`)
+  return 'merged'
+}
+
+function installHooks(root, actions, warnings) {
+  const destDir = path.join(root, '.handoff', 'hooks')
+  const hookFile = path.join(destDir, 'leftoff-hook.mjs')
+  const engineFile = path.join(destDir, 'engine.mjs')
+  const hookOwned = fs.existsSync(hookFile) && !fs.readFileSync(hookFile, 'utf8').includes('LEFTOFF_MANAGED')
+  const engineOwned = fs.existsSync(engineFile) && !fs.readFileSync(engineFile, 'utf8').includes('LEFTOFF_MANAGED')
+  const localFile = path.join(root, '.handoff', 'leftoff.mjs')
+  const localCli = fs.readFileSync(path.join(HOOK_SOURCE, 'project-cli.js'), 'utf8')
+  actions.push({ file: localFile, action: writeManaged(localFile, localCli) })
+  const coreSrc = fs.readFileSync(path.join(HOOK_SOURCE, '..', 'lib', 'pro-core.js'), 'utf8')
+  const proSrc = fs.readFileSync(path.join(HOOK_SOURCE, 'pro.js'), 'utf8')
+    .replaceAll("from '../lib/pro-core.js'", "from './pro-core.mjs'")
+    .replaceAll("from './engine.js'", "from './engine.mjs'")
+  actions.push({ file: path.join(destDir, 'pro-core.mjs'), action: writeManaged(path.join(destDir, 'pro-core.mjs'), coreSrc) })
+  actions.push({ file: path.join(destDir, 'pro.mjs'), action: writeManaged(path.join(destDir, 'pro.mjs'), proSrc) })
+  if (hookOwned || engineOwned) {
+    actions.push({ file: hookFile, action: 'skipped' }, { file: engineFile, action: 'skipped' })
+    warnings.push('Left .handoff/hooks alone. Those scripts are not marked LEFTOFF_MANAGED.')
+    return
+  }
+  const engineSrc = fs.readFileSync(path.join(HOOK_SOURCE, 'engine.js'), 'utf8')
+  const hookSrc = fs.readFileSync(path.join(HOOK_SOURCE, 'leftoff-hook.js'), 'utf8')
+    .replaceAll("from './engine.js'", "from './engine.mjs'")
+    .replaceAll("from './pro.js'", "from './pro.mjs'")
+  actions.push({ file: engineFile, action: writeManaged(engineFile, engineSrc) })
+  actions.push({ file: hookFile, action: writeManaged(hookFile, hookSrc) })
+}
+
+function recordJson(file, mergeFn, actions, warnings) {
+  const result = mergeJsonFile(file, mergeFn)
+  actions.push({ file, action: result.action === 'merged' ? 'merged' : result.action })
+  if (result.action === 'skipped') {
+    warnings.push(`Left ${path.basename(file)} alone (${result.reason}).`)
+  } else if (result.lossy) {
+    warnings.push(`Rewrote ${path.basename(file)} and kept the original next to it as ${path.basename(file)}.leftoff-backup. Comments in that file are not preserved.`)
+  }
+}
+
+export function initProject(root) {
+  const actions = []
+  const warnings = []
+  fs.mkdirSync(path.join(root, '.handoff'), { recursive: true })
+
+  const memory = [
+    [path.join(root, '.handoff', 'BRIEF.md'), TEMPLATES.brief],
+    [path.join(root, '.handoff', 'DECISIONS.md'), TEMPLATES.decisions],
+    [path.join(root, '.handoff', 'SESSIONS.md'), TEMPLATES.sessions],
+    [path.join(root, '.handoff', 'NEXT.md'), TEMPLATES.next],
+    [path.join(root, '.handoff', 'config.json'), `${JSON.stringify(DEFAULT_CONFIG, null, 2)}\n`],
+  ]
+  for (const [file, contents] of memory) {
+    actions.push({ file, action: writeIfMissing(file, contents) })
+  }
+
+  installHooks(root, actions, warnings)
+
+  const managed = [
+    [path.join(root, '.cursor', 'rules', 'leftoff.mdc'), RULE_MDC],
+    [path.join(root, '.cursor', 'commands', 'leftoff.md'), CURSOR_COMMAND],
+    [path.join(root, '.claude', 'commands', 'leftoff.md'), CLAUDE_COMMAND],
+  ]
+  for (const [file, contents] of managed) {
+    const action = writeManaged(file, contents)
+    actions.push({ file, action })
+    if (action === 'skipped') {
+      warnings.push(`Left ${path.relative(root, file).split(path.sep).join('/')} alone. It has no leftoff marker, so init will not replace it.`)
+    }
+  }
+
+  actions.push({
+    file: path.join(root, 'CLAUDE.md'),
+    action: mergeText(path.join(root, 'CLAUDE.md'), (current) => mergeMarked(current, CLAUDE_SECTION)),
+  })
+  actions.push({
+    file: path.join(root, '.gitignore'),
+    action: mergeText(path.join(root, '.gitignore'), (current) => mergeHashBlock(current, GITIGNORE_BLOCK)),
+  })
+
+  recordJson(path.join(root, '.claude', 'settings.json'), mergeClaudeHooks, actions, warnings)
+  recordJson(path.join(root, '.cursor', 'hooks.json'), mergeCursorHooks, actions, warnings)
+
+  return { actions, warnings }
+}

@@ -1,0 +1,18 @@
+# Leftoff
+
+> Shared project memory in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit the handoff with the code.
+
+Leftoff writes a short handoff into the repo as markdown. You commit it with the project, so the whole team shares the same notes. The same files work in Claude Code, Cursor / Grok Build, and other agent tools at once. It is a clear record of where you left off, not a pile of private learnings. Claude Code's own auto memory is private to one machine and to Claude; Leftoff can be used together with it. Grok Build is Cursor's new name. Leftoff's Cursor rules, hooks, and /leftoff command work the same as in Cursor.
+
+Install with `npx leftoff-ai init`. The npm package is `leftoff-ai` (MIT license). Requires Node.js 18 or later. No account, no API key, works offline after init.
+
+## Docs
+
+- [Home](https://leftoffai.com/): Product overview and install
+- [FAQ](https://leftoffai.com/faq): How it works, files created, Claude Code and Cursor / Grok Build setup, privacy, commands, caps, and pricing
+- [npm package](https://www.npmjs.com/package/leftoff-ai): Install the CLI
+- [Full documentation for language models](https://leftoffai.com/llms-full.txt)
+
+## Optional
+
+- [Leftoff Pro: Founding Member](https://leftoffai.com/#pro): $49 once, lifetime Pro, early supporter price. Encrypted cross-machine sync is available today. More Pro features ship to Founding Members as they land. The CLI stays free.

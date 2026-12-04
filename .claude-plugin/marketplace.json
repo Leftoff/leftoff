@@ -1,0 +1,17 @@
+{
+  "name": "leftoff-marketplace",
+  "description": "Leftoff: shared project memory that lives in the repo, for Claude Code, Cursor / Grok Build and other agent tools.",
+  "owner": {
+    "name": "Leftoff",
+    "url": "https://leftoffai.com"
+  },
+  "plugins": [
+    {
+      "name": "leftoff",
+      "source": "./plugins/leftoff",
+      "description": "Shared, tool-agnostic project memory that lives in your repo. Set it up, save a handoff, and check freshness from Claude Code.",
+      "category": "development",
+      "homepage": "https://leftoffai.com"
+    }
+  ]
+}

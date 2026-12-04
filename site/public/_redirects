@@ -1,0 +1,10 @@
+# Apex is canonical. Force these even if a page exists.
+https://www.leftoffai.com/* https://leftoffai.com/:splat 301!
+http://www.leftoffai.com/* https://leftoffai.com/:splat 301!
+https://leftoff-ai.netlify.app/* https://leftoffai.com/:splat 301!
+http://leftoff-ai.netlify.app/* https://leftoffai.com/:splat 301!
+http://leftoffai.com/* https://leftoffai.com/:splat 301!
+
+# Docs alias
+/docs /faq 301
+/docs/ /faq 301
