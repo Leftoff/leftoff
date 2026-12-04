@@ -180,6 +180,17 @@ Turn the automatic nudge off in `.handoff/config.json` if you only want the expl
 - Two sessions that end together can overwrite `NEXT.md` in git. Pro sync keeps a conflict copy when that happens across machines. There is no line-by-line merge.
 - Memory is plain markdown in the repo. Do not put secrets in it. Anything you commit, the next clone gets.
 
+## Leftoff Pro and Team
+
+The free CLI stays free: `init`, `status`, `save`, `tidy`, and the hooks make no network calls and have no telemetry. Pro and Team add sync between machines.
+
+- **Founding Member:** $49 once, for lifetime encrypted sync. Limited to the first 100. Full refund within 14 days.
+- **Team:** $10 per seat per month, or $96 per seat per year. Shared project memory for everyone on the team.
+
+Notes are encrypted on your machine before upload. Leftoff keeps a copy of each issued key, including its encryption secret, so the thank-you page can show it again. See the [privacy policy](https://leftoffai.com/privacy). Details and checkout: https://leftoffai.com
+
+The CLI prints one short hint about this, at most once every 7 days, only to a terminal, and never from hooks or in `--json` output. Set `LEFTOFF_NO_TIPS=1` to turn it off. It is already off when you are logged in.
+
 ## Pro sync
 
 Pro copies the four memory files between machines without putting them on a server in the clear. The free commands (`status`, `save`, `tidy`, and the hooks while you are logged out) never open a network connection.
