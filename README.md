@@ -149,6 +149,33 @@ node .handoff/leftoff.mjs tidy                            # rotate logs past the
 
 Times written by `save` are UTC. Headings start with `YYYY-MM-DD HH:mm` so rotation can sort them.
 
+## Auto-update memory with GitHub Actions
+
+When a pull request merges, [Leftoff Memory Updater](https://github.com/Leftoff/leftoff-action) writes what changed, what's next, and any decisions into `.handoff`. The next session picks up where the team left off. No model API key is required.
+
+Add this workflow in the project repo after `npx leftoff-ai init`:
+
+```yaml
+name: Leftoff
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  memory:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Leftoff/leftoff-action@v1
+```
+
+See the [action README](https://github.com/Leftoff/leftoff-action) for inputs, modes, and a demo diff.
+
 ## Keeping it small
 
 | File | Cap |
