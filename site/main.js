@@ -194,6 +194,7 @@ setupFoundingSpots()
 setupTeam()
 
 function setupFoundingSpots() {
+  const SHOW_LIVE_COUNT_AT = 20
   const node = document.getElementById('founding-spots')
   const closed = document.getElementById('founding-closed')
   const buy = document.querySelector('#pro .buy')
@@ -208,7 +209,9 @@ function setupFoundingSpots() {
         if (buy) buy.hidden = true
         return
       }
-      node.textContent = `${body.remaining} of ${body.limit} Founding Member spots left.`
+      if (body.remaining <= SHOW_LIVE_COUNT_AT) {
+        node.textContent = `Only ${body.remaining} of ${body.limit} Founding Member spots left.`
+      }
     })
     .catch(() => {})
 }
