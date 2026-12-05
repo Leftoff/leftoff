@@ -88,11 +88,11 @@ code { font-size: 0.86em; }
 .nav {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 1.1rem 1.25rem 0;
+  padding: 1.15rem 1.25rem 0.85rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  gap: 1rem 1.5rem;
 }
 
 .nav nav {
@@ -114,20 +114,42 @@ code { font-size: 0.86em; }
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.75rem;
   color: var(--ink);
   text-decoration: none;
   font-family: Fraunces, Georgia, serif;
   font-weight: 560;
-  font-size: 1.35rem;
+  font-size: 2.3rem;
   letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 
 .logo-mark {
   width: auto;
-  height: 1.5rem;
+  height: 2.55rem;
   display: block;
   flex: 0 0 auto;
+  filter: drop-shadow(0 0 8px rgba(0, 180, 251, 0.45)) drop-shadow(0 0 14px rgba(188, 251, 5, 0.3));
+}
+
+@media (min-width: 901px) {
+  .nav { padding: 1.35rem 1.25rem 1.15rem; }
+  .wordmark { font-size: 3.15rem; gap: 1rem; }
+  .logo-mark { height: 3.5rem; }
+}
+
+@media (max-width: 640px) {
+  .nav {
+    flex-direction: column;
+    align-items: center;
+  }
+  .nav nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem 0.7rem;
+  }
 }
 
 .hero, .problem, .how, .files, .works, .demo, .faq, footer {
@@ -213,7 +235,7 @@ h3 { margin: 0.2rem 0 0.45rem; font-size: 1.15rem; }
   color: var(--ink);
 }
 
-.install button, .pro button, a.buy {
+.install button, .pro button, a.buy, button.buy {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.78rem;
   border: 1px solid transparent;
@@ -227,7 +249,7 @@ h3 { margin: 0.2rem 0 0.45rem; font-size: 1.15rem; }
 
 .install button { min-width: 5.5rem; }
 
-.install button:hover, .pro button:hover, a.buy:hover {
+.install button:hover, .pro button:hover, a.buy:hover, button.buy:hover {
   box-shadow: 0 0 24px rgba(198, 242, 77, 0.28);
 }
 
@@ -513,7 +535,7 @@ figcaption {
 
 .pro input[aria-invalid="true"] { border-color: var(--danger); }
 
-.pro button, a.buy { background: var(--lime); color: #12160a; border: 0; }
+.pro button, a.buy, button.buy { background: var(--lime); color: #12160a; border: 0; }
 
 .pro-features { margin: 1rem 0 0; padding-left: 1.15rem; color: var(--muted); }
 .pro-features li { margin: 0.35rem 0; }
@@ -532,7 +554,7 @@ figcaption {
 
 .buy-card .price-note { margin: 0.45rem 0 1rem; }
 
-a.buy {
+a.buy, button.buy {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -677,7 +699,10 @@ footer p { max-width: 42rem; }
 
 .demo-transcript { margin-top: 0.45rem; }
 
-.install[hidden], [hidden] { display: none; }
+.install[hidden],
+a.buy[hidden],
+button[hidden],
+[hidden] { display: none !important; }
 .key-box { max-width: 100%; margin-bottom: 1.25rem; }
 .key-box code, #login-command { word-break: break-all; font-size: 0.82rem; }
 #key-help .install { max-width: 100%; margin-bottom: 1rem; }
@@ -687,7 +712,6 @@ footer p { max-width: 42rem; }
   .hero { padding-top: 1.5rem; }
   .files ul { grid-template-columns: 1fr; }
   .row { flex-direction: column; }
-  .nav { align-items: flex-start; }
   h1 .line { white-space: normal; }
 }
 
@@ -708,3 +732,204 @@ footer p { max-width: 42rem; }
 @keyframes blink {
   50% { opacity: 0; }
 }
+
+.team[hidden] { display: none; }
+
+.team {
+  max-width: 1120px;
+  margin: 0 auto 1.5rem;
+  padding: 0 1.25rem;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 1rem;
+}
+
+.team > div, .team-card {
+  background: rgba(16, 20, 27, 0.78);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.3rem;
+}
+
+.team-toggle { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+
+.team-toggle button {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+
+.team-toggle button[aria-pressed="true"] {
+  color: #12160a;
+  background: var(--lime);
+  border-color: transparent;
+}
+
+.team-card .price {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  margin: 0.2rem 0 0;
+}
+
+.team-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.team-actions label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+}
+
+.team-card input {
+  width: 4.75rem;
+  margin: 0;
+  font: inherit;
+  color: var(--ink);
+  background: #0b0e13;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.6rem;
+}
+
+.team-actions button.buy { min-height: 2.6rem; }
+
+#founding-spots, #founding-closed { margin: 0.2rem 0 0.9rem; }
+
+@media (max-width: 900px) {
+  .team { grid-template-columns: 1fr; padding-left: 1rem; padding-right: 1rem; }
+}
+
+/* Guides */
+.guide .crumbs {
+  margin: 0 0 1.25rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.guide .crumbs a { color: var(--muted); text-decoration: none; }
+.guide .crumbs a:hover { color: var(--ink); }
+
+.guide .byline {
+  margin: -1rem 0 2rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.guide h1 { line-height: 1.12; }
+.guide p, .guide li { max-width: 42rem; }
+.guide li { margin: 0.35rem 0; }
+.guide pre { overflow-x: auto; white-space: pre; max-width: 100%; }
+.guide pre .prompt { color: var(--lime); }
+.guide .faq { padding: 0; margin-top: 2.2rem; max-width: none; }
+.guide .faq h2 { margin-top: 0; margin-bottom: 0.8rem; }
+
+.guide .signoff {
+  margin: 2rem 0 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.guide table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.25rem;
+  font-size: 0.9rem;
+}
+
+.guide th, .guide td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem 0.8rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.guide th { color: var(--ink); font-weight: 600; }
+.guide td:first-child { color: var(--ink); }
+
+.guide-list { list-style: none; padding: 0; margin: 2rem 0 0; }
+.guide-list li { border-top: 1px solid var(--line); padding: 1.1rem 0; max-width: none; }
+.guide-list li:last-child { border-bottom: 1px solid var(--line); }
+.guide-list p { margin: 0.35rem 0 0; }
+
+.guide-link {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.guide-link:hover { color: var(--lime); }
+
+@media (max-width: 640px) {
+  .guide table { font-size: 0.78rem; }
+  .guide th, .guide td { padding-right: 0.5rem; }
+  .guide td code { word-break: break-word; }
+}
+
+.nav nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--lime); }
+
+.nav nav a { white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .nav nav {
+    flex-wrap: wrap;
+    font-size: 0.72rem;
+    gap: 0.4rem 0.6rem;
+  }
+}
+
+/* Install box + GitHub star (conversion) */
+.nav nav a.nav-gh { color: var(--lime); }
+.install-box { margin: 1.4rem 0 0.4rem; max-width: 34rem; min-width: 0; width: 100%; }
+.install-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.45rem; }
+.install-tabs button {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.74rem; color: var(--muted); background: transparent;
+  border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.7rem; cursor: pointer;
+}
+.install-tabs button[aria-selected="true"] { color: #10140a; background: var(--lime); border-color: var(--lime); }
+.install { max-width: min(28rem, 100%); min-width: 0; }
+.install-hero { max-width: 100%; border-color: rgba(198, 242, 77, 0.4); }
+.install-hero code { font-size: 1.02rem; }
+.install-plugin { align-items: flex-start; }
+.install-plugin code {
+  display: block;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow-x: auto;
+  font-size: 0.82rem;
+}
+@media (max-width: 430px) {
+  .install-plugin { flex-wrap: wrap; }
+  .install-plugin code { flex: 1 1 100%; }
+  .install-plugin button { margin-left: auto; }
+}
+.install-hero button { background: var(--lime); }
+.copy-status { display: block; min-height: 1.2em; font-size: 0.78rem; color: var(--lime); margin-top: 0.35rem; font-family: "JetBrains Mono", ui-monospace, monospace; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 0.4rem 0 0.8rem; }
+.gh-star {
+  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8rem;
+  color: var(--ink); text-decoration: none; border: 1px solid var(--line);
+  border-radius: 8px; padding: 0.5rem 0.8rem; background: rgba(16, 20, 27, 0.9);
+}
+.gh-star:hover { border-color: var(--cyan); color: var(--cyan); }

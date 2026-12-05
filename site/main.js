@@ -18,12 +18,16 @@ function setupCopy() {
     button.addEventListener('click', async () => {
       const node = document.getElementById(button.dataset.target)
       try {
-        await copyText(node.textContent.trim())
+        await copyText(node.textContent.trim().replace(/^\$\s+/, ''))
+        const status = button.closest('[data-install-tabs]')?.querySelector('.copy-status')
+        if (status) status.textContent = 'Copied to clipboard'
         button.textContent = 'Copied'
       } catch {
         button.textContent = 'Copy failed'
       }
       window.setTimeout(() => {
+        const status = button.closest('[data-install-tabs]')?.querySelector('.copy-status')
+        if (status) status.textContent = ''
         button.textContent = original
       }, 1600)
     })
@@ -186,6 +190,92 @@ function setupTerminal() {
   window.setTimeout(step, 360)
 }
 
+setupFoundingSpots()
+setupTeam()
+
+function setupFoundingSpots() {
+  const node = document.getElementById('founding-spots')
+  const closed = document.getElementById('founding-closed')
+  const buy = document.querySelector('#pro .buy')
+  if (!node) return
+  fetch('/api/pro/spots', { cache: 'no-store' })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((body) => {
+      if (!body?.enabled || body.sold == null) return
+      if (body.closed) {
+        node.textContent = `${body.sold} of ${body.limit} Founding Member spots are taken.`
+        if (closed) closed.hidden = false
+        if (buy) buy.hidden = true
+        return
+      }
+      node.textContent = `${body.remaining} of ${body.limit} Founding Member spots left.`
+    })
+    .catch(() => {})
+}
+
+function setupTeam() {
+  const start = document.querySelector('[data-team-start]')
+  const note = document.querySelector('[data-team-checkout-note]')
+  const price = document.querySelector('[data-team-price]')
+  const priceNote = document.querySelector('[data-team-note]')
+  const seats = document.getElementById('team-seats')
+  const section = document.getElementById('team')
+  const nav = document.querySelector('[data-team-nav]')
+  const closedTeam = document.getElementById('founding-closed-team')
+  if (!start || !price) return
+  let interval = 'month'
+  const paint = () => {
+    if (interval === 'year') {
+      price.textContent = '$8'
+      if (priceNote) priceNote.textContent = 'per seat / month, billed yearly ($96)'
+    } else {
+      price.textContent = '$10'
+      if (priceNote) priceNote.textContent = 'per seat / month'
+    }
+  }
+  for (const button of document.querySelectorAll('[data-team-interval]')) {
+    button.addEventListener('click', () => {
+      interval = button.dataset.teamInterval
+      for (const other of document.querySelectorAll('[data-team-interval]')) {
+        other.setAttribute('aria-pressed', other === button ? 'true' : 'false')
+      }
+      paint()
+    })
+  }
+  fetch('/api/team?op=config', { cache: 'no-store' })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((body) => {
+      if (!body?.enabled) return
+      if (section) section.hidden = false
+      if (nav) nav.hidden = false
+      if (closedTeam) closedTeam.hidden = false
+      if (note) note.hidden = true
+      start.hidden = false
+    })
+    .catch(() => {})
+  start.addEventListener('click', async () => {
+    start.disabled = true
+    try {
+      const response = await fetch('/api/team?op=checkout', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ interval, seats: Number(seats?.value) || 1 }),
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok || !payload.url) throw new Error(payload.error || 'checkout')
+      // Only ever follow a Stripe checkout address.
+      if (!/^https:\/\/checkout\.stripe\.com\//.test(String(payload.url))) throw new Error('checkout')
+      window.location.assign(payload.url)
+    } catch {
+      if (note) {
+        note.hidden = false
+        note.textContent = 'Team checkout is not open yet.'
+      }
+      start.disabled = false
+    }
+  })
+}
+
 function appendLine(parent, line, text, caret) {
   const row = document.createElement('span')
   row.className = 'term-line'
@@ -209,3 +299,26 @@ function appendLine(parent, line, text, caret) {
   row.append(document.createElement('br'))
   parent.append(row)
 }
+
+function setupInstallTabs() {
+  for (const box of document.querySelectorAll('[data-install-tabs]')) {
+    const tabs = [...box.querySelectorAll('[role="tab"]')]
+    const select = (tab) => {
+      for (const t of tabs) {
+        const on = t === tab
+        t.setAttribute('aria-selected', String(on))
+        t.tabIndex = on ? 0 : -1
+        document.getElementById(t.dataset.tab).hidden = !on
+      }
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab))
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+        const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]
+        select(next); next.focus()
+      })
+    })
+  }
+}
+setupInstallTabs()

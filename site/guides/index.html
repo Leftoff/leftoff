@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guides: project memory for Claude Code and Cursor | Leftoff</title>
+    <meta name="description" content="Practical guides on keeping project memory in Claude Code and Cursor: CLAUDE.md, rules, handoff files and compaction. From the Leftoff team." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://leftoffai.com/guides/" />
+    <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
+    <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
+    <meta name="application-name" content="Leftoff" />
+    <meta name="author" content="The Leftoff team" />
+    <meta name="keywords" content="Claude Code guides, Cursor guides, project memory, CLAUDE.md, cursor rules, handoff file, leftoff-ai" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Leftoff" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Guides: project memory for Claude Code and Cursor | Leftoff" />
+    <meta property="og:description" content="Practical guides on keeping project memory in Claude Code and Cursor: CLAUDE.md, rules, handoff files and compaction. From the Leftoff team." />
+    <meta property="og:url" content="https://leftoffai.com/guides/" />
+    <meta property="og:image" content="https://leftoffai.com/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Guides: project memory for Claude Code and Cursor | Leftoff" />
+    <meta name="twitter:description" content="Practical guides on keeping project memory in Claude Code and Cursor: CLAUDE.md, rules, handoff files and compaction. From the Leftoff team." />
+    <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
+    <meta name="twitter:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
+    <meta name="theme-color" content="#07080b" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://leftoffai.com/#org",
+      "name": "Leftoff",
+      "url": "https://leftoffai.com/",
+      "logo": "https://leftoffai.com/icon-512.png"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://leftoffai.com/#website",
+      "url": "https://leftoffai.com/",
+      "name": "Leftoff",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://leftoffai.com/#org"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://leftoffai.com/guides/#page",
+      "url": "https://leftoffai.com/guides/",
+      "name": "Leftoff guides",
+      "description": "Practical guides on keeping project memory in Claude Code and Cursor: CLAUDE.md, rules, handoff files and compaction. From the Leftoff team.",
+      "isPartOf": {
+        "@id": "https://leftoffai.com/#website"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "url": "https://leftoffai.com/guides/claude-code-remember-context-between-sessions/",
+            "name": "How to make Claude Code remember context between sessions"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "url": "https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/",
+            "name": "Cursor keeps losing context: how to keep project memory"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "url": "https://leftoffai.com/guides/claude-md-vs-cursor-rules-vs-handoff-file/",
+            "name": "CLAUDE.md vs .cursor/rules vs AGENTS.md vs a handoff file"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "url": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/",
+            "name": "What happens when Claude Code compacts, and how to keep your place"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Leftoff",
+          "item": "https://leftoffai.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://leftoffai.com/guides/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="nav">
+      <a class="wordmark" href="/">
+        <svg class="logo-mark" viewBox="-4 -4 216 298" width="21" height="29" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="leftoffNavGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#BCFB05"/>
+              <stop offset="1" stop-color="#00B4FB"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#leftoffNavGrad)" d="M 17.5,0 H 190.5 A 17.5 17.5 0 0 1 208,17.5 V 279.5 A 10.5 10.5 0 0 1 190.6441,287.4528 L 111.1823,218.9513 A 11 11 0 0 0 96.8177,218.9513 L 17.3559,287.4528 A 10.5 10.5 0 0 1 0,279.5 V 17.5 A 17.5 17.5 0 0 1 17.5,0 Z"/>
+        </svg>
+        leftoff
+      </a>
+      <nav>
+        <a href="/#problem">The problem</a>
+        <a href="/#how">How it works</a>
+        <a href="/faq">FAQ</a>
+        <a href="/guides/" aria-current="page">Guides</a>
+        <a href="/#pro">Pro</a>
+        <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
+      </nav>
+    </header>
+
+    <main id="content" class="faq-page guide guide-index">
+      <p class="eyebrow">Guides</p>
+      <h1>Keeping project memory in Claude Code and Cursor.</h1>
+      <p class="deck">Short, practical how-tos on why coding agents lose their place and what to do about it. Each one gives a fix that works without any extra tool, then shows how Leftoff automates it. The questions on setup, files and pricing live in the <a href="/faq">FAQ</a>.</p>
+
+      <ul class="guide-list">
+        <li>
+          <a class="guide-link" href="/guides/claude-code-remember-context-between-sessions/">How to make Claude Code remember context between sessions</a>
+          <p>CLAUDE.md, --continue and a handoff file, and how to automate them.</p>
+        </li>
+        <li>
+          <a class="guide-link" href="/guides/cursor-keeps-losing-context-project-memory/">Cursor keeps losing context: how to keep project memory</a>
+          <p>Why Cursor forgets, what rules can and cannot hold, and a handoff file for the rest.</p>
+        </li>
+        <li>
+          <a class="guide-link" href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs AGENTS.md vs a handoff file</a>
+          <p>What goes in each instruction file, and where current state belongs.</p>
+        </li>
+        <li>
+          <a class="guide-link" href="/guides/claude-code-compaction-keep-your-place/">What happens when Claude Code compacts, and how to keep your place</a>
+          <p>What survives /compact, and two hooks that keep your plan through it.</p>
+        </li>
+      </ul>
+
+      <p class="fine">The Leftoff team. <a href="/">Back to Leftoff</a>.</p>
+    </main>
+
+    <footer>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/faq">FAQ</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+      <p>Leftoff. Local files, no account. MIT licensed.</p>
+    </footer>
+  </body>
+</html>

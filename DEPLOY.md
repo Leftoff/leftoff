@@ -4,12 +4,12 @@ Someone with the Netlify token deploys this repository. The npm package is publi
 
 ## Environment
 
-Set these in the Netlify site (`leftoff-ai`) before the first production deploy that includes functions.
+Set these in the Netlify site (`leftoff-ai`, id `1e7419d8-ff20-4931-958f-556e8224f55f`) before the first production deploy that includes functions.
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `LEFTOFF_LICENSE_SECRET` | Yes, for sync | HMAC secret for Pro license keys. The same value is used by `node scripts/dev-license.mjs`. |
-| `NETLIFY_SITE_ID` | Yes, on the machine that runs the script | Id of your Netlify site. |
+| `NETLIFY_SITE_ID` | Yes, on the machine that runs the script | Id of the Netlify site (`1e7419d8-ff20-4931-958f-556e8224f55f` for leftoff-ai). |
 | `NETLIFY_AUTH_TOKEN` | Yes, on the machine that runs the script | Personal access token. Not stored in the repo. |
 | `LEFTOFF_DEV_KEYS` | No | Set to `1` only on a non-production site. Enables `POST /api/dev/license`. Leave unset on production. |
 | `STRIPE_WEBHOOK_SECRET` | Yes, for Pro checkout | Signing secret (`whsec_...`) of the Stripe webhook endpoint that points at `https://leftoffai.com/api/stripe/webhook`. Without it the webhook answers 500 and Stripe keeps retrying. |
@@ -31,7 +31,7 @@ The script builds the static site, then runs:
 npx netlify-cli deploy --prod --site "$NETLIFY_SITE_ID" --dir dist-site
 ```
 
-Run it from a checkout of this repository so `netlify/functions` is present. A zip of `dist-site` alone updates the pages and not the sync API.
+Run it from a checkout of this repository so `netlify/functions` is present. `node_modules` must be a real folder from `npm ci`, not a symlink: a symlinked `node_modules` is not packaged, and every function then fails with "Cannot find package '@netlify/blobs'". A zip of `dist-site` alone updates the pages and not the sync API.
 
 `netlify.toml` publishes `dist-site`, redirects `www.leftoffai.com` and `leftoff-ai.netlify.app` to `https://leftoffai.com`, and redirects `/docs` to `/faq`. The same rules are in `site/public/_redirects` so a directory upload still has them.
 
@@ -66,3 +66,35 @@ The same webhook also handles `charge.refunded` and `charge.dispute.created`. Ad
 - `/api/pro/key` returns `403 {"status":"revoked"}` and no key once revoked.
 - Notes already pulled to a machine stay there. The CLI prints `Sync failed (license_revoked).`
 - A dispute that is later won (`charge.dispute.closed`) does not restore the license automatically. Delete `revoked/<license id>` by hand to restore it.
+
+## Rate limiting
+
+`/api/pro/key` and `/api/team` have two layers:
+
+- A native Netlify code-based rule (10 requests / 60 seconds per IP + domain). Netlify counts this asynchronously so that it adds no latency, and enforcement can take up to 10 seconds. Counts may also be applied per edge node. This rule is a backup. It does not reliably set `x-ratelimit-remaining`; those headers come from the app limiter.
+- An app-level fixed-window limiter in `src/lib/rate-limit.js`, stored in the `leftoff-licenses` Blobs store under `ratelimit/<bucket>/<hashed-ip>/<window>`. It uses `context.ip`, or the `x-nf-client-connection-ip` header, never `X-Forwarded-For`. Reads use strong consistency. Increments use If-Match / If-None-Match so a stale read cannot reset the counter. A Blobs outage fails open.
+
+`/api/pro/spots` uses only the app limiter. `/api/stripe/webhook` is not rate-limited here.
+
+To verify, send 15 sequential requests to `/api/pro/key` from one stable client IP. The first 10 should be handled by the app (for an invalid session id, 400 with `x-ratelimit-remaining` counting down 9..0); the rest should be 429 with `{"error":"rate_limit"}` and `Retry-After`. Wait a full 60 seconds between bursts: the app uses a calendar minute window, and the native rule uses a rolling window and can return a headerless 429 with an empty body for a short time after the app window resets.
+
+If the client IP changes between requests (IPv6 privacy addresses, or an egress NAT pool), each address has its own counter and `x-ratelimit-remaining` will jump around. Force IPv4 and a single stable egress when testing.
+
+## Team and Founding Member
+
+These are also set on the Netlify site when those features are on:
+
+| Variable | Purpose |
+| --- | --- |
+| `FOUNDING_CAP` | Set to `1` to enforce the 100-spot ledger. |
+| `FOUNDING_CLOSED` | Set to `1` to refuse new founding keys. |
+| `FOUNDING_SOLD_OFFSET` | Counts licenses issued before the ledger existed. |
+| `TEAM_ENABLED` | Set to `1` to turn on `/api/team`. |
+| `TEAM_LIVE` | Set to `1` to allow a live Stripe key. Otherwise only test keys are accepted. |
+| `TEAM_SITE_ORIGIN` | Origin used in checkout and portal return URLs. Defaults to `https://leftoffai.com`. |
+| `STRIPE_SECRET_KEY` | Restricted Stripe key used to create Team checkout and billing-portal sessions. Use `sk_test_` or `rk_test_` unless `TEAM_LIVE=1`. |
+| `STRIPE_PRICE_TEAM_MONTH` | Recurring per-seat monthly price id. |
+| `STRIPE_PRICE_TEAM_YEAR` | Recurring per-seat yearly price id. |
+| `RESEND_API_KEY` | Optional. Sends the Founding Member and Team welcome email. |
+
+Team keys for one team share an encryption seed derived from `LEFTOFF_LICENSE_SECRET` and the team id, so members can decrypt each other's synced notes. Leftoff's server can also derive that seed. The Privacy Policy discloses this.

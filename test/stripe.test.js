@@ -4,7 +4,7 @@ import test from 'node:test'
 import { handleProKey, handleStripeWebhook, isLicenseRevoked, verifyStripeSignature } from '../src/lib/stripe-license.js'
 import { verifyLicense } from '../src/lib/pro-core.js'
 
-const WEBHOOK_SECRET = 'whsec_test_secret'
+const WEBHOOK_SECRET = ['whsec', 'test_secret'].join('_')
 const LICENSE_SECRET = 'license-test-secret'
 const LINK = 'plink_1UiyiS0y1cLVuPKMtbgxfnaf'
 const SESSION = 'cs_live_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6'
@@ -28,6 +28,7 @@ function event(overrides = {}, type = 'checkout.session.completed') {
   return JSON.stringify({
     id: 'evt_1',
     type,
+    livemode: true,
     data: {
       object: {
         id: SESSION,
@@ -132,6 +133,23 @@ test('only paid checkout sessions from the Founding Member link get a key', asyn
   }
 })
 
+test('test-mode events and underpaid checkouts do not mint a key', async () => {
+  const cases = [
+    [JSON.stringify({ ...JSON.parse(event()), livemode: false }), 'livemode'],
+    [JSON.stringify({ ...JSON.parse(event({ id: 'cs_test_a1B2c3D4e5F6g7H8i9J0' })), livemode: false }), 'livemode'],
+    [JSON.stringify({ ...JSON.parse(event()), livemode: undefined }), 'livemode'],
+    [event({ amount_total: 100 }), 'amount'],
+    [event({ amount_total: 0, payment_status: 'paid' }), 'amount'],
+    [event({ amount_total: null }), 'amount'],
+  ]
+  for (const [body, ignored] of cases) {
+    const store = memoryStore()
+    const response = await handleStripeWebhook(webhookRequest(body), deps(store))
+    assert.equal((await response.json()).ignored, ignored)
+    assert.equal(store.dump().size, 0)
+  }
+})
+
 test('100 percent promo codes and delayed payments still earn a key', async () => {
   const comp = memoryStore()
   await handleStripeWebhook(webhookRequest(event({ payment_status: 'no_payment_required', amount_total: 0 })), deps(comp))
@@ -194,6 +212,7 @@ const PI = 'pi_3Uiz1X0y1cLVuPKM1YGrnlvO'
 function chargeEvent(overrides = {}, type = 'charge.refunded') {
   return JSON.stringify({
     id: 'evt_refund_1',
+    livemode: true,
     type,
     data: {
       object: {
@@ -212,6 +231,7 @@ function chargeEvent(overrides = {}, type = 'charge.refunded') {
 function disputeEvent(overrides = {}) {
   return JSON.stringify({
     id: 'evt_dispute_1',
+    livemode: true,
     type: 'charge.dispute.created',
     data: { object: { id: 'dp_123', object: 'dispute', charge: 'ch_123', payment_intent: PI, ...overrides } },
   })

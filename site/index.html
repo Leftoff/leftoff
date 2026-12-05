@@ -88,7 +88,7 @@
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "0.2.0",
+      "softwareVersion": "0.3.1",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -109,6 +109,15 @@
           "priceCurrency": "USD",
           "availability": "https://schema.org/InStock",
           "url": "https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00"
+        },
+        {
+          "@type": "Offer",
+          "name": "Leftoff Team",
+          "description": "Shared Pro sync for a team. $10 per seat per month, or $96 per seat per year ($8 per seat per month). Cancel any time.",
+          "price": "10.00",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/PreOrder",
+          "url": "https://leftoffai.com/#team"
         }
       ],
       "featureList": [
@@ -198,7 +207,23 @@
           "name": "Is Leftoff free? What is Pro?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today; the server stores ciphertext only. More Pro features ship to Founding Members as they land."
+            "text": "The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today. Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. https://leftoffai.com/privacy More Pro features ship to Founding Members as they land."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many Founding Member spots are there?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The $49 lifetime offer is Pro for the first 100 Founding Members, with a full refund within 14 days. The page shows how many spots are left while that limit is on. A refund or a dispute frees a spot. Key number 101 is not issued."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the Team plan cost?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share Pro sync for the team's projects. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months."
           }
         },
         {
@@ -234,7 +259,10 @@
         <a href="#problem">The problem</a>
         <a href="#how">How it works</a>
         <a href="#faq">FAQ</a>
+        <a href="/guides/">Guides</a>
         <a href="#pro">Pro</a>
+        <a href="#team" data-team-nav hidden>Team</a>
+        <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
       </nav>
     </header>
 
@@ -246,10 +274,26 @@
           <p class="deck">
             Leftoff writes that handoff into the repo and you commit it with the code, so the whole team shares it. The same notes work in Claude Code, Cursor / Grok Build, and other agent tools at once.
           </p>
-          <div class="install">
-            <code id="install-command">npx leftoff-ai init</code>
-            <button type="button" data-copy data-target="install-command">Copy</button>
+          <div class="install-box" data-install-tabs>
+            <div class="install-tabs" role="tablist" aria-label="Install">
+              <button type="button" role="tab" id="tab-npx" aria-selected="true" aria-controls="panel-npx" data-tab="panel-npx">Any project (npx)</button>
+              <button type="button" role="tab" id="tab-plugin" aria-selected="false" aria-controls="panel-plugin" data-tab="panel-plugin" tabindex="-1">Claude Code plugin</button>
+            </div>
+            <div class="install install-hero" role="tabpanel" id="panel-npx" aria-labelledby="tab-npx">
+              <code id="install-command"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init</code>
+              <button type="button" data-copy data-target="install-command">Copy</button>
+            </div>
+            <div class="install install-hero install-plugin" role="tabpanel" id="panel-plugin" aria-labelledby="tab-plugin" hidden>
+              <code id="plugin-command">/plugin marketplace add Leftoff/leftoff
+/plugin install leftoff@leftoff-marketplace</code>
+              <button type="button" data-copy data-target="plugin-command">Copy</button>
+            </div>
+            <span class="copy-status" role="status" aria-live="polite"></span>
           </div>
+          <p class="hero-actions">
+            <a class="gh-star" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
+            <span class="fine">Run it in your repo root. Takes about 30 seconds.</span>
+          </p>
           <p class="fine">
             Free and open source. No account. No API key. Nothing to configure. It works offline after init.
             <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a>
@@ -434,7 +478,15 @@
         </details>
         <details>
           <summary>Is Leftoff free? What is Pro?</summary>
-          <p>The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today; the server stores ciphertext only. More Pro features ship to Founding Members as they land. <a href="#pro">Become a Founding Member</a>.</p>
+          <p>The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today. Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. <a href="/privacy">Privacy Policy</a>. More Pro features ship to Founding Members as they land. <a href="#pro">Become a Founding Member</a>.</p>
+        </details>
+        <details>
+          <summary>How many Founding Member spots are there?</summary>
+          <p>The $49 lifetime offer is Pro for the first 100 Founding Members, with a full refund within 14 days. The page shows how many spots are left while that limit is on. A refund or a dispute frees a spot. Key number 101 is not issued.</p>
+        </details>
+        <details>
+          <summary>What does the Team plan cost?</summary>
+          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share Pro sync for the team's projects. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months.</p>
         </details>
         <details>
           <summary>Can I get a refund on Leftoff Pro?</summary>
@@ -450,7 +502,7 @@
             Early supporter price. Encrypted cross-machine sync is available today, so the same notes show up on every machine without committing them. More Pro features, including archive search and a private layer, ship to Founding Members as they land, with no extra charge.
           </p>
           <ul class="pro-features">
-            <li>Encrypted sync across your computers. The server stores ciphertext only.</li>
+            <li>Encrypted sync across your computers. Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. <a href="/privacy">Privacy Policy</a>.</li>
             <li>Your license key appears right after checkout.</li>
             <li>The CLI stays free and open source.</li>
           </ul>
@@ -459,8 +511,11 @@
           <div class="buy-card">
             <p class="price">$49</p>
             <p class="price-note">once, lifetime access</p>
+            <p id="founding-spots">Founding Member is limited to 100 spots. <a href="/api/pro/spots">Current availability</a>.</p>
+            <p id="founding-closed" hidden>Founding Member is closed. <span id="founding-closed-team" hidden>See <a href="#team">Team</a> for seats.</span></p>
             <a class="buy" href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a>
-            <p class="fine">Questions or a refund: email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a> within 14 days.</p>
+            <p class="fine">Full refund within 14 days, no questions asked.</p>
+            <p class="fine">Questions: email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>.</p>
           </div>
           <form
             id="waitlist"
@@ -483,6 +538,30 @@
           </form>
         </div>
       </section>
+
+      <section class="team" id="team" hidden>
+        <div>
+          <p class="eyebrow">Team</p>
+          <h2>Shared sync for a team.</h2>
+          <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Every seat syncs the same project notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
+        </div>
+        <div class="team-card">
+          <div class="team-toggle" role="group" aria-label="Billing period">
+            <button type="button" data-team-interval="month" aria-pressed="true">Monthly</button>
+            <button type="button" data-team-interval="year" aria-pressed="false">Yearly</button>
+          </div>
+          <p class="price" data-team-price>$10</p>
+          <p class="price-note" data-team-note>per seat / month</p>
+          <p data-team-checkout-note>Team checkout is not open yet.</p>
+          <div class="team-actions">
+            <label for="team-seats">Seats
+              <input id="team-seats" type="number" min="1" max="500" value="3" />
+            </label>
+            <button type="button" class="buy" data-team-start hidden>Start a team</button>
+          </div>
+          <p class="fine"><a href="/terms">Terms</a>.</p>
+        </div>
+      </section>
     </main>
 
     <footer>
@@ -493,8 +572,12 @@
       <ul class="footer-links">
         <li><a href="/#pro">Founding Member</a></li>
         <li><a href="/faq">FAQ</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
         <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
         <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
       </ul>
       <p>
         Leftoff. Local files, no account. MIT licensed.

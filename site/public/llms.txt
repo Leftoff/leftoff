@@ -13,6 +13,18 @@ Install with `npx leftoff-ai init`. The npm package is `leftoff-ai` (MIT license
 - [npm package](https://www.npmjs.com/package/leftoff-ai): Install the CLI
 - [Full documentation for language models](https://leftoffai.com/llms-full.txt)
 
+## Guides
+
+- [All guides](https://leftoffai.com/guides/): How-tos on project memory for Claude Code and Cursor
+- [How to make Claude Code remember context between sessions](https://leftoffai.com/guides/claude-code-remember-context-between-sessions/): CLAUDE.md, --continue and a handoff file, and how to automate them.
+- [Cursor keeps losing context: how to keep project memory](https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/): Why Cursor forgets, what rules can and cannot hold, and a handoff file for the rest.
+- [CLAUDE.md vs .cursor/rules vs AGENTS.md vs a handoff file](https://leftoffai.com/guides/claude-md-vs-cursor-rules-vs-handoff-file/): What goes in each instruction file, and where current state belongs.
+- [What happens when Claude Code compacts, and how to keep your place](https://leftoffai.com/guides/claude-code-compaction-keep-your-place/): What survives /compact, and two hooks that keep your plan through it.
+
+## Team
+
+Team is $10 per seat per month, or $96 per seat per year ($8 per seat per month), with shared sync for teams. Founding Member is $49 lifetime Pro for the first 100 members, with a full refund within 14 days. https://leftoffai.com/#team
+
 ## Optional
 
 - [Leftoff Pro: Founding Member](https://leftoffai.com/#pro): $49 once, lifetime Pro, early supporter price. Encrypted cross-machine sync is available today. More Pro features ship to Founding Members as they land. The CLI stays free.

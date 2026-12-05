@@ -1,6 +1,7 @@
 import { getStore } from '@netlify/blobs'
 import { MAX_CIPHERTEXT, SYNC_FILES, verifyLicense } from '../../src/lib/pro-core.js'
 import { isLicenseRevoked } from '../../src/lib/stripe-license.js'
+import { assertTeamAccess, syncScopeForLicense } from '../../src/lib/team-core.js'
 
 export const config = { path: '/api/sync' }
 
@@ -28,14 +29,20 @@ export async function handleSync(req, { store, secret, licenseStore } = {}) {
   if (licenseStore) {
     try {
       if (await isLicenseRevoked(licenseStore, license.id)) return json({ error: 'license_revoked' }, 403)
+      if (license.plan === 'team') {
+        const access = await assertTeamAccess(licenseStore, license, Date.now())
+        if (!access.ok) return json({ error: access.error }, 403)
+      }
     } catch {
       return json({ error: 'revocation_check_failed' }, 503)
     }
+  } else if (license.plan === 'team') {
+    return json({ error: 'team_unconfigured' }, 503)
   }
 
   const projectId = new URL(req.url).searchParams.get('project')
   if (!isProjectId(projectId)) return json({ error: 'project' }, 400)
-  const prefix = `${license.id}/${projectId}/`
+  const prefix = `${syncScopeForLicense(license)}/${projectId}/`
 
   if (req.method === 'GET') {
     // Read known files by key. store.list({ prefix }) can return an empty
@@ -61,12 +68,20 @@ export async function handleSync(req, { store, secret, licenseStore } = {}) {
   }
   const stored = []
   const kept = []
-  for (const file of body?.files || []) {
-    if (!SYNC_FILES.includes(file?.name)) return json({ error: 'file', name: file?.name }, 400)
+  const files = Array.isArray(body?.files) ? body.files : []
+  // At most one entry per synced file. This keeps one request from fanning out into many writes.
+  if (files.length > SYNC_FILES.length) return json({ error: 'too_many_files' }, 400)
+  const seen = new Set()
+  for (const file of files) {
+    if (!SYNC_FILES.includes(file?.name)) return json({ error: 'file' }, 400)
+    if (seen.has(file.name)) return json({ error: 'duplicate_file', name: file.name }, 400)
+    seen.add(file.name)
     if (typeof file.ciphertext !== 'string' || typeof file.iv !== 'string' || typeof file.tag !== 'string') {
       return json({ error: 'ciphertext', name: file.name }, 400)
     }
+    if (file.iv.length > 64 || file.tag.length > 64) return json({ error: 'ciphertext', name: file.name }, 400)
     if (file.ciphertext.length > MAX_CIPHERTEXT) return json({ error: 'too_large', name: file.name }, 413)
+    if (typeof file.updatedAt !== 'string' || file.updatedAt.length > 40) return json({ error: 'updatedAt', name: file.name }, 400)
     const updatedAt = Date.parse(file.updatedAt)
     if (!Number.isFinite(updatedAt)) return json({ error: 'updatedAt', name: file.name }, 400)
     const key = `${prefix}${file.name}`

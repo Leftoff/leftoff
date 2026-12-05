@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your Leftoff Team key</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="canonical" href="https://leftoffai.com/team/welcome" />
+    <meta name="theme-color" content="#e7e1d6" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="../../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../../styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="wordmark" href="/">
+        <svg class="logo-mark" viewBox="-4 -4 216 298" width="21" height="29" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="leftoffNavGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#BCFB05"/>
+              <stop offset="1" stop-color="#00B4FB"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#leftoffNavGrad)" d="M 17.5,0 H 190.5 A 17.5 17.5 0 0 1 208,17.5 V 279.5 A 10.5 10.5 0 0 1 190.6441,287.4528 L 111.1823,218.9513 A 11 11 0 0 0 96.8177,218.9513 L 17.3559,287.4528 A 10.5 10.5 0 0 1 0,279.5 V 17.5 A 17.5 17.5 0 0 1 17.5,0 Z"/>
+        </svg>
+        leftoff
+      </a>
+    </header>
+    <main class="thanks" id="pro-key-page">
+      <p class="eyebrow">Leftoff Team</p>
+      <h1>Thank you. Your team is ready.</h1>
+      <p class="deck" id="key-status" role="status" aria-live="polite">Setting up your license key...</p>
+      <div class="install key-box" id="key-box" hidden>
+        <code id="license-key"></code>
+        <button type="button" data-copy data-target="license-key">Copy</button>
+      </div>
+      <div id="key-help" hidden>
+        <p><strong>Save this key now</strong> in a password manager. It also encrypts your team's synced notes. Leftoff keeps a copy of the key, which includes the encryption secret, so this page can show it again. That means Leftoff could technically decrypt the notes. <a href="/privacy">Privacy Policy</a>. Keep this page's address private: it shows the same key again.</p>
+        <p>In any project that already uses Leftoff:</p>
+        <div class="install">
+          <code id="login-command">npx leftoff-ai@latest login &lt;your-key&gt;</code>
+          <button type="button" data-copy data-target="login-command">Copy</button>
+        </div>
+        <p>Then run <code>team status</code> to check the seats, <code>team invite</code> to get an invite code for a teammate, and <code>team portal</code> to open the Stripe billing portal. Teammates run <code>team join &lt;invite-code&gt;</code>. The first payment can be refunded in full within 14 days by emailing <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>.</p>
+      </div>
+      <p id="key-error" hidden>If your key does not show up in a minute, email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a> and include this page's address. We will send the key by hand.</p>
+      <p><a href="/">Back to Leftoff</a></p>
+    </main>
+    <footer>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+    </footer>
+    <script type="module" src="../../team-welcome.js"></script>
+  </body>
+</html>

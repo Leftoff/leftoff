@@ -9,6 +9,10 @@
 # LEFTOFF_DEV_KEYS=1 turns on /api/dev/license. Leave it unset in production.
 # STRIPE_WEBHOOK_SECRET is the whsec_ signing secret for /api/stripe/webhook (Pro checkout). Required for key issuing.
 # LEFTOFF_PAYMENT_LINK_IDS optionally overrides the allowed Payment Link ids.
+# FOUNDING_CAP=1 enforces the 100-spot ledger. FOUNDING_CLOSED=1 stops new founding keys.
+# FOUNDING_SOLD_OFFSET counts licenses issued before the ledger existed.
+# TEAM_ENABLED=1 turns on /api/team. STRIPE_SECRET_KEY must be sk_test_ unless TEAM_LIVE=1.
+# STRIPE_PRICE_TEAM_MONTH and STRIPE_PRICE_TEAM_YEAR are the recurring per-seat prices.
 
 # This file applies when Netlify builds the repo.
 # A zip upload of dist-site uses public/_headers instead, which is copied into the build.
@@ -79,9 +83,119 @@
   to = "/faq"
   status = 301
 
+
+[[redirects]]
+  from = "/favicon.png"
+  to = "/favicon-32.png"
+  status = 301
+
+[[redirects]]
+  from = "/og.png"
+  to = "/og.jpg"
+  status = 301
+
+[[redirects]]
+  from = "/apple-touch-icon-precomposed.png"
+  to = "/apple-touch-icon.png"
+  status = 301
+
+[[redirects]]
+  from = "/apple-touch-icon-120x120.png"
+  to = "/apple-touch-icon.png"
+  status = 301
+
+[[redirects]]
+  from = "/apple-touch-icon-152x152.png"
+  to = "/apple-touch-icon.png"
+  status = 301
+
+[[redirects]]
+  from = "/apple-touch-icon-167x167.png"
+  to = "/apple-touch-icon.png"
+  status = 301
+
+[[redirects]]
+  from = "/apple-touch-icon-180x180.png"
+  to = "/apple-touch-icon.png"
+  status = 301
+
+[[redirects]]
+  from = "/manifest.json"
+  to = "/site.webmanifest"
+  status = 301
+
+[[redirects]]
+  from = "/manifest.webmanifest"
+  to = "/site.webmanifest"
+  status = 301
+
+[[redirects]]
+  from = "/pricing"
+  to = "/#pro"
+  status = 301
+
+[[redirects]]
+  from = "/pricing/"
+  to = "/#pro"
+  status = 301
+
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "SAMEORIGIN"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+    Permissions-Policy = "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), interest-cohort=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+
+# Short tracking links (counted as distinct paths by Netlify Analytics). 302 so targets can change.
+[[redirects]]
+  from = "/tt"
+  to = "/?utm_source=tiktok&utm_medium=video&utm_campaign=profile"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/tt2"
+  to = "/?utm_source=tiktok&utm_medium=video&utm_campaign=clip2"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/tt3"
+  to = "/?utm_source=tiktok&utm_medium=video&utm_campaign=clip3"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/x"
+  to = "/?utm_source=x&utm_medium=social&utm_campaign=profile"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/x2"
+  to = "/?utm_source=x&utm_medium=video&utm_campaign=clip2"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/x3"
+  to = "/?utm_source=x&utm_medium=video&utm_campaign=clip3"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/r"
+  to = "/?utm_source=reddit&utm_medium=social&utm_campaign=post"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/hn"
+  to = "/?utm_source=hackernews&utm_medium=social&utm_campaign=show_hn"
+  status = 302
+  force = true
+

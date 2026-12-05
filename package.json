@@ -1,11 +1,11 @@
 {
   "name": "leftoff-ai",
-  "version": "0.2.0",
+  "version": "0.3.1",
   "description": "Shared project memory in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit the handoff with the code.",
   "type": "module",
   "bin": {
-    "leftoff": "./bin/leftoff.js",
-    "leftoff-ai": "./bin/leftoff.js"
+    "leftoff": "bin/leftoff.js",
+    "leftoff-ai": "bin/leftoff.js"
   },
   "files": [
     "bin",
@@ -29,6 +29,11 @@
     "memory"
   ],
   "license": "MIT",
+  "author": {
+    "name": "Leftoff",
+    "email": "support@leftoffai.com",
+    "url": "https://leftoffai.com"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Leftoff/leftoff.git"

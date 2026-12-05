@@ -65,8 +65,11 @@ function installHooks(root, actions, warnings) {
   const proSrc = fs.readFileSync(path.join(HOOK_SOURCE, 'pro.js'), 'utf8')
     .replaceAll("from '../lib/pro-core.js'", "from './pro-core.mjs'")
     .replaceAll("from './engine.js'", "from './engine.mjs'")
+  const teamSrc = fs.readFileSync(path.join(HOOK_SOURCE, 'team.js'), 'utf8')
+    .replaceAll("from './pro.js'", "from './pro.mjs'")
   actions.push({ file: path.join(destDir, 'pro-core.mjs'), action: writeManaged(path.join(destDir, 'pro-core.mjs'), coreSrc) })
   actions.push({ file: path.join(destDir, 'pro.mjs'), action: writeManaged(path.join(destDir, 'pro.mjs'), proSrc) })
+  actions.push({ file: path.join(destDir, 'team.mjs'), action: writeManaged(path.join(destDir, 'team.mjs'), teamSrc) })
   if (hookOwned || engineOwned) {
     actions.push({ file: hookFile, action: 'skipped' }, { file: engineFile, action: 'skipped' })
     warnings.push('Left .handoff/hooks alone. Those scripts are not marked LEFTOFF_MANAGED.')

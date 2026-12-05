@@ -8,7 +8,7 @@ Website: https://leftoffai.com/
 FAQ: https://leftoffai.com/faq
 npm package: https://www.npmjs.com/package/leftoff-ai
 Package name: leftoff-ai
-Current version: 0.2.0
+Current version: 0.3.1
 License: MIT
 Requirements: Node.js 18 or later, on macOS, Linux, or Windows
 Price: The CLI is free and stays free. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price: https://leftoffai.com/#pro
@@ -139,13 +139,17 @@ Memory is plain markdown in the repository. The free CLI requires no account and
 - Two sessions that end together can overwrite NEXT.md. Last write wins. There is no merge in the free CLI.
 - Memory is plain markdown in the repo. Do not put secrets in it.
 
+## Team
+
+Leftoff Team is $10 per seat per month, or $96 per seat per year ($8 per seat per month), with shared sync for teams. Cancel any time. The first payment can be refunded within 14 days. After cancellation or a failed payment, sync continues for 7 days. A Founding Member can claim one free seat for 12 months. Founding Member is $49 lifetime Pro for the first 100 members, with a full refund within 14 days. Refunded or disputed founding licenses free a spot.
+
 ## Leftoff Pro
 
 The CLI stays free and local. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price: https://leftoffai.com/#pro
 
 Available today:
 
-- Encrypted sync of the four memory files across your machines, without committing them. The server stores ciphertext only. After checkout, the license key is shown on the thanks page. Run `node .handoff/leftoff.mjs login <key>`, then `sync push` and `sync pull`.
+- Encrypted sync of the four memory files across your machines, without committing them. Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. https://leftoffai.com/privacy After checkout, the license key is shown on the thanks page. Run `node .handoff/leftoff.mjs login <key>`, then `sync push` and `sync pull`.
 
 Still to come, included for Founding Members as they ship:
 
@@ -155,6 +159,34 @@ Still to come, included for Founding Members as they ship:
 - A summary pass that does not depend on the agent remembering to update the files.
 
 Refunds: email support@leftoffai.com within 14 days.
+
+## Guides
+
+Practical how-tos from the Leftoff team. Each gives a fix that works without Leftoff, then shows how `npx leftoff-ai init` automates it. Index: https://leftoffai.com/guides/
+
+### How to make Claude Code remember context between sessions
+
+https://leftoffai.com/guides/claude-code-remember-context-between-sessions/
+
+Claude Code starts every session with a fresh context window. Here is how to use CLAUDE.md, --continue and a small handoff file to keep your place, and how Leftoff automates it.
+
+### Cursor keeps losing context: how to keep project memory
+
+https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/
+
+Why Cursor forgets between chats and inside long ones, how to use .cursor/rules and AGENTS.md, and how a small handoff file (or Leftoff) keeps project memory in the repo.
+
+### CLAUDE.md vs .cursor/rules vs AGENTS.md vs a handoff file
+
+https://leftoffai.com/guides/claude-md-vs-cursor-rules-vs-handoff-file/
+
+What belongs in CLAUDE.md, AGENTS.md, .cursor/rules and a handoff file, who reads each one, and a layout that works when a team uses both Claude Code and Cursor.
+
+### What happens when Claude Code compacts, and how to keep your place
+
+https://leftoffai.com/guides/claude-code-compaction-keep-your-place/
+
+What survives Claude Code compaction and what does not, how /compact focus and the PreCompact and SessionStart hooks help, and how Leftoff keeps a handoff current across compaction.
 
 ## Citing this project
 

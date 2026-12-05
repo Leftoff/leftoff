@@ -1,9 +1,21 @@
 // Stripe checkout to license key. No network: callers pass the raw body, headers and a store.
-import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
-import { signLicense } from './pro-core.js'
+import { createHmac, timingSafeEqual } from 'node:crypto'
+import { deriveEnc, deriveId, signLicense } from './pro-core.js'
+import {
+  claimFoundingSlot,
+  foundingCapEnabled,
+  foundingForceClosed,
+  foundingOffset,
+  logFoundingRefund,
+  releaseFoundingSlot,
+} from './founding-cap.js'
+import { handleTeamStripeEvent, TEAM_EVENTS, teamEnabled } from './team-core.js'
+import { maybeSendTeamWelcome, sendFoundingWelcome } from './welcome.js'
+import { withRateLimit } from './rate-limit.js'
 
 // Payment Link for "Leftoff Pro: Founding Member" (live mode, account SL AUTOMATION AI LLC).
 export const DEFAULT_PAYMENT_LINK_IDS = ['plink_1UiyiS0y1cLVuPKMtbgxfnaf']
+export const FOUNDING_MEMBER_PRICE_CENTS = 4900
 export const SIGNATURE_TOLERANCE_SECONDS = 300
 export const SESSION_ID_PATTERN = /^cs_(live|test)_[A-Za-z0-9]{10,200}$/
 
@@ -78,6 +90,19 @@ export function isFullyRefunded(charge) {
   return Number.isFinite(charge.amount) && charge.amount > 0 && Number(charge.amount_refunded) >= charge.amount
 }
 
+function isTeamEvent(event) {
+  if (TEAM_EVENTS.has(event?.type)) return true
+  const session = event?.data?.object
+  return (event?.type === 'checkout.session.completed' || event?.type === 'checkout.session.async_payment_succeeded')
+    && session?.mode === 'subscription'
+    && session?.metadata?.kind === 'team'
+}
+
+async function licenseIdForPayment(store, paymentIntent) {
+  const index = await getJSON(store, paymentIntentKey(paymentIntent))
+  return index?.licenseId || null
+}
+
 async function getJSON(store, key) {
   try {
     return await store.get(key, { type: 'json', consistency: 'strong' })
@@ -116,7 +141,7 @@ function json(body, status = 200) {
 }
 
 // Returns a Response. Never logs or echoes the license key.
-export async function handleStripeWebhook(req, { store, webhookSecret, licenseSecret, paymentLinks, now = Date.now() } = {}) {
+export async function handleStripeWebhook(req, { store, webhookSecret, licenseSecret, paymentLinks, now = Date.now(), env = process.env, log = console.error, fetchImpl } = {}) {
   if (req.method !== 'POST') return json({ error: 'method' }, 405)
   if (!webhookSecret || !licenseSecret) return json({ error: 'server_unconfigured' }, 500)
 
@@ -132,27 +157,43 @@ export async function handleStripeWebhook(req, { store, webhookSecret, licenseSe
     return json({ error: 'json' }, 400)
   }
 
+  // Test-mode events are signed with a different secret in a correct setup.
+  // Reject them anyway so a test secret installed on production cannot mint or revoke keys.
+  if (event?.livemode !== true) return json({ received: true, ignored: 'livemode' })
+
+  if (isTeamEvent(event)) {
+    if (!teamEnabled(env)) return json({ received: true, ignored: 'team_disabled' })
+    const result = await handleTeamStripeEvent(store, event, { secret: licenseSecret, now })
+    // Mail never decides the response. The Team welcome is best effort and sends once per subscription.
+    await maybeSendTeamWelcome({ store, event, result, env, fetchImpl, log })
+    return json(result)
+  }
+
   if (REVOKE_EVENTS.has(event?.type)) {
     const object = event.data?.object
     if (event.type === 'charge.refunded') {
       // Partial refunds keep the license. Only a full refund revokes.
       if (!isFullyRefunded(object)) return json({ received: true, ignored: 'partial_refund' })
-      return revokeForPaymentIntent(store, {
-        paymentIntent: object?.payment_intent,
-        chargeId: object?.id,
-        reason: 'refunded',
-        event,
-        now,
-      })
-    }
-    return revokeForPaymentIntent(store, {
+    const result = await revokeForPaymentIntent(store, {
       paymentIntent: object?.payment_intent,
-      chargeId: typeof object?.charge === 'string' ? object.charge : null,
-      reason: 'disputed',
+      chargeId: object?.id,
+      reason: 'refunded',
       event,
       now,
     })
+    if (foundingCapEnabled(env)) await releaseFoundingSlot(store, await licenseIdForPayment(store, object?.payment_intent))
+    return result
   }
+  const disputeResult = await revokeForPaymentIntent(store, {
+      paymentIntent: object?.payment_intent,
+      chargeId: typeof object?.charge === 'string' ? object.charge : null,
+    reason: 'disputed',
+    event,
+    now,
+  })
+  if (foundingCapEnabled(env)) await releaseFoundingSlot(store, await licenseIdForPayment(store, object?.payment_intent))
+  return disputeResult
+}
 
   if (!FULFILL_EVENTS.has(event?.type)) return json({ received: true, ignored: event?.type || 'unknown' })
 
@@ -168,6 +209,11 @@ export async function handleStripeWebhook(req, { store, webhookSecret, licenseSe
   if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') {
     return json({ received: true, ignored: 'unpaid' })
   }
+  // A discounted Payment Link checkout is still "paid". Only the full price mints a key.
+  // no_payment_required is the explicit 100% comp path.
+  if (session.payment_status === 'paid' && session.amount_total !== FOUNDING_MEMBER_PRICE_CENTS) {
+    return json({ received: true, ignored: 'amount' })
+  }
 
   const recordKey = licenseRecordKey(session.id)
   let existing = null
@@ -181,20 +227,46 @@ export async function handleStripeWebhook(req, { store, webhookSecret, licenseSe
     if (existing.paymentIntent && existing.licenseId && !(await getJSON(store, paymentIntentKey(existing.paymentIntent)))) {
       await store.setJSON(paymentIntentKey(existing.paymentIntent), { licenseId: existing.licenseId, sessionId: session.id })
     }
+    // A retry may resend a welcome that failed earlier, but never for a revoked license.
+    if (!existing.welcomeEmailId && env.RESEND_API_KEY) {
+      let revoked = true
+      try {
+        revoked = await isLicenseRevoked(store, existing.licenseId)
+      } catch {
+        revoked = true
+      }
+      if (!revoked) await sendFoundingWelcome({ store, record: existing, recordKey, env, fetchImpl, log })
+    }
     return json({ received: true, issued: false, duplicate: true })
   }
 
-  const licenseId = randomUUID()
+  // Derived from the session id, so a retry that races the first delivery mints the same license, not a second one.
+  const licenseId = deriveId(licenseSecret, `license:${session.id}`)
+  if (foundingCapEnabled(env)) {
+    if (foundingForceClosed(env)) {
+      logFoundingRefund(session.id, 'founding_closed', log)
+      return json({ received: true, issued: false, refund: true, reason: 'founding_closed' })
+    }
+    const claim = await claimFoundingSlot(store, {
+      licenseId,
+      sessionId: session.id,
+      offset: foundingOffset(env),
+    })
+    if (!claim.ok) {
+      logFoundingRefund(session.id, 'founding_cap', log)
+      return json({ received: true, issued: false, refund: true, reason: 'founding_cap' })
+    }
+  }
   const key = signLicense({
     id: licenseId,
     plan: 'pro',
-    iat: Math.floor(now / 1000),
+    iat: Number.isFinite(session.created) ? session.created : Math.floor(now / 1000),
     src: 'stripe',
-  }, licenseSecret)
+  }, licenseSecret, { enc: deriveEnc(licenseSecret, `license:${session.id}`) })
   const paymentIntent = typeof session.payment_intent === 'string' ? session.payment_intent : null
   // Write the index first. If the record write fails, Stripe retries and the index is simply rewritten.
   if (paymentIntent) await store.setJSON(paymentIntentKey(paymentIntent), { licenseId, sessionId: session.id })
-  await store.setJSON(recordKey, {
+  const record = {
     key,
     licenseId,
     sessionId: session.id,
@@ -203,13 +275,17 @@ export async function handleStripeWebhook(req, { store, webhookSecret, licenseSe
     email: session.customer_details?.email || session.customer_email || null,
     amountTotal: Number.isFinite(session.amount_total) ? session.amount_total : null,
     createdAt: new Date(now).toISOString(),
-  })
+  }
+  await store.setJSON(recordKey, record)
+  // The license is written. The welcome email is best effort and must never fail the webhook.
+  await sendFoundingWelcome({ store, record, recordKey, env, fetchImpl, log })
   return json({ received: true, issued: true })
 }
 
 // GET /api/pro/key?session_id=cs_... Possession of the unguessable session id is the credential.
-export async function handleProKey(req, { store } = {}) {
-  if (req.method !== 'GET') return json({ error: 'method' }, 405)
+export async function handleProKey(req, { store, now = Date.now(), rate, ip } = {}) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return json({ error: 'method' }, 405)
+  return withRateLimit(req, store, { bucket: 'pro-key', now, ip, ...rate }, async () => {
   const sessionId = new URL(req.url).searchParams.get('session_id') || ''
   if (!SESSION_ID_PATTERN.test(sessionId)) return json({ error: 'session_id' }, 400)
   let record = null
@@ -226,4 +302,5 @@ export async function handleProKey(req, { store } = {}) {
     return json({ status: 'unavailable' }, 503)
   }
   return json({ status: 'ready', key: record.key })
+  })
 }

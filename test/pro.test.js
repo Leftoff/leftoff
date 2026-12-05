@@ -195,6 +195,12 @@ test('the dev issuer stays off unless asked', async () => {
     assert.equal(issued.status, 200)
     const body = await issued.json()
     assert.equal(verifyLicense(body.key, SECRET).plan, 'pro')
+    for (const url of ['https://leftoffai.com/api/dev/license', 'https://www.leftoffai.com/api/dev/license', 'https://leftoff-ai.netlify.app/api/dev/license']) {
+      const blocked = await issueLicense(new Request(url, { method: 'POST' }))
+      assert.equal(blocked.status, 404)
+    }
+    const local = await issueLicense(new Request('http://127.0.0.1:8888/api/dev/license', { method: 'POST' }))
+    assert.equal(local.status, 200)
   } finally {
     if (previousKeys === undefined) delete process.env.LEFTOFF_DEV_KEYS
     else process.env.LEFTOFF_DEV_KEYS = previousKeys

@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { INIT_CMD, LOCAL_CMD, applySave, formatStatus, inspectMemory, tidyMemory } from './hooks/engine.mjs'
 import { runProCommand } from './hooks/pro.mjs'
+import { runTeamCommand } from './hooks/team.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -19,8 +20,13 @@ Usage
   ${LOCAL_CMD} sync
   ${LOCAL_CMD} sync push
   ${LOCAL_CMD} sync pull
+  ${LOCAL_CMD} team status
+  ${LOCAL_CMD} team claim
+  ${LOCAL_CMD} team invite
+  ${LOCAL_CMD} team join <invite-code>
+  ${LOCAL_CMD} team portal
 
-Pro sync talks to the network only after login. status, save, and tidy never do.
+Pro sync talks to the network only after login. status, save, and tidy never do. Team commands talk to the network.
 
 save flags
   --did <text>         session note
@@ -79,6 +85,9 @@ async function main() {
   try {
     if (command === 'login' || command === 'logout' || command === 'sync') {
       return await runProCommand(root, command, flags, { log, warn })
+    }
+    if (command === 'team') {
+      return await runTeamCommand(root, flags, { log, warn })
     }
     if (command === 'init') {
       warn(`Wiring comes from the package. Run \`${INIT_CMD} init\`.`)

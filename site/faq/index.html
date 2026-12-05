@@ -74,7 +74,7 @@
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "0.2.0",
+      "softwareVersion": "0.3.1",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -220,6 +220,22 @@
         },
         {
           "@type": "Question",
+          "name": "How many Founding Member spots are there?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The $49 lifetime offer is Pro for the first 100 Founding Members, with a full refund within 14 days. A refund or a dispute frees a spot. Key number 101 is not issued."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the Team plan cost?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share Pro sync. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Can I get a refund on Leftoff Pro?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -259,7 +275,9 @@
         <a href="/#problem">The problem</a>
         <a href="/#how">How it works</a>
         <a href="/faq">FAQ</a>
+        <a href="/guides/">Guides</a>
         <a href="/#pro">Pro</a>
+        <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
       </nav>
     </header>
 
@@ -369,6 +387,14 @@ node .handoff/leftoff.mjs tidy</pre>
           <p>The CLI is free, MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today. More Pro features ship to Founding Members as they land, with no extra charge. <a href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a> on the <a href="/#pro">homepage</a>.</p>
         </details>
         <details>
+          <summary>How many Founding Member spots are there?</summary>
+          <p>The $49 lifetime offer is Pro for the first 100 Founding Members, with a full refund within 14 days. A refund or a dispute frees a spot. Key number 101 is not issued.</p>
+        </details>
+        <details>
+          <summary>What does the Team plan cost?</summary>
+          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share Pro sync. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. The offer is on the <a href="/#team">homepage</a>.</p>
+        </details>
+        <details>
           <summary>Can I get a refund on Leftoff Pro?</summary>
           <p>Email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a> within 14 days if you want a refund.</p>
         </details>
@@ -385,8 +411,12 @@ node .handoff/leftoff.mjs tidy</pre>
       <ul class="footer-links">
         <li><a href="/">Home</a></li>
         <li><a href="/faq">FAQ</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
         <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
         <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
       </ul>
       <p>Leftoff. Local files, no account. MIT licensed.</p>
     </footer>

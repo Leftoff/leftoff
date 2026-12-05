@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1
+
+- `init` and `status` print one quiet hint about Pro and Team, at most once every 7 days. It shows only in a terminal, never in `--json`, hooks, or the installed `.handoff/leftoff.mjs`. Set `LEFTOFF_NO_TIPS=1` to turn it off. It stays off when you are logged in.
+- `team portal` prints a Stripe billing portal link for a team key.
+- README: a short Leftoff Pro and Team section.
+
+## 0.3.0
+
+- Team CLI: `team status`, `team claim`, `team invite`, and `team join <invite-code>`.
+- Package metadata now points at the public GitHub repo and Leftoff support contacts.
+
 ## 0.2.0
 
 - Pro sync: `npx leftoff-ai login <key>`, then `sync push` and `sync pull`. Notes are encrypted on the machine before they leave it. The default API is `https://leftoffai.com/api/sync`.

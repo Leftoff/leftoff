@@ -21,12 +21,25 @@ function safeEqual(left, right) {
   return timingSafeEqual(a, b)
 }
 
-export function signLicense(payload, secret) {
+// `enc` is the per-key encryption seed. It is random unless the caller passes a fixed one.
+// Webhook fulfillment passes a value derived from the Stripe session id, so two deliveries of
+// the same event (a retry racing the first call) produce the same key instead of two different ones.
+export function signLicense(payload, secret, { enc: fixedEnc } = {}) {
   if (!secret) throw new Error('LEFTOFF_LICENSE_SECRET is required')
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url')
   const sig = hmac(secret, body)
-  const enc = randomBytes(32).toString('base64url')
+  const enc = fixedEnc || randomBytes(32).toString('base64url')
   return `${body}.${sig}.${enc}`
+}
+
+// Deterministic UUID-shaped id from the server secret and a label such as "license:cs_live_...".
+export function deriveId(secret, label) {
+  const h = createHmac('sha256', secret).update(`id:${label}`).digest('hex')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`
+}
+
+export function deriveEnc(secret, label) {
+  return createHmac('sha256', secret).update(`enc:${label}`).digest('base64url')
 }
 
 export function issueDevLicense(secret, extra = {}) {
@@ -52,7 +65,12 @@ export function parseClientKey(token) {
     error.code = 'LICENSE'
     throw error
   }
-  if (!payload || payload.plan !== 'pro' || typeof payload.id !== 'string' || !payload.id) {
+  if (!payload || (payload.plan !== 'pro' && payload.plan !== 'team') || typeof payload.id !== 'string' || !payload.id) {
+    const error = new Error('That license key is not a Leftoff Pro key.')
+    error.code = 'LICENSE'
+    throw error
+  }
+  if (payload.plan === 'team' && (typeof payload.teamId !== 'string' || !payload.teamId)) {
     const error = new Error('That license key is not a Leftoff Pro key.')
     error.code = 'LICENSE'
     throw error
@@ -72,7 +90,8 @@ export function verifyLicense(token, secret) {
   } catch {
     return null
   }
-  if (!payload || payload.plan !== 'pro' || typeof payload.id !== 'string' || !payload.id) return null
+  if (!payload || (payload.plan !== 'pro' && payload.plan !== 'team') || typeof payload.id !== 'string' || !payload.id) return null
+  if (payload.plan === 'team' && (typeof payload.teamId !== 'string' || !payload.teamId)) return null
   if (payload.exp && Number(payload.exp) * 1000 < Date.now()) return null
   return payload
 }

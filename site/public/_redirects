@@ -8,3 +8,16 @@ http://leftoffai.com/* https://leftoffai.com/:splat 301!
 # Docs alias
 /docs /faq 301
 /docs/ /faq 301
+
+# Common aliases browsers and crawlers request. Keep bot-scan paths as 404s.
+/favicon.png /favicon-32.png 301
+/og.png /og.jpg 301
+/apple-touch-icon-precomposed.png /apple-touch-icon.png 301
+/apple-touch-icon-120x120.png /apple-touch-icon.png 301
+/apple-touch-icon-152x152.png /apple-touch-icon.png 301
+/apple-touch-icon-167x167.png /apple-touch-icon.png 301
+/apple-touch-icon-180x180.png /apple-touch-icon.png 301
+/manifest.json /site.webmanifest 301
+/manifest.webmanifest /site.webmanifest 301
+/pricing /#pro 301
+/pricing/ /#pro 301

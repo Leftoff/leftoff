@@ -41,7 +41,7 @@
         <button type="button" data-copy data-target="license-key">Copy</button>
       </div>
       <div id="key-help" hidden>
-        <p><strong>Save this key now</strong> in a password manager. It also encrypts your synced notes, so Leftoff cannot recover it for you. Keep this page's address too: it shows the same key again.</p>
+        <p><strong>Save this key now</strong> in a password manager. It also encrypts your synced notes. Leftoff keeps a copy of the key, which includes the encryption secret, so this page can show it again. That means Leftoff could technically decrypt the notes. <a href="/privacy">Privacy Policy</a>. Keep this page's address too: it shows the same key again.</p>
         <p>In any project that already uses Leftoff:</p>
         <div class="install">
           <code id="login-command">node .handoff/leftoff.mjs login &lt;your-key&gt;</code>
@@ -52,6 +52,13 @@
       <p id="key-error" hidden>If your key does not show up in a minute, email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a> and include this page's address. We will send the key by hand.</p>
       <p><a href="/">Back to Leftoff</a></p>
     </main>
+    <footer>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+    </footer>
     <script type="module" src="../thanks-pro.js"></script>
   </body>
 </html>

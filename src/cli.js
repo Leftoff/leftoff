@@ -3,6 +3,8 @@ import path from 'node:path'
 import { initProject } from './commands/init.js'
 import { INIT_CMD, LOCAL_CMD, applySave, formatStatus, inspectMemory, tidyMemory } from './hook/engine.js'
 import { runProCommand } from './hook/pro.js'
+import { runTeamCommand } from './hook/team.js'
+import { takeTip } from './hook/tips.js'
 
 const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
@@ -23,6 +25,11 @@ Usage
   ${LOCAL_CMD} sync
   ${LOCAL_CMD} sync push
   ${LOCAL_CMD} sync pull
+  ${LOCAL_CMD} team status
+  ${LOCAL_CMD} team claim
+  ${LOCAL_CMD} team invite
+  ${LOCAL_CMD} team join <invite-code>
+  ${LOCAL_CMD} team portal
 
 The same commands work as \`${INIT_CMD.split(' ')[1]}\` or \`leftoff\` when that
 bin is on your PATH. status, save, tidy, and an idle hook make no network calls.
@@ -133,6 +140,12 @@ function printInit(root, result, log, warn) {
   for (const warning of result.warnings) warn(warning)
 }
 
+// One quiet line, only for a person at a terminal. Never used by hooks or the installed script.
+function showTip(cwd, options, log) {
+  const tip = takeTip(cwd, { env: options.env, isTTY: options.isTTY, now: options.tipNow })
+  if (tip) log(tip)
+}
+
 export async function main(argv = [], options = {}) {
   const log = options.log || ((message) => process.stdout.write(`${message}\n`))
   const warn = options.warn || ((message) => process.stderr.write(`${message}\n`))
@@ -153,14 +166,21 @@ export async function main(argv = [], options = {}) {
     if (command === 'login' || command === 'logout' || command === 'sync') {
       return await runProCommand(cwd, command, flags, { log, warn })
     }
+    if (command === 'team') {
+      return await runTeamCommand(cwd, flags, { log, warn })
+    }
     if (command === 'init') {
       printInit(cwd, initProject(cwd), log, warn)
+      showTip(cwd, options, log)
       return 0
     }
     if (command === 'status') {
       const report = inspectMemory(cwd, options.now)
       if (flags.json) log(JSON.stringify(report, null, 2))
-      else log(formatStatus(report).trimEnd())
+      else {
+        log(formatStatus(report).trimEnd())
+        if (report.initialized) showTip(cwd, options, log)
+      }
       return report.initialized ? 0 : 1
     }
     if (command === 'tidy') {

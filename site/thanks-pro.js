@@ -60,6 +60,12 @@ async function poll(attempt) {
     }
     if (response.status === 403) return fail('This license was refunded or disputed, so it no longer works.')
     if (response.status === 400) return fail('This page needs the link Stripe sent you after payment.')
+    if (response.status === 429) {
+      if (attempt + 1 >= MAX_ATTEMPTS) return fail('Your payment went through, but the key is taking longer than usual.')
+      const retry = Number(response.headers.get('retry-after'))
+      const wait = Number.isFinite(retry) && retry > 0 ? retry * 1000 : DELAY_MS
+      return window.setTimeout(() => poll(attempt + 1), wait)
+    }
   } catch {
     // Network blip: keep trying.
   }

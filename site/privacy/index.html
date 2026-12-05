@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy — Leftoff</title>
+    <meta name="description" content="What Leftoff collects. The free CLI and local hooks send nothing. Pro sync stores encrypted handoff files and a license record. The waitlist stores an email." />
+    <link rel="canonical" href="https://leftoffai.com/privacy" />
+    <meta name="theme-color" content="#e7e1d6" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="nav">
+      <a class="wordmark" href="/">
+        <svg class="logo-mark" viewBox="-4 -4 216 298" width="21" height="29" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="leftoffNavGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#BCFB05"/>
+              <stop offset="1" stop-color="#00B4FB"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#leftoffNavGrad)" d="M 17.5,0 H 190.5 A 17.5 17.5 0 0 1 208,17.5 V 279.5 A 10.5 10.5 0 0 1 190.6441,287.4528 L 111.1823,218.9513 A 11 11 0 0 0 96.8177,218.9513 L 17.3559,287.4528 A 10.5 10.5 0 0 1 0,279.5 V 17.5 A 17.5 17.5 0 0 1 17.5,0 Z"/>
+        </svg>
+        leftoff
+      </a>
+      <nav>
+        <a href="/#problem">The problem</a>
+        <a href="/#how">How it works</a>
+        <a href="/faq">FAQ</a>
+        <a href="/guides/">Guides</a>
+        <a href="/#pro">Pro</a>
+        <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
+      </nav>
+    </header>
+    <main id="content" class="faq-page">
+      <p class="eyebrow">Privacy</p>
+      <h1>Privacy Policy</h1>
+      <p class="deck">Leftoff is the operator of this site and of Leftoff Pro. Effective December 4, 2026. This page describes what the software does with data. It is not a promise about tools we do not run, such as Claude Code, Cursor, Grok Build, or Stripe, beyond the fields our code actually stores.</p>
+
+      <h2>Free CLI and local hooks</h2>
+      <p>The free commands <code>init</code>, <code>status</code>, <code>save</code>, and <code>tidy</code> read and write files on your computer, inside the repository. They do not contact Leftoff. They do not include telemetry.</p>
+      <p>There is no separate Claude Code plugin that reports usage. <code>init</code> writes local project files: a marked section in <code>CLAUDE.md</code>, Claude Code hooks and a <code>/leftoff</code> command, and Cursor rules, hooks, and a <code>/leftoff</code> command. Those hooks run on your machine with Node. They load and update the markdown in <code>.handoff/</code>. They do not send those notes to Leftoff unless you have logged in with a Pro key and turned sync on.</p>
+      <p>While you are logged out, a session hook does not open a network connection. Logged-in sync runs only if you set <code>"autoSync": true</code> or you run <code>sync</code> yourself.</p>
+
+      <h2>Notes in your repository</h2>
+      <p><code>BRIEF.md</code>, <code>DECISIONS.md</code>, <code>SESSIONS.md</code>, and <code>NEXT.md</code> stay in the repo. If you commit them, whoever can read that git history can read them. Leftoff does not receive a copy from a normal commit.</p>
+      <p>A Pro login writes the license key to <code>.handoff/state/license.json</code>. Sync bookkeeping is written to <code>.handoff/state/sync.json</code>. <code>init</code> adds those state paths to <code>.gitignore</code>. The project id in <code>.handoff/project.json</code> is a random identifier. The CLI asks you to commit that file so other machines sync the same project. It is not a note about you.</p>
+
+      <h2>Pro sync</h2>
+      <p>Sync is optional. The default API is <code>https://leftoffai.com/api/sync</code>. Before upload, the CLI encrypts the four handoff files on your machine with AES-256-GCM. For each file the server stores the file name, ciphertext, initialization vector, authentication tag, and timestamp. The store is a Netlify Blobs store named <code>leftoff-sync</code>. The key is your license id, the project id, and the file name. The request carries the signed part of the license so the server can check it. That request does not include the encryption secret.</p>
+      <p>The sync handler does not decrypt the files. Separately, when a license is issued, Leftoff stores the full license key. That key includes the secret the CLI uses to encrypt the notes. Leftoff therefore holds the material that can decrypt synced notes. Team sync works the same way: notes are encrypted, and Leftoff's server holds the keys needed to read them. There is no product feature that reads them back in the clear.</p>
+      <p>A full refund or a new dispute marks the license revoked. Later sync calls are refused. Notes already saved on a computer stay on that computer. A partial refund does not revoke the license. Closing a dispute does not turn the license back on by itself.</p>
+
+      <h2>Stripe</h2>
+      <p>Pro checkout is a Stripe Payment Link. Card numbers are entered on Stripe. Leftoff's code never reads a card number.</p>
+      <p>Stripe notifies <code>https://leftoffai.com/api/stripe/webhook</code>. From a paid Founding Member checkout, Leftoff stores a license record in a Netlify Blobs store named <code>leftoff-licenses</code>, under the checkout session id. The record contains the license key, license id, session id, payment intent id, Stripe customer id when Stripe includes one, the email on the checkout, the amount, and the time. A payment-intent index points at that license. A revocation record stores the license id, session id, payment intent, charge id, reason (<code>refunded</code> or <code>disputed</code>), Stripe event id, and time.</p>
+      <p>The thanks page loads the key with <code>GET /api/pro/key?session_id=...</code>. Anyone who has that session id can request the key. The page is marked noindex and no-referrer. Leftoff also emails the key to the checkout address, as described under Email below.</p>
+
+      <h2>Email</h2>
+      <p>After a paid Founding Member checkout, and after a new Team subscription starts, Leftoff sends one welcome email to the address on the checkout. It comes from <code>hello@leftoffai.com</code> and replies go to <code>support@leftoffai.com</code>. The Founding Member email contains the license key. The Team email links to the page that shows the team key. The messages are sent through Resend, which processes them and keeps delivery records under its own policy. Leftoff stores the message id Resend returns. Leftoff does not add checkout addresses to a mailing list, and the welcome email has no tracking pixels or tracked links.</p>
+
+      <h2>Waitlist</h2>
+      <p>The homepage form is a Netlify Form named <code>waitlist</code>. It submits the email address you type, plus a hidden form name and a honeypot field that people are asked to leave empty. Leftoff's functions do not store that submission. Netlify Forms does. The form does not ask for a name.</p>
+
+      <h2>Analytics, cookies, and logs</h2>
+      <p>The site scripts do not load analytics, advertising, or error-tracking services. They do not set cookies. They copy install commands, play the demo video from this site, submit the waitlist, and, on the Pro thanks page, fetch a license key.</p>
+      <p>The site and functions are hosted on Netlify. Leftoff's application code does not write IP addresses into its own records. Netlify and Stripe keep their own connection and payment logs under their policies.</p>
+
+      <h2>Team</h2>
+      <p>A Team subscription stores the team id, seat count, billing interval, Stripe customer id, Stripe subscription id, status, and the member ids. An invite can store an email address if the admin supplies one. Member keys are signed the same way as a Pro key, and Leftoff keeps a copy of each key, including its encryption secret. Shared notes use the same encryption as Pro sync, under the team id instead of one person's license id. Canceling or a failed payment keeps sync for 7 days, then stops it.</p>
+
+      <h2>How long it is kept, and deletion</h2>
+      <p>The software has no expiry timer. License records, revocation records, and synced files remain until they are deleted. <code>logout</code> removes the license file on that machine only. It does not delete the server copy.</p>
+      <p>To ask Leftoff to delete a license record, synced files, or a waitlist email, email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>. Say which checkout email, session, or project you mean. Leftoff does not operate a self-serve deletion button.</p>
+
+      <h2>Contact</h2>
+      <p>Email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>.</p>
+    </main>
+    <footer>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/faq">FAQ</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+      <p>Leftoff. Local files, no account. MIT licensed.</p>
+    </footer>
+  </body>
+</html>
