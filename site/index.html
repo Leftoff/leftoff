@@ -56,6 +56,17 @@
       "duration": "PT28S"
     },
     {
+      "@type": "VideoObject",
+      "@id": "https://leftoffai.com/#explainer-video",
+      "name": "Leftoff: pick up where you left off",
+      "description": "An animated walkthrough of how a coding session's context gets lost, and how Leftoff keeps where you left off, your decisions, and your next steps in the project.",
+      "thumbnailUrl": "https://leftoffai.com/media/leftoff-explainer-poster.png",
+      "contentUrl": "https://leftoffai.com/media/leftoff-explainer.mp4",
+      "embedUrl": "https://leftoffai.com/#explainer",
+      "uploadDate": "2026-12-05T08:00:00-05:00",
+      "duration": "PT48S"
+    },
+    {
       "@type": "Organization",
       "@id": "https://leftoffai.com/#org",
       "name": "Leftoff",
@@ -317,41 +328,37 @@
         </div>
       </section>
 
-      <section class="demo" id="demo" aria-labelledby="demo-heading">
-        <p class="eyebrow">See it in action</p>
-        <h2 id="demo-heading">The next chat starts from the last one.</h2>
-        <figure class="demo-frame">
-          <div class="demo-player">
+
+      <section class="explainer" id="explainer" aria-label="Animated explainer: how Leftoff fills the gap when a session ends">
+        <figure class="explainer-frame">
+          <div class="explainer-player">
             <video
-              id="demo-video"
-              data-demo-video
+              id="explainer-video"
+              data-explainer-video
               width="1920"
               height="1080"
               muted
               loop
               playsinline
               preload="metadata"
-              poster="/media/leftoff-demo-poster.jpg"
+              poster="/media/leftoff-explainer-poster.png"
               controlslist="nodownload noplaybackrate noremoteplayback"
               disablepictureinpicture
-              aria-label="Leftoff demo video"
-              aria-describedby="demo-caption"
+              aria-label="Animated explainer: how Leftoff fills the gap when a session ends"
             >
-              <source src="/media/leftoff-demo.mp4" type="video/mp4" />
+              <source src="/media/leftoff-explainer.mp4" type="video/mp4" />
             </video>
-            <button type="button" class="demo-play" data-demo-play hidden aria-label="Play demo video">
+            <button type="button" class="explainer-play" data-explainer-play hidden aria-label="Play explainer video">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
                 <path fill="currentColor" d="M8.2 5.8v12.4L19 12 8.2 5.8z"/>
               </svg>
             </button>
           </div>
-          <figcaption id="demo-caption">
-            28 seconds: <code>npx leftoff-ai init</code> writes a short handoff into the repo. A session ends with the plan in NEXT.md. Claude Code, Cursor / Grok Build, and other agents pick up where the team left off.
+          <figcaption class="explainer-bar">
+            <span>How a session's context gets lost, and how Leftoff keeps it in the project.</span>
+            <button type="button" class="explainer-ctrl" data-explainer-replay>Replay</button>
           </figcaption>
         </figure>
-        <p class="demo-transcript" id="demo-transcript">
-          Transcript: <code>npx leftoff-ai init</code> writes a short handoff into the repo. Plain markdown: BRIEF, DECISIONS, SESSIONS, NEXT. A session ends with the plan in NEXT.md. Claude Code, Cursor / Grok Build, and other agents read the same files.
-        </p>
       </section>
 
       <section class="quotes" id="problem">
@@ -411,6 +418,43 @@
             <p>When the task is done, or when the context is about to be compacted, the agent writes the memory back. You can also run <code>/leftoff</code>, or <code>node .handoff/leftoff.mjs save</code>, <code>status</code>, and <code>tidy</code>.</p>
           </li>
         </ol>
+        <div class="how-demo" id="demo" aria-labelledby="demo-heading">
+        <p class="eyebrow">See it in action</p>
+        <h2 id="demo-heading">The next chat starts from the last one.</h2>
+        <figure class="demo-frame">
+          <div class="demo-player">
+            <video
+              id="demo-video"
+              data-demo-video
+              width="1920"
+              height="1080"
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="/media/leftoff-demo-poster.jpg"
+              controlslist="nodownload noplaybackrate noremoteplayback"
+              disablepictureinpicture
+              aria-label="Leftoff demo video"
+              aria-describedby="demo-caption"
+            >
+              <source src="/media/leftoff-demo.mp4" type="video/mp4" />
+            </video>
+            <button type="button" class="demo-play" data-demo-play hidden aria-label="Play demo video">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M8.2 5.8v12.4L19 12 8.2 5.8z"/>
+              </svg>
+            </button>
+          </div>
+          <figcaption id="demo-caption">
+            28 seconds: <code>npx leftoff-ai init</code> writes a short handoff into the repo. A session ends with the plan in NEXT.md. Claude Code, Cursor / Grok Build, and other agents pick up where the team left off.
+          </figcaption>
+        </figure>
+        <p class="demo-transcript" id="demo-transcript">
+          Transcript: <code>npx leftoff-ai init</code> writes a short handoff into the repo. Plain markdown: BRIEF, DECISIONS, SESSIONS, NEXT. A session ends with the plan in NEXT.md. Claude Code, Cursor / Grok Build, and other agents read the same files.
+        </p>
+        </div>
+
       </section>
 
       <section class="files">

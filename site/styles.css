@@ -152,7 +152,7 @@ code { font-size: 0.86em; }
   }
 }
 
-.hero, .problem, .how, .files, .works, .demo, .faq, footer {
+.hero, .explainer, .problem, .how, .files, .works, .demo, .faq, footer {
   max-width: 1120px;
   margin: 0 auto;
   padding: 1.25rem;
@@ -205,7 +205,7 @@ h2 {
 
 h3 { margin: 0.2rem 0 0.45rem; font-size: 1.15rem; }
 
-.deck, .fine, .prose p, .how li p, .files li p, .faq-intro, .faq details p, .faq-page p, .faq-page li, .demo-frame figcaption, .demo-transcript, .price-note, footer p {
+.deck, .fine, .prose p, .how li p, .files li p, .faq-intro, .faq details p, .faq-page p, .faq-page li, .demo-frame figcaption, .demo-transcript, .explainer-frame figcaption, .price-note, footer p {
   color: var(--muted);
 }
 
@@ -652,7 +652,7 @@ footer p { max-width: 42rem; }
 .footer-links a { color: var(--muted); text-decoration: none; }
 .footer-links a:hover { color: var(--ink); }
 
-.demo h2 { max-width: 20ch; }
+.demo h2, .how-demo h2 { max-width: 20ch; }
 .demo-frame { margin: 1.1rem 0 0; }
 
 .demo-player {
@@ -717,7 +717,7 @@ button[hidden],
 
 @media (max-width: 420px) {
   body { font-size: 1rem; }
-  .hero, .problem, .how, .files, .faq, .demo, footer, .works { padding-left: 1rem; padding-right: 1rem; }
+  .hero, .explainer, .problem, .how, .files, .faq, .demo, footer, .works { padding-left: 1rem; padding-right: 1rem; }
   .works { margin-left: 1rem; margin-right: 1rem; }
   .quotes { padding-left: 1rem; padding-right: 1rem; }
   .pro { padding-left: 1rem; padding-right: 1rem; }
@@ -933,3 +933,100 @@ button[hidden],
   border-radius: 8px; padding: 0.5rem 0.8rem; background: rgba(16, 20, 27, 0.9);
 }
 .gh-star:hover { border-color: var(--cyan); color: var(--cyan); }
+
+
+/* Explainer video directly below the hero. */
+.explainer {
+  padding-top: 0;
+  padding-bottom: 1.5rem;
+}
+.explainer-frame {
+  margin: 0;
+}
+
+.explainer-player {
+  position: relative;
+  background: #0b0e13;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.explainer-player video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #0b0e13;
+  cursor: pointer;
+}
+
+.explainer-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 4rem;
+  height: 4rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(16, 20, 27, 0.9);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.explainer-play svg { margin-left: 0.15rem; }
+
+/* Controls sit under the video so they never cover burned-in captions. */
+.explainer-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem 1.1rem;
+  margin-top: 0.85rem;
+}
+
+.explainer-ctrl {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(16, 20, 27, 0.88);
+  color: var(--ink);
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+
+.explainer-ctrl:hover,
+.explainer-play:hover {
+  border-color: rgba(198, 242, 77, 0.7);
+  color: var(--lime);
+}
+
+.explainer-frame figcaption {
+  margin: 0;
+  font-size: 0.95rem;
+  max-width: 46rem;
+  flex: 1 1 auto;
+}
+
+.explainer-bar .explainer-ctrl {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+}
+
+@media (max-width: 420px) {
+  .explainer-bar { gap: 0.65rem; }
+}
+
+/* 28s demo, moved into the How it works section. */
+.how-demo {
+  margin-top: 1.75rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line);
+}

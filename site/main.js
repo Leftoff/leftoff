@@ -118,6 +118,7 @@ function setupDemo() {
 }
 
 setupDemo()
+setupExplainer()
 setupTerminal()
 
 function setupTerminal() {
@@ -325,3 +326,63 @@ function setupInstallTabs() {
   }
 }
 setupInstallTabs()
+
+
+function setupExplainer() {
+  const video = document.querySelector('[data-explainer-video]')
+  const play = document.querySelector('[data-explainer-play]')
+  const replay = document.querySelector('[data-explainer-replay]')
+  if (!video) return
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const syncButton = () => {
+    if (play) play.hidden = !video.paused
+  }
+  const tryPlay = () => video.play().then(syncButton).catch(syncButton)
+
+  video.addEventListener('click', () => {
+    if (video.paused) tryPlay()
+    else {
+      video.pause()
+      syncButton()
+    }
+  })
+  if (play) {
+    play.addEventListener('click', (event) => {
+      event.stopPropagation()
+      tryPlay()
+    })
+  }
+  if (replay) {
+    replay.addEventListener('click', (event) => {
+      event.stopPropagation()
+      video.currentTime = 0
+      tryPlay()
+    })
+  }
+  video.addEventListener('play', syncButton)
+  video.addEventListener('pause', syncButton)
+
+  if (reduceMotion) {
+    video.pause()
+    syncButton()
+    return
+  }
+
+  video.muted = true
+  const maybePlay = (entry) => {
+    if (entry.isIntersecting) tryPlay()
+    else {
+      video.pause()
+      syncButton()
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(maybePlay)
+    }, { threshold: 0.35 })
+    observer.observe(video)
+  } else {
+    tryPlay()
+  }
+}
