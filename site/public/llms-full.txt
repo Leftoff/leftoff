@@ -1,6 +1,6 @@
 # Leftoff
 
-Leftoff is shared project memory that lives in the repo, for Claude Code, Cursor / Grok Build, and other agent tools.
+Leftoff is shared project memory that lives in the repo, for Claude Code, Cursor / Grok Build, and other agent tools<!--V040:ON--> (Codex and other tools that read AGENTS.md through an instruction file)<!--V040:END-->.
 
 Leftoff writes a short handoff into the repository as ordinary markdown. You commit it with the code, so the whole team shares the same notes. The same files work across those tools at once. It is a clear record of where you left off. Claude Code's auto memory is private to your machine and to Claude; Leftoff's handoff lives in the repo, is shared through git, and works across tools. They can be used together. Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and /leftoff command work the same as in Cursor.
 
@@ -8,7 +8,7 @@ Website: https://leftoffai.com/
 FAQ: https://leftoffai.com/faq
 npm package: https://www.npmjs.com/package/leftoff-ai
 Package name: leftoff-ai
-Current version: 0.3.1
+Current version: <!--V040:ON-->0.4.0<!--V040:OFF-->0.3.1<!--V040:END-->
 License: MIT
 Requirements: Node.js 18 or later, on macOS, Linux, or Windows
 Price: The CLI is free and stays free. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price: https://leftoffai.com/#pro
@@ -21,7 +21,7 @@ npx leftoff-ai init
 
 Init is safe to re-run. Memory files are created only if they are missing. A brief you already edited is never replaced. CLAUDE.md, .gitignore, and JSON settings files are merged: text and hooks outside Leftoff marker blocks are kept. The blocks between leftoff markers are rewritten so the instructions can improve. If a file Leftoff would have created is already yours and has no leftoff marker, init leaves it alone and says so.
 
-After init, commit the .handoff markdown and open the repo in Claude Code or Cursor / Grok Build. The next session reads NEXT.md first.
+After init, commit the .handoff markdown and open the repo in Claude Code or Cursor / Grok Build<!--V040:ON--> (or Codex)<!--V040:END-->. The next session reads NEXT.md first.
 
 ## Quick usage
 
@@ -128,7 +128,11 @@ Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules,
 
 Cloud agents do not run sessionStart. They still get the always-on rule, which tells them to read the files.
 
-## Privacy
+<!--V040:ON-->## How Codex and other AGENTS.md tools pick it up
+
+Codex, and other tools that read AGENTS.md, read that file at the start of a session. `npx leftoff-ai init` writes a short Leftoff section in AGENTS.md that points the agent at the .handoff notes. This is instruction-file based. There are no hooks for Codex, so nothing is injected into context automatically and nothing is saved automatically on compaction. The section tells the agent to read the notes first and to update them when it finishes a task, but that depends on the agent following the instructions. You can also run `node .handoff/leftoff.mjs save`.
+
+<!--V040:END-->## Privacy
 
 Memory is plain markdown in the repository. The free CLI requires no account and no API key, and it works offline after init. Leftoff does not upload your project notes. Do not put secrets in the memory files. Anything you commit, the next clone gets.
 
@@ -149,13 +153,14 @@ The CLI stays free and local. Leftoff Pro is $49 once, lifetime, at the Founding
 
 Available today:
 
-- Encrypted sync of the four memory files across your machines, without committing them. Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. https://leftoffai.com/privacy After checkout, the license key is shown on the thanks page. Run `node .handoff/leftoff.mjs login <key>`, then `sync push` and `sync pull`.
+- Encrypted sync of the four memory files across your machines, without committing them.<!--V040:ON--> Sync is automatic after login: a session pulls your notes when it starts and pushes when the notes change. Turn it off with `npx leftoff-ai sync auto off`. If two machines changed different entries, the entries are combined. If they changed the same entry, the newer copy stays and the other is saved in .handoff/conflicts/.<!--V040:OFF--> Run `sync push` on one machine and `sync pull` on another.<!--V040:END--> Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. https://leftoffai.com/privacy After checkout, the license key is shown on the thanks page. Run `node .handoff/leftoff.mjs login <key>`<!--V040:ON-->; after that sync runs by itself, and `sync push` and `sync pull` still work by hand<!--V040:OFF-->, then `sync push` and `sync pull`<!--V040:END-->.
 
 Still to come, included for Founding Members as they ship:
 
 - Search the archive (for example, "why did we drop Prisma?") instead of rereading one-line summaries.
-- Merge two sessions that finish at the same time, instead of last-write-wins on NEXT.md.
-- A private layer that stays out of the repo.
+<!--V040:ON-->- Merge two edits to the same entry or the same part of NEXT.md line by line. Today, different entries are combined and the newer copy of the same entry wins, with the other saved in .handoff/conflicts/.
+<!--V040:OFF-->- Merge two sessions that finish at the same time, instead of last-write-wins on NEXT.md.
+<!--V040:END-->- A private layer that stays out of the repo.
 - A summary pass that does not depend on the agent remembering to update the files.
 
 Refunds: email support@leftoffai.com within 14 days.

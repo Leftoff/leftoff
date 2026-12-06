@@ -191,3 +191,21 @@ test('every key of one team shares an encryption seed, and different teams do no
   // A Pro key still gets its own random seed.
   assert.notEqual(parseClientKey(signLicense({ id: 'p', plan: 'pro' }, SECRET)).enc, a.enc)
 })
+
+test('team checkout passes sanitized attribution as Stripe metadata and client_reference_id, price untouched', async () => {
+  let sent = null
+  const fetchImpl = async (_url, init) => {
+    sent = new URLSearchParams(String(init.body))
+    return new Response(JSON.stringify({ url: 'https://checkout.stripe.com/c/pay/cs_test_attr' }), { status: 200 })
+  }
+  const attribution = { utm_source: 'X', utm_medium: 'social post!', utm_campaign: 'launch<script>', referrer: 'news.ycombinator.com', landing: 'guides_x', extra: 'ignored' }
+  const res = await handleTeamHttp(teamReq('checkout', null, { body: { seats: 2, interval: 'year', attribution } }), { store: memoryStore(), secret: SECRET, env: TEAM_ENV, fetchImpl, now: NOW, rate: { limit: 1000 } })
+  assert.equal(res.status, 200)
+  assert.equal(sent.get('metadata[utm_source]'), 'x')
+  assert.equal(sent.get('metadata[utm_medium]'), 'social-post')
+  assert.equal(sent.get('metadata[utm_campaign]'), 'launch-script')
+  assert.equal(sent.get('metadata[extra]'), null)
+  assert.match(sent.get('client_reference_id'), /^[A-Za-z0-9_-]{1,200}$/)
+  assert.equal(sent.get('line_items[0][price]'), TEAM_ENV.STRIPE_PRICE_TEAM_YEAR)
+  assert.equal(sent.get('line_items[0][quantity]'), '2')
+})

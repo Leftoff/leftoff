@@ -98,3 +98,11 @@ These are also set on the Netlify site when those features are on:
 | `RESEND_API_KEY` | Optional. Sends the Founding Member and Team welcome email. |
 
 Team keys for one team share an encryption seed derived from `LEFTOFF_LICENSE_SECRET` and the team id, so members can decrypt each other's synced notes. Leftoff's server can also derive that seed. The Privacy Policy discloses this.
+
+## Copy gated on an npm release
+
+Site copy that describes a CLI feature (automatic sync, Codex / AGENTS.md) is wrapped in `<!--V040:ON-->…<!--V040:OFF-->…<!--V040:END-->` markers so the site never describes something the published package does not do. `scripts/deploy-netlify.sh` requires `LEFTOFF_V040=on` (the release is on npm and tested) or `off`, resolves the markers with `scripts/gate-copy.mjs` in the deploy copy, and fails if a marker is left in `dist-site`.
+
+## Attribution
+
+`site/attribution.js` stores utm_source, utm_medium, utm_campaign, the referring host, and the landing path in localStorage for 30 days. They go out as hidden waitlist fields, as `client_reference_id` on the Founding Member Payment Link, and as metadata and `client_reference_id` on Team Checkout. Prices and products are unchanged.

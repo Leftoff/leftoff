@@ -70,6 +70,25 @@ function isRead(req) {
   return req.method === 'GET' || req.method === 'HEAD'
 }
 
+// Channel attribution from the site (utm_*, referrer host, landing path). Values are
+// reduced to a safe character set and capped. Nothing here changes price or product.
+const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'referrer', 'landing']
+function attributionFields(input) {
+  const out = {}
+  if (!input || typeof input !== 'object') return out
+  const parts = []
+  for (const key of ATTRIBUTION_KEYS) {
+    const value = typeof input[key] === 'string' ? input[key].toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100) : ''
+    if (!value) continue
+    out[`metadata[${key}]`] = value
+    out[`subscription_data[metadata][${key}]`] = value
+    parts.push(`${key}-${value}`)
+  }
+  const reference = parts.join('__').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 190)
+  if (reference) out.client_reference_id = reference
+  return out
+}
+
 export async function handleTeamHttp(req, { store, secret, env = process.env, fetchImpl = globalThis.fetch, now = Date.now(), rate, ip } = {}) {
   const url = new URL(req.url)
   const op = url.searchParams.get('op') || 'config'
@@ -115,6 +134,7 @@ export async function handleTeamHttp(req, { store, secret, env = process.env, fe
         'subscription_data[metadata][kind]': 'team',
         'subscription_data[metadata][seats]': seats,
         'subscription_data[metadata][interval]': interval,
+        ...attributionFields(body.attribution),
       }, fetchImpl, env)
       const url = stripeUrl(session)
       if (!url) return json({ error: 'stripe' }, 502)

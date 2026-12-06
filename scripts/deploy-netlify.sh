@@ -12,7 +12,16 @@ fi
 
 SITE_ID="${NETLIFY_SITE_ID:?Set NETLIFY_SITE_ID to your Netlify site id}"
 
+# Copy that depends on a specific leftoff-ai release is wrapped in
+# <!--V040:ON-->...<!--V040:OFF-->...<!--V040:END--> markers. Choose it explicitly.
+# Run this from a deploy copy: the gate rewrites site/ in place.
+case "${LEFTOFF_V040:-}" in
+  on|off) node scripts/gate-copy.mjs "$LEFTOFF_V040" site ;;
+  *) echo "Set LEFTOFF_V040=on (0.4.0 is live and tested) or off." >&2; exit 1 ;;
+esac
+
 npm run site:build
+node scripts/gate-copy.mjs check dist-site
 
 # Uploads dist-site plus netlify/functions from this repo.
 # --dir is the publish folder from netlify.toml. Functions are picked up

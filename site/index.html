@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Leftoff — Shared project memory in the repo</title>
+    <title>Leftoff: shared Claude Code and Cursor memory in your repo</title>
     <meta name="description" content="A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/" />
@@ -15,7 +15,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Leftoff" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Leftoff — Shared project memory in the repo" />
+    <meta property="og:title" content="Leftoff: shared Claude Code and Cursor memory in your repo" />
     <meta property="og:description" content="A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off." />
     <meta property="og:url" content="https://leftoffai.com/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
@@ -24,7 +24,8 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Leftoff — Shared project memory in the repo" />
+    <meta name="twitter:title" content="Leftoff: shared Claude Code and Cursor memory in your repo" />
+    <meta name="twitter:site" content="@LeftoffAI" />
     <meta name="twitter:description" content="A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
@@ -61,7 +62,7 @@
       "name": "Leftoff: pick up where you left off",
       "description": "An animated walkthrough of how a coding session's context gets lost, and how Leftoff keeps where you left off, your decisions, and your next steps in the project.",
       "thumbnailUrl": "https://leftoffai.com/media/leftoff-explainer-poster.png",
-      "contentUrl": "https://leftoffai.com/media/leftoff-explainer.mp4",
+      "contentUrl": "https://leftoffai.com/media/leftoff-explainer-v2.mp4",
       "embedUrl": "https://leftoffai.com/#explainer",
       "uploadDate": "2026-12-05T08:00:00-05:00",
       "duration": "PT48S"
@@ -71,7 +72,13 @@
       "@id": "https://leftoffai.com/#org",
       "name": "Leftoff",
       "url": "https://leftoffai.com/",
-      "logo": "https://leftoffai.com/icon-512.png"
+      "logo": "https://leftoffai.com/icon-512.png",
+      "sameAs": [
+        "https://x.com/LeftoffAI",
+        "https://www.tiktok.com/@leftoffai",
+        "https://github.com/Leftoff/leftoff",
+        "https://www.npmjs.com/package/leftoff-ai"
+      ]
     },
     {
       "@type": "WebSite",
@@ -99,7 +106,7 @@
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "0.3.1",
+      "softwareVersion": "<!--V040:ON-->0.4.0<!--V040:OFF-->0.3.1<!--V040:END-->",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -115,7 +122,7 @@
         {
           "@type": "Offer",
           "name": "Leftoff Pro: Founding Member",
-          "description": "Lifetime Leftoff Pro. $49 once, early supporter price. Encrypted cross-machine sync today, more Pro features as they ship.",
+          "description": "Lifetime Leftoff Pro. $49 once, early supporter price. Encrypted cross-machine sync today<!--V040:ON--> (automatic after login)<!--V040:END-->, more Pro features planned.",
           "price": "49.00",
           "priceCurrency": "USD",
           "availability": "https://schema.org/InStock",
@@ -137,9 +144,10 @@
         "Automatic read on session start and write-back on stop or compact",
         "Works offline after npx leftoff-ai init",
         "No account and no API key",
-        "Leftoff Pro: encrypted cross-machine sync (Founding Member, $49 lifetime)"
+        "Leftoff Pro: encrypted cross-machine sync<!--V040:ON-->, automatic after login<!--V040:END--> (Founding Member, $49 lifetime)"
       ],
       "sameAs": [
+        "https://github.com/Leftoff/leftoff",
         "https://www.npmjs.com/package/leftoff-ai"
       ],
       "author": {
@@ -150,7 +158,7 @@
       "@type": "WebPage",
       "@id": "https://leftoffai.com/#webpage",
       "url": "https://leftoffai.com/",
-      "name": "Leftoff — Shared project memory in the repo",
+      "name": "Leftoff: shared Claude Code and Cursor memory in your repo",
       "description": "A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off.",
       "isPartOf": {
         "@id": "https://leftoffai.com/#website"
@@ -205,7 +213,15 @@
             "text": "Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and /leftoff command work the same as in Cursor."
           }
         },
-        {
+        <!--V040:ON-->{
+          "@type": "Question",
+          "name": "Does it work with Codex?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, through instruction files. Codex and other tools that read AGENTS.md read it at the start of a session. Running npx leftoff-ai init adds a short Leftoff section to AGENTS.md that points the agent at the .handoff notes. There are no hooks for Codex, so nothing is injected or saved automatically on compaction. The section tells the agent to read the notes first and to update them when it finishes a task, but that depends on the agent following the instructions. You can also run node .handoff/leftoff.mjs save."
+          }
+        },
+        <!--V040:END-->{
           "@type": "Question",
           "name": "Where are the files, and is my code private?",
           "acceptedAnswer": {
@@ -218,7 +234,7 @@
           "name": "Is Leftoff free? What is Pro?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today. Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. https://leftoffai.com/privacy More Pro features ship to Founding Members as they land."
+            "text": "The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today.<!--V040:ON--> It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with npx leftoff-ai sync auto off.<!--V040:END--> Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. https://leftoffai.com/privacy More Pro features are planned, and Founding Members get them at no extra charge."
           }
         },
         {
@@ -346,7 +362,7 @@
               disablepictureinpicture
               aria-label="Animated explainer: how Leftoff fills the gap when a session ends"
             >
-              <source src="/media/leftoff-explainer.mp4" type="video/mp4" />
+              <source src="/media/leftoff-explainer-v2.mp4" type="video/mp4" />
             </video>
             <button type="button" class="explainer-play" data-explainer-play hidden aria-label="Play explainer video">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
@@ -356,7 +372,19 @@
           </div>
           <figcaption class="explainer-bar">
             <span>How a session's context gets lost, and how Leftoff keeps it in the project.</span>
-            <button type="button" class="explainer-ctrl" data-explainer-replay>Replay</button>
+            <div class="explainer-ctrls">
+              <button type="button" class="explainer-ctrl explainer-sound" data-explainer-sound aria-pressed="false" aria-label="Turn sound on">
+                <svg class="icon-muted" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                  <path fill="currentColor" d="M4 9v6h4l5 5V4L8 9H4zm12.5 3c0-1.77-1-3.29-2.5-4.03v8.05c1.5-.74 2.5-2.26 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                  <path fill="currentColor" d="M3.3 2.3 2 3.6 20.4 22l1.3-1.3z"/>
+                </svg>
+                <svg class="icon-on" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" hidden>
+                  <path fill="currentColor" d="M4 9v6h4l5 5V4L8 9H4zm12.5 3c0-1.77-1-3.29-2.5-4.03v8.05c1.5-.74 2.5-2.26 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                </svg>
+                <span data-explainer-sound-label>Tap for sound</span>
+              </button>
+              <button type="button" class="explainer-ctrl" data-explainer-replay>Replay</button>
+            </div>
           </figcaption>
         </figure>
       </section>
@@ -393,9 +421,12 @@
         <ul class="badges">
           <li>Claude Code</li>
           <li>Cursor / Grok Build</li>
-          <li>Codex</li>
+          <!--V040:ON--><li>Codex, and other tools that read AGENTS.md</li><!--V040:END-->
           <li>any agent tool</li>
         </ul>
+<!--V040:ON-->
+        <p class="works-note">Claude Code and Cursor / Grok Build get hooks. Codex and other tools that read <code>AGENTS.md</code> get a short Leftoff section in that file that points the agent at the <code>.handoff</code> notes. That is instruction-file based, with no hooks for Codex, so it does not save automatically on compaction.</p>
+<!--V040:END-->
       </section>
 
       <section class="how" id="how">
@@ -516,13 +547,17 @@
           <summary>Does it work with Grok Build?</summary>
           <p>Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and <code>/leftoff</code> command work the same as in Cursor.</p>
         </details>
-        <details>
+<!--V040:ON--><details>
+          <summary>Does it work with Codex?</summary>
+          <p>Yes, through instruction files. Codex and other tools that read <code>AGENTS.md</code> read it at the start of a session. Running <code>npx leftoff-ai init</code> adds a short Leftoff section to <code>AGENTS.md</code> that points the agent at the <code>.handoff</code> notes. There are no hooks for Codex, so nothing is injected or saved automatically on compaction. The section tells the agent to read the notes first and to update them when it finishes a task, but that depends on the agent following the instructions. You can also run <code>node .handoff/leftoff.mjs save</code>.</p>
+        </details>
+        <!--V040:END--><details>
           <summary>Where are the files, and is my code private?</summary>
           <p>Memory lives as markdown in <code>.handoff/</code> inside the repo: NEXT.md, BRIEF.md, DECISIONS.md, and SESSIONS.md. The free CLI needs no account and no API key, and it works offline after init. Nothing is uploaded unless you turn on Pro sync. Do not put secrets in the notes; anything you commit travels with the repo.</p>
         </details>
         <details>
           <summary>Is Leftoff free? What is Pro?</summary>
-          <p>The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today. Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. <a href="/privacy">Privacy Policy</a>. More Pro features ship to Founding Members as they land. <a href="#pro">Become a Founding Member</a>.</p>
+          <p>The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today.<!--V040:ON--> It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with <code>npx leftoff-ai sync auto off</code>.<!--V040:END--> Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. <a href="/privacy">Privacy Policy</a>. More Pro features are planned, and Founding Members get them at no extra charge. <a href="#pro">Become a Founding Member</a>.</p>
         </details>
         <details>
           <summary>How many Founding Member spots are there?</summary>
@@ -543,10 +578,10 @@
           <p class="eyebrow">Founding Member</p>
           <h2>Leftoff Pro, $49 once, lifetime.</h2>
           <p>
-            Early supporter price. Encrypted cross-machine sync is available today, so the same notes show up on every machine without committing them. More Pro features, including archive search and a private layer, ship to Founding Members as they land, with no extra charge.
+            Early supporter price. Encrypted cross-machine sync is available today. <!--V040:ON-->It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change, so the same notes show up on every machine without committing them. Turn it off with <code>npx leftoff-ai sync auto off</code>.<!--V040:OFF-->Push your notes on one computer and pull them on another with <code>sync push</code> and <code>sync pull</code>, without committing them.<!--V040:END--> More Pro features are planned, and Founding Members get them at no extra charge.
           </p>
           <ul class="pro-features">
-            <li>Encrypted sync across your computers. Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. <a href="/privacy">Privacy Policy</a>.</li>
+            <li>Encrypted sync across your computers<!--V040:ON-->, automatic after login<!--V040:END-->. Notes are encrypted before upload and the sync server never decrypts them. Leftoff keeps a copy of each license key, which includes the encryption secret, so keys can be reissued, meaning Leftoff could technically decrypt them. <a href="/privacy">Privacy Policy</a>.</li>
             <li>Your license key appears right after checkout.</li>
             <li>The CLI stays free and open source.</li>
           </ul>
@@ -567,9 +602,15 @@
             method="POST"
             action="/thanks.html"
             data-netlify="true"
+            data-attribution
             netlify-honeypot="bot-field"
           >
             <input type="hidden" name="form-name" value="waitlist" />
+            <input type="hidden" name="utm_source" value="" />
+            <input type="hidden" name="utm_medium" value="" />
+            <input type="hidden" name="utm_campaign" value="" />
+            <input type="hidden" name="referrer" value="" />
+            <input type="hidden" name="landing_page" value="" />
             <p class="honeypot">
               <label>Don’t fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
             </p>
@@ -613,6 +654,12 @@
         <code id="install-command-2">npx leftoff-ai init</code>
         <button type="button" data-copy data-target="install-command-2">Copy</button>
       </div>
+      <ul class="footer-social" aria-label="Leftoff on the web">
+        <li><a href="https://x.com/LeftoffAI" rel="me noopener" aria-label="Leftoff on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+        <li><a href="https://www.tiktok.com/@leftoffai" rel="me noopener" aria-label="Leftoff on TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li>
+        <li><a href="https://github.com/Leftoff/leftoff" rel="me noopener" aria-label="Leftoff on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai" rel="me noopener" aria-label="leftoff-ai on npm"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a></li>
+      </ul>
       <ul class="footer-links">
         <li><a href="/#pro">Founding Member</a></li>
         <li><a href="/faq">FAQ</a></li>
@@ -629,5 +676,6 @@
       </p>
     </footer>
     <script type="module" src="./main.js"></script>
+      <script type="module" src="/attribution.js"></script>
   </body>
 </html>

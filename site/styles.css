@@ -1020,6 +1020,30 @@ button[hidden],
   margin-top: 0.1rem;
 }
 
+.explainer-ctrls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+
+.explainer-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.explainer-sound svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.explainer-sound[aria-pressed="true"] {
+  border-color: rgba(198, 242, 77, 0.7);
+  color: var(--lime);
+}
+
 @media (max-width: 420px) {
   .explainer-bar { gap: 0.65rem; }
 }
@@ -1030,3 +1054,28 @@ button[hidden],
   padding-top: 1.4rem;
   border-top: 1px solid var(--line);
 }
+
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.footer-social a:hover, .footer-social a:focus-visible { color: var(--ink); border-color: var(--muted); }
+
+.works-note { max-width: 46rem; margin: 1rem 0 0; color: var(--muted); }

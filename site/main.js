@@ -1,3 +1,5 @@
+import { getAttribution, referenceId } from './attribution.js'
+
 function copyText(text) {
   if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text)
   const area = document.createElement('textarea')
@@ -263,7 +265,7 @@ function setupTeam() {
       const response = await fetch('/api/team?op=checkout', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ interval, seats: Number(seats?.value) || 1 }),
+        body: JSON.stringify({ interval, seats: Number(seats?.value) || 1, attribution: getAttribution(), reference: referenceId() }),
       })
       const payload = await response.json().catch(() => ({}))
       if (!response.ok || !payload.url) throw new Error(payload.error || 'checkout')
@@ -332,11 +334,24 @@ function setupExplainer() {
   const video = document.querySelector('[data-explainer-video]')
   const play = document.querySelector('[data-explainer-play]')
   const replay = document.querySelector('[data-explainer-replay]')
+  const sound = document.querySelector('[data-explainer-sound]')
   if (!video) return
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const syncButton = () => {
     if (play) play.hidden = !video.paused
+  }
+  const syncSound = () => {
+    if (!sound) return
+    const on = !video.muted
+    sound.setAttribute('aria-pressed', on ? 'true' : 'false')
+    sound.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on')
+    const label = sound.querySelector('[data-explainer-sound-label]')
+    if (label) label.textContent = on ? 'Sound on' : 'Tap for sound'
+    const mutedIcon = sound.querySelector('.icon-muted')
+    const onIcon = sound.querySelector('.icon-on')
+    if (mutedIcon) mutedIcon.hidden = on
+    if (onIcon) onIcon.hidden = !on
   }
   const tryPlay = () => video.play().then(syncButton).catch(syncButton)
 
@@ -360,8 +375,24 @@ function setupExplainer() {
       tryPlay()
     })
   }
+  if (sound) {
+    sound.addEventListener('click', (event) => {
+      event.stopPropagation()
+      if (video.muted) {
+        const remaining = video.duration ? video.duration - video.currentTime : 0
+        if (remaining && remaining < 6) video.currentTime = 0
+        video.muted = false
+        tryPlay()
+      } else {
+        video.muted = true
+      }
+      syncSound()
+    })
+  }
   video.addEventListener('play', syncButton)
   video.addEventListener('pause', syncButton)
+  video.addEventListener('volumechange', syncSound)
+  syncSound()
 
   if (reduceMotion) {
     video.pause()
@@ -370,6 +401,7 @@ function setupExplainer() {
   }
 
   video.muted = true
+  syncSound()
   const maybePlay = (entry) => {
     if (entry.isIntersecting) tryPlay()
     else {
