@@ -261,7 +261,7 @@
           "name": "Does the Team digest send my notes to Leftoff?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. leftoff digest reads the repo on your machine or your GitHub Actions runner. The workflow from npx leftoff-ai init --digest sends your license key to Leftoff to check the Team subscription, and nothing else. The digest text goes only to your own Slack webhook (SLACK_WEBHOOK_URL) or, if you set them, your own Resend account. Leftoff's servers never see the digest or your notes."
+            "text": "No. leftoff digest reads the repo on your machine or your GitHub Actions runner. The workflow from npx leftoff-ai init --digest sends your license key to Leftoff to check the Team subscription, and nothing else. The digest text goes only to your own Slack webhook (SLACK_WEBHOOK_URL) or, if you set them, your own Resend account. Leftoff's servers never see the digest or your notes. Automatic delivery needs an active Team license. Without one, the digest is printed in the job log and not sent."
           }
         },
         {
@@ -325,7 +325,7 @@
           "name": "What does the Team plan cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and --recovery <code>. Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Team also gets a weekly digest of the notes, printed from the repo and posted to your own Slack. Leftoff's servers see only the license key, not the digest."
+            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and --recovery <code>. Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest."
           }
         },
         {
@@ -522,7 +522,7 @@ node .handoff/leftoff.mjs tidy</pre>
         </details>
         <details>
           <summary>Does the Team digest send my notes to Leftoff?</summary>
-          <p>No. <code>leftoff digest</code> reads the repo on your machine or your GitHub Actions runner. The workflow from <code>npx leftoff-ai init --digest</code> sends your license key to Leftoff to check the Team subscription, and nothing else. The digest text goes only to your own Slack webhook (<code>SLACK_WEBHOOK_URL</code>) or, if you set them, your own Resend account. Leftoff's servers never see the digest or your notes.</p>
+          <p>No. <code>leftoff digest</code> reads the repo on your machine or your GitHub Actions runner. The workflow from <code>npx leftoff-ai init --digest</code> sends your license key to Leftoff to check the Team subscription, and nothing else. The digest text goes only to your own Slack webhook (<code>SLACK_WEBHOOK_URL</code>) or, if you set them, your own Resend account. Leftoff's servers never see the digest or your notes. Automatic delivery needs an active Team license. Without one, the digest is printed in the job log and not sent.</p>
         </details>
         <details>
           <summary>Which commands can I run myself?</summary>
@@ -554,7 +554,7 @@ node .handoff/leftoff.mjs tidy</pre>
         </details>
         <details>
           <summary>What does the Team plan cost?</summary>
-          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and <code>--recovery &lt;code&gt;</code>. Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. The offer is on the <a href="/#team">homepage</a>. Team also gets a weekly digest of the notes, printed from the repo and posted to your own Slack. Leftoff's servers see only the license key, not the digest.</p>
+          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and <code>--recovery &lt;code&gt;</code>. Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. The offer is on the <a href="/#team">homepage</a>. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest.</p>
         </details>
         <details>
           <summary>Can I get a refund on Leftoff Pro?</summary>
