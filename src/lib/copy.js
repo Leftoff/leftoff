@@ -43,6 +43,28 @@ When you finish a task, make a costly-to-reverse decision, or the user asks to s
 
 Keep entries short. \`/leftoff\` writes a handoff on demand. \`${LOCAL_CMD} tidy\` folds old entries into \`.handoff/archive/\`. \`${LOCAL_CMD} status\` shows how fresh the notes are.`
 
+export const AGENTS_SECTION = `## Project memory (leftoff)
+
+This repo keeps a living project memory in \`.handoff/\`. Before exploring the code, read these files, in this order:
+
+- \`.handoff/NEXT.md\`
+- \`.handoff/BRIEF.md\`
+- \`.handoff/DECISIONS.md\`
+- \`.handoff/SESSIONS.md\`
+
+Do not read \`.handoff/archive/\`. If another note disagrees with those files, trust the files.
+
+When you finish a task, make a decision that would be costly to reverse, or the user says to stop, hand off, or wrap up, update the files:
+
+- \`.handoff/NEXT.md\`: replace the \`## Now\` list. Do not keep history there.
+- \`.handoff/SESSIONS.md\`: one new entry at the top. Heading starts with \`YYYY-MM-DD HH:mm\`, then bullets \`Did\`, \`Next\`, \`Files\`. A few lines. No code or logs.
+- \`.handoff/DECISIONS.md\`: same heading shape, bullets \`Decision\`, \`Why\`, \`Rejected\`. Only for a real decision.
+- \`.handoff/BRIEF.md\`: only if stack, layout, conventions, or how to run the project changed.
+
+Keep BRIEF under 100 lines and NEXT under 40. Newest entries stay at the top. \`${LOCAL_CMD} tidy\` summarizes older entries into \`.handoff/archive/\`. \`${LOCAL_CMD} status\` shows how fresh the notes are.
+
+These are instructions for Codex and any other tool that reads \`AGENTS.md\`. Leftoff does not install hooks for those tools, and it does not save notes on compaction for them.`
+
 export const CLAUDE_COMMAND = `---
 description: Save a short project handoff so the next session can continue
 argument-hint: "[what this session did]"

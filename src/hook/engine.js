@@ -450,6 +450,7 @@ export function inspectMemory(root, now = new Date()) {
     { id: 'claude-md', path: 'CLAUDE.md', ok: fileContains(root, 'CLAUDE.md', 'leftoff:start') },
     { id: 'claude-hooks', path: '.claude/settings.json', ok: fileContains(root, '.claude/settings.json', 'leftoff-hook') },
     { id: 'claude-command', path: '.claude/commands/leftoff.md', ok: fileContains(root, '.claude/commands/leftoff.md', 'leftoff:start') },
+    { id: 'agents-md', path: 'AGENTS.md', ok: fileContains(root, 'AGENTS.md', 'leftoff:start') },
   ]
 
   const warnings = []

@@ -6,6 +6,7 @@
 - If both machines edited different session or decision entries, those entries are combined. If they edited the same entry, or the same part of NEXT.md, the newer copy stays and the other is saved in `.handoff/conflicts/`.
 - `sync auto off` turns automatic sync off. `sync auto on` turns it back on. `login` and `init` download notes already stored for this project.
 - A fresh `init` on a machine that is not logged in prints one tip about committing `.handoff`, using a synced folder, or Pro. It is not repeated.
+- `init` writes an `AGENTS.md` section for Codex and other tools that read that file. It is instructions only: no Codex hooks, and no save on compaction.
 
 ## 0.3.1
 

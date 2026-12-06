@@ -59,6 +59,20 @@ export function matchNewlines(original, output) {
   return lf
 }
 
+export function removeMarked(existing) {
+  if (!existing || !String(existing).trim()) return ''
+  const source = String(existing).replace(/\r\n/g, '\n')
+  if (!/<!-- leftoff:start -->/.test(source)) return matchNewlines(existing, source.endsWith('\n') ? source : `${source}\n`)
+  const stripped = source
+    .replace(/[ \t]*<!-- leftoff:start -->[\s\S]*?<!-- leftoff:end -->[ \t]*\n?/, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/^\n+/, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .trim()
+  if (!stripped) return ''
+  return matchNewlines(existing, `${stripped}\n`)
+}
+
 export function mergeMarked(existing, inner) {
   const block = `${MARK_START}\n${String(inner).trim()}\n${MARK_END}`
   if (!existing || !String(existing).trim()) return `${block}\n`

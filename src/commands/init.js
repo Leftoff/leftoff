@@ -2,13 +2,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  AGENTS_SECTION,
   CLAUDE_COMMAND,
   CLAUDE_SECTION,
   CURSOR_COMMAND,
   GITIGNORE_BLOCK,
   RULE_MDC,
 } from '../lib/copy.js'
-import { mergeClaudeHooks, mergeCursorHooks, mergeHashBlock, mergeJsonFile, mergeMarked } from '../lib/merge.js'
+import { mergeClaudeHooks, mergeCursorHooks, mergeHashBlock, mergeJsonFile, mergeMarked, removeMarked } from '../lib/merge.js'
 import { DEFAULT_CONFIG, TEMPLATES } from '../hook/engine.js'
 
 const HOOK_SOURCE = fileURLToPath(new URL('../hook/', import.meta.url))
@@ -129,6 +130,10 @@ export function initProject(root) {
     action: mergeText(path.join(root, 'CLAUDE.md'), (current) => mergeMarked(current, CLAUDE_SECTION)),
   })
   actions.push({
+    file: path.join(root, 'AGENTS.md'),
+    action: mergeText(path.join(root, 'AGENTS.md'), (current) => mergeMarked(current, AGENTS_SECTION)),
+  })
+  actions.push({
     file: path.join(root, '.gitignore'),
     action: mergeText(path.join(root, '.gitignore'), (current) => mergeHashBlock(current, GITIGNORE_BLOCK)),
   })
@@ -137,4 +142,21 @@ export function initProject(root) {
   recordJson(path.join(root, '.cursor', 'hooks.json'), mergeCursorHooks, actions, warnings)
 
   return { actions, warnings }
+}
+
+// Leftoff has no uninstall command. This is the AGENTS.md half of one:
+// drop only the marked section, and delete the file when nothing else remains.
+export function removeAgentsFile(root) {
+  const file = path.join(root, 'AGENTS.md')
+  if (!fs.existsSync(file)) return 'missing'
+  const current = fs.readFileSync(file, 'utf8')
+  if (!current.includes('<!-- leftoff:start -->')) return 'unchanged'
+  const next = removeMarked(current)
+  if (!next.trim()) {
+    fs.rmSync(file)
+    return 'deleted'
+  }
+  if (next === current) return 'unchanged'
+  fs.writeFileSync(file, next.endsWith('\n') ? next : `${next}\n`)
+  return 'stripped'
 }

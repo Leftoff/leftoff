@@ -1,6 +1,6 @@
 # leftoff
 
-**Shared project memory in the repo — where we left off, for the whole team.** Works with Claude Code, Cursor / Grok Build and any agent tool.
+**Shared project memory in the repo — where we left off, for the whole team.** Works with Claude Code, Cursor / Grok Build, Codex, and any agent tool that reads `AGENTS.md`.
 
 [Website](https://leftoffai.com) · [GitHub](https://github.com/Leftoff/leftoff) · [npm](https://www.npmjs.com/package/leftoff-ai) · [FAQ](https://leftoffai.com/faq) · MIT licensed
 
@@ -8,7 +8,7 @@
 npx leftoff-ai init
 ```
 
-Leftoff is shared project memory that lives in the repo. You commit the handoff with the code, so the whole team has the same notes. The same files work in Claude Code, Cursor / Grok Build, and other agent tools at once. It is a clear record of where you left off.
+Leftoff is shared project memory that lives in the repo. You commit the handoff with the code, so the whole team has the same notes. The same files work in Claude Code, Cursor / Grok Build, Codex, and other tools that read `AGENTS.md`. It is a clear record of where you left off.
 
 Claude Code's auto memory is private to your machine and to Claude. Leftoff's handoff lives in the repo, is shared through git, and works across tools. They can be used together. Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and `/leftoff` command work the same as in Cursor.
 
@@ -83,13 +83,14 @@ Open the repo in Claude Code, Cursor / Grok Build, or another agent. It should k
 .claude/settings.json
 .claude/commands/leftoff.md
 CLAUDE.md             a marked section, appended
+AGENTS.md             a marked section for Codex and similar tools
 .gitignore            two generated paths, appended
 ```
 
 `init` is safe to re-run.
 
 - Memory files are created only if they are missing. A brief you already edited is never replaced.
-- `CLAUDE.md`, `.gitignore`, and the JSON settings files are merged. Your text and your other hooks stay.
+- `CLAUDE.md`, `AGENTS.md`, `.gitignore`, and the JSON settings files are merged. Your text and your other hooks stay.
 - The blocks between `leftoff` markers are ours. Init rewrites those blocks so the instructions can improve. Everything outside them is kept.
 - If a file we would have created is already yours and has no leftoff marker, init leaves it alone and says so.
 - Invalid JSON is left untouched. JSON with comments is rewritten, and the original is copied once to `*.leftoff-backup`.
@@ -123,6 +124,14 @@ Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules,
 `/leftoff` is a project command in `.cursor/commands/leftoff.md`.
 
 Cloud agents do not run `sessionStart`. They still get the always-on rule, which tells them to read the files.
+
+## How Codex and other AGENTS.md tools pick it up
+
+Codex, and other tools that read `AGENTS.md`, get a marked section in that file. `init` creates `AGENTS.md` when it is missing. If the file is already yours, init appends the section, or replaces the block between `<!-- leftoff:start -->` and `<!-- leftoff:end -->`. Text outside those markers stays put.
+
+The section tells the agent to read `.handoff/NEXT.md` first, then the other memory files, before exploring the repo, and to update them when a task finishes or you say to hand off. That is the same instruction Claude Code and Cursor get.
+
+This path is an instruction file only. Leftoff does not install Codex hooks, and it does not save notes for you when a Codex session compacts. Run `/leftoff` or `node .handoff/leftoff.mjs save` when you want a guaranteed note. `node .handoff/leftoff.mjs status` lists `AGENTS.md` with the Claude Code and Cursor wiring.
 
 ## Commands
 
