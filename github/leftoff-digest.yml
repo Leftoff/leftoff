@@ -1,0 +1,76 @@
+# leftoff:digest
+# Runs in the customer's repo. It sends the license key to Leftoff and the
+# digest text only to the customer's Slack or email. Note content is not posted to Leftoff.
+name: Leftoff digest
+
+on:
+  schedule:
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check the Team license
+        env:
+          LEFTOFF_LICENSE: ${{ secrets.LEFTOFF_LICENSE }}
+        run: |
+          if [ -z "$LEFTOFF_LICENSE" ]; then
+            echo "No LEFTOFF_LICENSE secret. The digest still runs here. Leftoff does not receive note content."
+            exit 0
+          fi
+          code=$(curl -sS -o /tmp/leftoff-team.json -w '%{http_code}' \
+            -H "Authorization: Bearer ${LEFTOFF_LICENSE}" \
+            "https://leftoffai.com/api/team?op=status" || echo "000")
+          echo "Team status HTTP ${code}. This request sent only the license key."
+          if [ "$code" != "200" ]; then
+            echo "Team check did not pass. The local digest still runs."
+            exit 0
+          fi
+          node -e 'const body=JSON.parse(require("fs").readFileSync("/tmp/leftoff-team.json","utf8")); if(body.plan!=="team"){ console.log("This key is not a Team subscription. The local digest still runs."); process.exit(0) } console.log("Team subscription confirmed.")'
+      - name: Render the digest
+        run: node .handoff/leftoff.mjs digest > "$RUNNER_TEMP/digest.txt"
+      - name: Post to Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          text=$(cat "$RUNNER_TEMP/digest.txt")
+          if [ "$text" = "No notes in this period." ]; then
+            echo "Nothing to send."
+            exit 0
+          fi
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "No SLACK_WEBHOOK_URL secret. The digest stayed on this runner."
+            exit 0
+          fi
+          payload=$(node -e 'const fs=require("fs"); process.stdout.write(JSON.stringify({text:fs.readFileSync(process.argv[1],"utf8")}))' "$RUNNER_TEMP/digest.txt")
+          curl -sS -X POST -H 'content-type: application/json' --data "$payload" "$SLACK_WEBHOOK_URL"
+      - name: Email through the customer's Resend key
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DIGEST_EMAIL_TO: ${{ secrets.DIGEST_EMAIL_TO }}
+          DIGEST_EMAIL_FROM: ${{ secrets.DIGEST_EMAIL_FROM }}
+        run: |
+          text=$(cat "$RUNNER_TEMP/digest.txt")
+          if [ "$text" = "No notes in this period." ]; then
+            exit 0
+          fi
+          if [ -z "$RESEND_API_KEY" ] || [ -z "$DIGEST_EMAIL_TO" ] || [ -z "$DIGEST_EMAIL_FROM" ]; then
+            echo "Email skipped. Set RESEND_API_KEY, DIGEST_EMAIL_FROM, and DIGEST_EMAIL_TO to send through your own Resend account."
+            exit 0
+          fi
+          node -e 'const fs=require("fs"); const body={from:process.env.DIGEST_EMAIL_FROM,to:[process.env.DIGEST_EMAIL_TO],subject:"Leftoff digest",text:fs.readFileSync(process.argv[1],"utf8")}; process.stdout.write(JSON.stringify(body))' "$RUNNER_TEMP/digest.txt" > "$RUNNER_TEMP/mail.json"
+          curl -sS -X POST https://api.resend.com/emails \
+            -H "Authorization: Bearer $RESEND_API_KEY" \
+            -H 'content-type: application/json' \
+            --data @"$RUNNER_TEMP/mail.json"

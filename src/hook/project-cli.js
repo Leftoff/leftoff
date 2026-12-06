@@ -1,7 +1,22 @@
 // LEFTOFF_MANAGED — rewritten by `npx leftoff-ai init`. Runs offline. No global install.
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { INIT_CMD, LOCAL_CMD, applySave, briefReport, formatStatus, inspectMemory, tidyMemory } from './hooks/engine.mjs'
+import {
+  INIT_CMD,
+  LOCAL_CMD,
+  applyExport,
+  applyImport,
+  applySave,
+  briefReport,
+  buildDigest,
+  formatSearch,
+  formatStatus,
+  inspectMemory,
+  planExport,
+  planImport,
+  searchNotes,
+  tidyMemory,
+} from './hooks/engine.mjs'
 import { readSaveStdin, runMcp } from './hooks/mcp.mjs'
 import { runProCommand } from './hooks/pro.mjs'
 import { runTeamCommand } from './hooks/team.mjs'
@@ -15,6 +30,10 @@ Usage
   ${LOCAL_CMD} status [--json]
   ${LOCAL_CMD} check [--json]
   ${LOCAL_CMD} brief [--json]
+  ${LOCAL_CMD} search <query> [--json]
+  ${LOCAL_CMD} import [--write]
+  ${LOCAL_CMD} export [--write]
+  ${LOCAL_CMD} digest [--daily]
   ${LOCAL_CMD} save --did "what changed" --next "what is next"
   ${LOCAL_CMD} mcp
   ${LOCAL_CMD} handoff --did "what changed"
@@ -123,6 +142,47 @@ async function main() {
       else log(report.text.trimEnd())
       return 0
     }
+    if (command === 'search') {
+      const result = searchNotes(root, flags._.slice(1).join(' '))
+      if (flags.json) log(JSON.stringify(result, null, 2))
+      else log(formatSearch(result).trimEnd())
+      return 0
+    }
+    if (command === 'import') {
+      const plan = planImport(root, { claudeMem: typeof flags['claude-mem'] === 'string' ? flags['claude-mem'] : undefined })
+      if (!plan.sources.length) {
+        log('No local memory found to import.')
+        return 0
+      }
+      if (!flags.write) {
+        log('Dry run. Pass --write to add these notes.')
+        for (const source of plan.sources) log(`${source.kind}  ${source.file}`)
+        log('')
+        log(plan.block.trimEnd())
+        return 0
+      }
+      applyImport(root, plan)
+      log(`Imported ${plan.sources.length} source${plan.sources.length === 1 ? '' : 's'}.`)
+      return 0
+    }
+    if (command === 'export') {
+      const targets = []
+      if (flags.agents || !flags.claude) targets.push('AGENTS.md')
+      if (flags.claude || !flags.agents) targets.push('CLAUDE.md')
+      if (!flags.write) {
+        log('Dry run. Pass --write to update the marked notes block.')
+        log(planExport(root).block.trimEnd())
+        return 0
+      }
+      const result = applyExport(root, targets)
+      if (!result.written.length) log('Notes blocks already match.')
+      else for (const file of result.written) log(`updated ${file}`)
+      return 0
+    }
+    if (command === 'digest') {
+      log(buildDigest(root, { daily: Boolean(flags.daily) }).text.trimEnd())
+      return 0
+    }
     if (command === 'tidy') {
       const notes = tidyMemory(root)
       if (!notes.length) log('Memory is already within the caps.')
@@ -145,8 +205,8 @@ async function main() {
         did: pick(flags.did, stdinSave.did),
         title: pick(flags.title, stdinSave.title),
         next: asList(flags.next).length ? asList(flags.next) : asList(stdinSave.next),
-        blocked: asList(flags.blocked),
-        dont: asList(flags.dont),
+        blocked: asList(flags.blocked).length ? asList(flags.blocked) : asList(stdinSave.blocked),
+        dont: asList(flags.dont).length ? asList(flags.dont) : asList(stdinSave.dont),
         plan: asList(flags.now).length ? asList(flags.now) : asList(stdinSave.now),
         files: asList(flags.files).length ? asList(flags.files) : asList(stdinSave.files),
         decision: pick(flags.decision, stdinSave.decision),

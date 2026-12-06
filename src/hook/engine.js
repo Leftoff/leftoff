@@ -5,7 +5,11 @@ export const INIT_CMD = 'npx leftoff-ai'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { buildDigest } from '../lib/digest.js'
 import { BRIEF_LIMIT, STALE_LINE, buildBrief, collectFacts, driftWarnings } from '../lib/local-tools.js'
+import { appendPlan, refreshNext } from '../lib/next-log.js'
+import { formatSearch, searchNotes } from '../lib/search.js'
+import { applyExport, applyImport, planExport, planImport } from '../lib/transfer.js'
 
 export const DEFAULT_CONFIG = {
   sessionLimit: 8,
@@ -380,12 +384,7 @@ export function applySave(root, opts = {}) {
   }
 
   if (plan.length || blocked.length || dont.length) {
-    let text = stripTemplate(readOrTemplate(paths.next, TEMPLATES.next))
-    if (!text.endsWith('\n')) text += '\n'
-    if (plan.length) text = replaceSection(text, '## Now', plan)
-    if (blocked.length) text = replaceSection(text, '## Blocked', blocked)
-    if (dont.length) text = replaceSection(text, "## Don't redo", dont)
-    fs.writeFileSync(paths.next, text)
+    appendPlan(root, { now: plan, blocked, dont, at: now })
     notes.push('updated .handoff/NEXT.md')
   }
 
@@ -419,6 +418,11 @@ function fileContains(root, rel, needle) {
 }
 
 export function inspectMemory(root, now = new Date()) {
+  try {
+    refreshNext(root)
+  } catch {
+    // A broken plan file should not hide status.
+  }
   const initialized = isInitialized(root)
   const config = readConfig(root)
   const specs = [
@@ -564,6 +568,11 @@ function truncate(text, cap) {
 }
 
 export function renderContext(root, config = readConfig(root)) {
+  try {
+    refreshNext(root)
+  } catch {
+    // Keep the copy already on disk.
+  }
   const budget = config.contextBudget || DEFAULT_CONFIG.contextBudget
   const caps = {
     next: Math.round(budget * 0.22),
@@ -799,10 +808,15 @@ function recordFacts(root, input, config, state) {
 
 export function briefReport(root) {
   if (!isInitialized(root)) notInit()
+  try {
+    refreshNext(root)
+  } catch {
+    // Brief still reads whatever NEXT.md is on disk.
+  }
   return buildBrief(root)
 }
 
-export { BRIEF_LIMIT, STALE_LINE }
+export { BRIEF_LIMIT, STALE_LINE, buildDigest, formatSearch, searchNotes, planImport, applyImport, planExport, applyExport }
 
 export function handleHook(mode, input = {}, options = {}) {
   const root = options.root || projectRoot(input, options.env || process.env)

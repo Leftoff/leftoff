@@ -170,10 +170,7 @@ function commitsSince(root, rel) {
   const file = path.join(root, rel)
   if (!fs.existsSync(file)) return 0
   const sha = gitOut(root, ['log', '-1', '--format=%H', '--', rel]).trim()
-  const mtime = fs.statSync(file).mtimeMs
-  if (!sha) return countAfter(root, mtime)
-  const committed = Number(gitOut(root, ['log', '-1', '--format=%ct', sha]).trim()) * 1000
-  if (Number.isFinite(committed) && mtime > committed + 2000) return countAfter(root, mtime)
+  if (!sha) return countAfter(root, fs.statSync(file).mtimeMs)
   const count = Number(gitOut(root, ['rev-list', '--count', `${sha}..HEAD`]).trim())
   return Number.isFinite(count) ? count : 0
 }

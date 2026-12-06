@@ -202,6 +202,10 @@ npx leftoff-ai init
 node .handoff/leftoff.mjs status [--json]
 node .handoff/leftoff.mjs check [--json]
 node .handoff/leftoff.mjs brief [--json]
+node .handoff/leftoff.mjs search <query>
+node .handoff/leftoff.mjs import
+node .handoff/leftoff.mjs export
+node .handoff/leftoff.mjs digest
 node .handoff/leftoff.mjs save --did "what changed" --next "what is next"
 node .handoff/leftoff.mjs handoff --did "what changed"   # same as save
 node .handoff/leftoff.mjs tidy                            # rotate logs past the cap
@@ -210,6 +214,14 @@ node .handoff/leftoff.mjs tidy                            # rotate logs past the
 `status`, `check`, `brief`, `save`, and `tidy` live in the repo after init, so they work when `npx` did not put a `leftoff` command on your PATH, and they work offline. `npx leftoff-ai status` is the same program when you would rather not use the local file. `leftoff` and `leftoff-ai` do the same thing if you installed the package.
 
 `brief` is a compact handoff for the next tool, or for a fresh chat when you hit a usage limit. It includes the goal, recent decisions, what you ruled out, the next step, files touched recently, and a short `git status` plus `git diff --stat`. It stays under about 2,500 characters. `--json` prints the same fields.
+
+`search` looks through `.handoff`, the archive, and commit subjects that touched `.handoff`. Every word has to appear. A quoted query is one phrase. `--json` prints the hits. There is no index.
+
+`import` reads memory that is already on this machine: a Memory heading in `CLAUDE.md`, Claude Code auto memory under `~/.claude/projects/<path>/memory/` (or `autoMemoryDirectory` in `.claude/settings.json`), a Cline `memory-bank/` folder, Cursor rules in `.cursor/rules` and `.cursorrules`, and a claude-mem JSON export named `claude-mem-export.json` or passed with `--claude-mem`. It prints a dry run unless you pass `--write`. Running it again replaces the same marked block.
+
+`export` prints a short notes block for `AGENTS.md` and `CLAUDE.md`. It writes only with `--write`, and only inside `<!-- leftoff:notes -->` markers, so text outside that block stays put. A second write with the same notes changes nothing.
+
+`digest` prints a Team brief for the last week, or the last day with `--daily`. Sections are What moved, Decisions recorded, Open or blocked, Suggested next, and a count of people and tools named. It reads only the repo. If that period has no notes, it prints one line. `init --digest` adds `.github/workflows/leftoff-digest.yml`. That workflow checks the Team subscription with `GET /api/team?op=status` and the `LEFTOFF_LICENSE` secret, which is the same check `team status` uses. The request is the license key only. The digest text goes to a Slack incoming webhook (`SLACK_WEBHOOK_URL`) or, if you set them, to your own Resend account (`RESEND_API_KEY`, `DIGEST_EMAIL_FROM`, `DIGEST_EMAIL_TO`). Leftoff's servers do not receive the notes. A key that is not a Team plan is reported, and the digest still runs on the runner.
 
 `check` prints only the drift warnings. `status` prints them too, under Notes. A warning shows when NEXT.md is 5 or more commits behind, when a path named in the notes is missing, when a branch named in the notes is merged or gone, or when the notes are 7 or more days old and the repo has changed since. Change `staleAfterCommits` and `staleAfterDays` in `.handoff/config.json`. Nothing blocks.
 
@@ -221,7 +233,7 @@ On `Stop` and `PreCompact`, Leftoff writes a session entry with the files that c
 | --- | --- |
 | `--did` | Session note. Omit it if you only want to update the plan or record a decision. |
 | `--title` | Heading. Defaults to `--did`. |
-| `--next`, `--blocked`, `--dont` | Repeatable. Replaces that section of `NEXT.md`. |
+| `--next`, `--blocked`, `--dont` | Repeatable. Adds that list. The NEXT view keeps lines from every session. |
 | `--files` | Repeatable. Stored on the session entry. |
 | `--decision`, `--why`, `--rejected` | One decision, prepended to `DECISIONS.md`. |
 | `--cwd` | Project directory. Defaults to the current directory. |
@@ -283,7 +295,7 @@ Turn the automatic nudge off in `.handoff/config.json` if you only want the expl
 
 - Neither tool can make the model write files after the session has already ended. The automatic update runs at the end of a turn where files changed, and again before compaction. If you want a guaranteed note, run `/leftoff` or `node .handoff/leftoff.mjs save`.
 - Cursor / Grok Build's `sessionStart` hook does not run for cloud agents, and on some desktop surfaces its `additional_context` is dropped. The always-on rule and the snapshot cover those cases.
-- Two sessions that end together can overwrite `NEXT.md` in git. If both machines changed the same Pro note, the newer copy stays in the file and the other is saved under `.handoff/conflicts/`. Session and decision entries that do not overlap are combined.
+- Two sessions that save a plan each get their own file in `.handoff/next/`. The NEXT view is the union of those files, newest first, with duplicate lines dropped. A git merge can take both new files. If `NEXT.md` itself conflicts, the next `brief`, `status`, or session start rebuilds it from those files. Pro sync still keeps the newer copy of a whole file when two machines edit the same bytes, and saves the other under `.handoff/conflicts/`. Session and decision entries that do not overlap are combined.
 - Memory is plain markdown in the repo. Do not put secrets in it. Anything you commit, the next clone gets.
 
 ## Leftoff Pro and Team

@@ -87,11 +87,22 @@ function installHooks(root, actions, warnings) {
   }
   const engineSrc = fs.readFileSync(path.join(HOOK_SOURCE, 'engine.js'), 'utf8')
     .replaceAll("from '../lib/local-tools.js'", "from './local-tools.mjs'")
+    .replaceAll("from '../lib/next-log.js'", "from './next-log.mjs'")
+    .replaceAll("from '../lib/search.js'", "from './search.mjs'")
+    .replaceAll("from '../lib/transfer.js'", "from './transfer.mjs'")
+    .replaceAll("from '../lib/digest.js'", "from './digest.mjs'")
   const localToolsSrc = fs.readFileSync(path.join(HOOK_SOURCE, '..', 'lib', 'local-tools.js'), 'utf8')
+  const bundled = ['next-log.js', 'search.js', 'transfer.js', 'digest.js']
   const hookSrc = fs.readFileSync(path.join(HOOK_SOURCE, 'leftoff-hook.js'), 'utf8')
     .replaceAll("from './engine.js'", "from './engine.mjs'")
     .replaceAll("from './pro.js'", "from './pro.mjs'")
   actions.push({ file: path.join(destDir, 'local-tools.mjs'), action: writeManaged(path.join(destDir, 'local-tools.mjs'), localToolsSrc) })
+  for (const name of bundled) {
+    const src = fs.readFileSync(path.join(HOOK_SOURCE, '..', 'lib', name), 'utf8')
+      .replaceAll("from './next-log.js'", "from './next-log.mjs'")
+    const dest = path.join(destDir, name.replace(/\.js$/, '.mjs'))
+    actions.push({ file: dest, action: writeManaged(dest, src) })
+  }
   actions.push({ file: engineFile, action: writeManaged(engineFile, engineSrc) })
   actions.push({ file: hookFile, action: writeManaged(hookFile, hookSrc) })
 }
@@ -153,6 +164,27 @@ export function initProject(root, options = {}) {
   recordJson(path.join(root, '.claude', 'settings.json'), mergeClaudeHooks, actions, warnings)
   recordJson(path.join(root, '.cursor', 'hooks.json'), mergeCursorHooks, actions, warnings)
   recordJson(path.join(root, '.codex', 'hooks.json'), mergeCodexHooks, actions, warnings)
+
+  if (options.digest) {
+    const dest = path.join(root, '.github', 'workflows', 'leftoff-digest.yml')
+    const template = fs.readFileSync(new URL('../../github/leftoff-digest.yml', import.meta.url), 'utf8')
+    if (!fs.existsSync(dest)) {
+      fs.mkdirSync(path.dirname(dest), { recursive: true })
+      fs.writeFileSync(dest, template)
+      actions.push({ file: dest, action: 'created' })
+    } else {
+      const current = fs.readFileSync(dest, 'utf8')
+      if (!current.includes('leftoff:digest')) {
+        actions.push({ file: dest, action: 'skipped' })
+        warnings.push('Left .github/workflows/leftoff-digest.yml alone. It has no leftoff:digest marker.')
+      } else if (current !== template) {
+        fs.writeFileSync(dest, template)
+        actions.push({ file: dest, action: 'updated' })
+      } else {
+        actions.push({ file: dest, action: 'unchanged' })
+      }
+    }
+  }
 
   return { actions, warnings }
 }

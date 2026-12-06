@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+
+- `leftoff save` from the installed script keeps a `dont` list sent as JSON on stdin.
+- Plan saves are one file each under `.handoff/next/`. The NEXT view is the union, so two sessions do not erase each other, and a conflicted `NEXT.md` is rebuilt from those files.
+- `leftoff search` and `leftoff_search` look through the notes, the archive, and commits that touched `.handoff`.
+- `leftoff import` reads Claude Code memory, a Cline memory bank, Cursor rules, and a claude-mem JSON export. `leftoff export` writes a marked notes block into `AGENTS.md` and `CLAUDE.md`. Both preview first.
+- `leftoff digest` prints a weekly or daily Team brief from the repo. `init --digest` adds a GitHub workflow that posts it to the customer's Slack or Resend account after a license check that sends only the license key.
+
 ## 0.7.0
 
 - `leftoff brief` and the MCP tool `leftoff_brief` print a short handoff for the next tool: goal, recent decisions, ruled out, next step, recent files, and a short git status. It stays under about 2,500 characters. `--json` is supported.
