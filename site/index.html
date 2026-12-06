@@ -399,12 +399,25 @@
             <p class="price-cta"><a class="buy" href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a></p>
             <p class="price-more"><a href="#pro">Pro details</a></p>
           </li>
-          <li class="price-card">
+          <li class="price-card price-card-team" data-team-widget>
             <p class="price-name">Team</p>
-            <p class="price-amount">$10</p>
-            <p class="price-sub">per seat / month, or $8 billed yearly</p>
+            <p class="price-amount" data-team-price>$10</p>
+            <p class="price-sub" data-team-note>per seat / month</p>
             <p class="price-what">Shared, end-to-end encrypted sync for the team's projects.</p>
-            <p class="price-cta"><a class="price-link" href="#team" data-team-strip-link hidden>See Team</a></p>
+            <div class="team-toggle" role="group" aria-label="Billing period">
+              <button type="button" data-team-interval="month" aria-pressed="true">Monthly</button>
+              <button type="button" data-team-interval="year" aria-pressed="false">Yearly</button>
+            </div>
+            <div class="seat-stepper">
+              <span class="seat-label" id="strip-seats-label">Seats</span>
+              <button type="button" data-team-step="-1" aria-label="Fewer seats">−</button>
+              <input id="strip-seats" data-team-seats type="number" min="1" max="500" value="3" inputmode="numeric" aria-labelledby="strip-seats-label" />
+              <button type="button" data-team-step="1" aria-label="More seats">+</button>
+            </div>
+            <p class="price-total" data-team-total>3 seats: $30/month</p>
+            <p class="price-cta"><button type="button" class="buy" data-team-start hidden>Start a team</button></p>
+            <p class="price-more"><a href="#team" data-team-reveal hidden>See Team details</a></p>
+            <p class="form-note" data-team-checkout-note hidden role="status"></p>
           </li>
         </ul>
       </section>
@@ -820,7 +833,7 @@
           <h2>Shared sync for a team.</h2>
           <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Every seat syncs the same project notes, end-to-end encrypted: each project has one key, shared with teammates by the recovery code from the first login, and Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
         </div>
-        <div class="team-card">
+        <div class="team-card" data-team-widget>
           <div class="team-toggle" role="group" aria-label="Billing period">
             <button type="button" data-team-interval="month" aria-pressed="true">Monthly</button>
             <button type="button" data-team-interval="year" aria-pressed="false">Yearly</button>
@@ -830,7 +843,7 @@
           <p data-team-checkout-note>Team checkout is not open yet.</p>
           <div class="team-actions">
             <label for="team-seats">Seats
-              <input id="team-seats" type="number" min="1" max="500" value="3" />
+              <input id="team-seats" data-team-seats type="number" min="1" max="500" value="3" inputmode="numeric" />
             </label>
             <button type="button" class="buy" data-team-start hidden>Start a team</button>
           </div>

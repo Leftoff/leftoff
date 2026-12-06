@@ -219,69 +219,144 @@ function setupFoundingSpots() {
     .catch(() => {})
 }
 
-function setupTeam() {
-  const start = document.querySelector('[data-team-start]')
-  const note = document.querySelector('[data-team-checkout-note]')
-  const price = document.querySelector('[data-team-price]')
-  const priceNote = document.querySelector('[data-team-note]')
-  const seats = document.getElementById('team-seats')
-  const section = document.getElementById('team')
-  const nav = document.querySelector('[data-team-nav]')
-  const closedTeam = document.getElementById('founding-closed-team')
-  const stripLinks = document.querySelectorAll('[data-team-strip-link]')
-  if (!start || !price) return
-  let interval = 'month'
+function clampSeats(value, fallback = 3) {
+  const n = Math.floor(Number(value))
+  if (!Number.isFinite(n)) return fallback
+  return Math.max(1, Math.min(500, n))
+}
+
+function teamTotalText(seats, interval, rates) {
+  if (interval === 'year') {
+    const total = seats * rates.yearlyPerSeat
+    return `${seats} seat${seats === 1 ? '' : 's'}: $${total}/year ($${rates.yearlyMonthly}/seat/mo)`
+  }
+  const total = seats * rates.monthly
+  return `${seats} seat${seats === 1 ? '' : 's'}: $${total}/month`
+}
+
+async function startTeamCheckout({ interval, seats, button, note }) {
+  if (button) button.disabled = true
+  if (note) {
+    note.hidden = true
+    note.textContent = ''
+  }
+  try {
+    const response = await fetch('/api/team?op=checkout', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        interval: interval === 'year' ? 'year' : 'month',
+        seats: clampSeats(seats, 1),
+        attribution: getAttribution(),
+        reference: referenceId(),
+      }),
+    })
+    const payload = await response.json().catch(() => ({}))
+    if (!response.ok || !payload.url) throw new Error(payload.error || 'checkout')
+    // Only ever follow a Stripe checkout address.
+    if (!/^https:\/\/checkout\.stripe\.com\//.test(String(payload.url))) throw new Error('checkout')
+    window.location.assign(payload.url)
+  } catch {
+    if (note) {
+      note.hidden = false
+      note.textContent = 'Team checkout could not start. Try again, or email support@leftoffai.com.'
+    }
+    if (button) button.disabled = false
+  }
+}
+
+function bindTeamWidget(root, rates) {
+  const state = { interval: 'month', seats: clampSeats(root.querySelector('[data-team-seats]')?.value, 3) }
+  const price = root.querySelector('[data-team-price]')
+  const priceNote = root.querySelector('[data-team-note]')
+  const total = root.querySelector('[data-team-total]')
+  const seatsInput = root.querySelector('[data-team-seats]')
+  const start = root.querySelector('[data-team-start]')
+  const note = root.querySelector('[data-team-checkout-note]')
+
   const paint = () => {
-    if (interval === 'year') {
-      price.textContent = '$8'
-      if (priceNote) priceNote.textContent = 'per seat / month, billed yearly ($96)'
-    } else {
-      price.textContent = '$10'
-      if (priceNote) priceNote.textContent = 'per seat / month'
+    if (seatsInput && document.activeElement !== seatsInput) seatsInput.value = String(state.seats)
+    if (price) price.textContent = state.interval === 'year' ? `$${rates.yearlyMonthly}` : `$${rates.monthly}`
+    if (priceNote) {
+      priceNote.textContent = state.interval === 'year'
+        ? `per seat / month, billed yearly ($${rates.yearlyPerSeat})`
+        : 'per seat / month'
+    }
+    if (total) total.textContent = teamTotalText(state.seats, state.interval, rates)
+    for (const button of root.querySelectorAll('[data-team-interval]')) {
+      button.setAttribute('aria-pressed', button.dataset.teamInterval === state.interval ? 'true' : 'false')
     }
   }
-  for (const button of document.querySelectorAll('[data-team-interval]')) {
+
+  for (const button of root.querySelectorAll('[data-team-interval]')) {
     button.addEventListener('click', () => {
-      interval = button.dataset.teamInterval
-      for (const other of document.querySelectorAll('[data-team-interval]')) {
-        other.setAttribute('aria-pressed', other === button ? 'true' : 'false')
-      }
+      state.interval = button.dataset.teamInterval === 'year' ? 'year' : 'month'
       paint()
     })
   }
+  for (const button of root.querySelectorAll('[data-team-step]')) {
+    button.addEventListener('click', () => {
+      state.seats = clampSeats(state.seats + Number(button.dataset.teamStep))
+      paint()
+    })
+  }
+  if (seatsInput) {
+    const commit = () => {
+      state.seats = clampSeats(seatsInput.value, state.seats)
+      paint()
+    }
+    seatsInput.addEventListener('change', commit)
+    seatsInput.addEventListener('input', () => {
+      if (seatsInput.value === '') return
+      state.seats = clampSeats(seatsInput.value, state.seats)
+      if (total) total.textContent = teamTotalText(state.seats, state.interval, rates)
+    })
+    seatsInput.addEventListener('blur', commit)
+  }
+  if (start) {
+    start.addEventListener('click', () => startTeamCheckout({
+      interval: state.interval,
+      seats: state.seats,
+      button: start,
+      note,
+    }))
+  }
+  paint()
+  return { start, paint, rates }
+}
+
+function setupTeam() {
+  const rates = { monthly: 10, yearlyPerSeat: 96, yearlyMonthly: 8 }
+  const widgets = [...document.querySelectorAll('[data-team-widget]')].map((root) => bindTeamWidget(root, rates))
+  if (!widgets.length) return
+  const section = document.getElementById('team')
+  const nav = document.querySelector('[data-team-nav]')
+  const closedTeam = document.getElementById('founding-closed-team')
+  const reveal = document.querySelectorAll('[data-team-reveal], [data-team-strip-link]')
+
   fetch('/api/team?op=config', { cache: 'no-store' })
     .then((response) => (response.ok ? response.json() : null))
     .then((body) => {
       if (!body?.enabled) return
+      if (Number.isFinite(Number(body.monthly))) rates.monthly = Number(body.monthly)
+      if (Number.isFinite(Number(body.yearlyPerSeat))) rates.yearlyPerSeat = Number(body.yearlyPerSeat)
+      if (Number.isFinite(Number(body.yearlyMonthly))) rates.yearlyMonthly = Number(body.yearlyMonthly)
+      for (const widget of widgets) widget.paint()
       if (section) section.hidden = false
       if (nav) nav.hidden = false
-      for (const link of stripLinks) link.hidden = false
+      for (const link of reveal) link.hidden = false
       if (closedTeam) closedTeam.hidden = false
-      if (note) note.hidden = true
-      start.hidden = false
+      for (const widget of widgets) {
+        if (widget.start) widget.start.hidden = false
+      }
+      for (const note of document.querySelectorAll('[data-team-checkout-note]')) {
+        if (note.textContent.trim() === 'Team checkout is not open yet.') {
+          note.hidden = true
+          note.textContent = ''
+        }
+      }
     })
     .catch(() => {})
-  start.addEventListener('click', async () => {
-    start.disabled = true
-    try {
-      const response = await fetch('/api/team?op=checkout', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ interval, seats: Number(seats?.value) || 1, attribution: getAttribution(), reference: referenceId() }),
-      })
-      const payload = await response.json().catch(() => ({}))
-      if (!response.ok || !payload.url) throw new Error(payload.error || 'checkout')
-      // Only ever follow a Stripe checkout address.
-      if (!/^https:\/\/checkout\.stripe\.com\//.test(String(payload.url))) throw new Error('checkout')
-      window.location.assign(payload.url)
-    } catch {
-      if (note) {
-        note.hidden = false
-        note.textContent = 'Team checkout is not open yet.'
-      }
-      start.disabled = false
-    }
-  })
 }
 
 function appendLine(parent, line, text, caret) {

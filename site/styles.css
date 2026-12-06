@@ -1289,3 +1289,67 @@ button[hidden],
 .install-page .install { max-width: 100%; margin: 0.4rem 0 1rem; }
 .install-page .install code { overflow-wrap: anywhere; }
 .install-page .install-plugin code { font-size: 0.82rem; }
+
+/* Team checkout controls in the pricing strip */
+.price-card-team .team-toggle { margin: 0.85rem 0 0; flex-wrap: wrap; }
+.price-card-team .team-toggle button { padding: 0.3rem 0.65rem; }
+.seat-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  min-width: 0;
+}
+.seat-label {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-right: 0.2rem;
+}
+.seat-stepper button {
+  flex: 0 0 2.1rem;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #0b0e13;
+  color: var(--ink);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.seat-stepper button:hover { border-color: var(--lime); color: var(--lime); }
+.seat-stepper input {
+  width: 3.4rem;
+  min-width: 0;
+  height: 2.1rem;
+  margin: 0;
+  text-align: center;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: #0b0e13;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 0.2rem;
+}
+.price-total {
+  margin-top: 0.6rem !important;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.price-card button.buy {
+  display: inline-block;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.price-card button.buy[hidden],
+.price-more a[hidden] { display: none; }
+.price-card .form-note { margin-top: 0.45rem; }
+.seat-stepper input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.seat-stepper input::-webkit-outer-spin-button,
+.seat-stepper input::-webkit-inner-spin-button { appearance: none; margin: 0; }
