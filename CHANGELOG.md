@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+- `npx leftoff-ai` with no arguments shows the one next step: set up, or status plus a save example. A command run from a subfolder uses the git root.
+- `doctor` checks Node, git, hooks, Codex trust, MCP config for each tool, the digest workflow, and the license, and prints the exact fix. `doctor --fix` updates the installed scripts.
+- A mistyped command or flag suggests the closest real one. `command --help` shows one or two examples. Errors say how to fix them, and hide the stack unless `LEFTOFF_DEBUG=1`.
+- `init --digest` prints the exact `gh secret set` commands. On a terminal it can store the Slack webhook with gh and send a test message. The webhook is never printed.
+
 ## 0.8.1
 
 - The scheduled digest posts to Slack or email only when the license check confirms an active Team plan. Otherwise it prints the digest in the job log and skips delivery. If Leftoff cannot be reached, or returns a server error, it still delivers.

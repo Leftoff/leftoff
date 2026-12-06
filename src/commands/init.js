@@ -80,6 +80,8 @@ function installHooks(root, actions, warnings) {
     .replaceAll("from './pro.js'", "from './pro.mjs'")
     .replaceAll("from '../lib/sync-key.js'", "from './sync-key.mjs'")
   actions.push({ file: path.join(destDir, 'mcp.mjs'), action: writeManaged(path.join(destDir, 'mcp.mjs'), mcpSrc) })
+  const guideSrc = fs.readFileSync(path.join(HOOK_SOURCE, '..', 'lib', 'guide.js'), 'utf8')
+  actions.push({ file: path.join(destDir, 'guide.mjs'), action: writeManaged(path.join(destDir, 'guide.mjs'), guideSrc) })
   if (hookOwned || engineOwned) {
     actions.push({ file: hookFile, action: 'skipped' }, { file: engineFile, action: 'skipped' })
     warnings.push('Left .handoff/hooks alone. Those scripts are not marked LEFTOFF_MANAGED.')
@@ -134,6 +136,11 @@ export function initProject(root, options = {}) {
   }
 
   installHooks(root, actions, warnings)
+  const versionFile = path.join(root, '.handoff', 'version')
+  const version = `${JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version}\n`
+  const versionAction = !fs.existsSync(versionFile) ? 'created' : fs.readFileSync(versionFile, 'utf8') === version ? 'unchanged' : 'updated'
+  if (versionAction !== 'unchanged') fs.writeFileSync(versionFile, version)
+  actions.push({ file: versionFile, action: versionAction })
 
   const managed = [
     [path.join(root, '.cursor', 'rules', 'leftoff.mdc'), RULE_MDC],

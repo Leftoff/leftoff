@@ -1,4 +1,5 @@
 // LEFTOFF_MANAGED — rewritten by `npx leftoff-ai init`. Runs offline. No global install.
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -21,6 +22,16 @@ import {
 import { readSaveStdin, runMcp } from './hooks/mcp.mjs'
 import { runProCommand } from './hooks/pro.mjs'
 import { runTeamCommand } from './hooks/team.mjs'
+import {
+  commandHelp,
+  formatDoctor,
+  inspectDoctor,
+  nextStepText,
+  suggestCommand,
+  suggestFlag,
+  useColor,
+  welcomeText,
+} from './hooks/guide.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -35,6 +46,7 @@ Usage
   ${LOCAL_CMD} import [--write]
   ${LOCAL_CMD} export [--write]
   ${LOCAL_CMD} digest [--daily]
+  ${LOCAL_CMD} doctor
   ${LOCAL_CMD} save --did "what changed" --next "what is next"
   ${LOCAL_CMD} mcp
   ${LOCAL_CMD} handoff --did "what changed"
@@ -101,15 +113,49 @@ function asList(value) {
   return Array.isArray(value) ? value.map(String) : [String(value)]
 }
 
+const KNOWN_FLAGS = new Set([
+  'help', 'h', 'json', 'yes', 'fix', 'write', 'daily', 'did', 'title', 'next', 'now',
+  'blocked', 'dont', 'files', 'decision', 'why', 'rejected', 'recovery', 'agents', 'claude',
+  'email', 'claude-mem', 'no-color', 'color', 'body', 'status', 'no-license', 'network-error',
+])
+
 async function main() {
   const flags = parseArgs(process.argv.slice(2))
   const log = (message) => process.stdout.write(`${message}\n`)
   const warn = (message) => process.stderr.write(`${message}\n`)
-  if (flags.help || flags.h || flags._.length === 0) {
+  const nodeMajor = Number(String(process.versions.node).split('.')[0])
+  if (nodeMajor < 18) {
+    warn(`Leftoff needs Node 18 or newer. This is Node ${process.versions.node}. Install it from https://nodejs.org and run this again.`)
+    return 1
+  }
+  const command = flags._[0]
+  if ((flags.help || flags.h) && command && commandHelp(command)) {
+    log(commandHelp(command).trimEnd())
+    return 0
+  }
+  if (flags.help || flags.h) {
     log(HELP.trimEnd())
     return 0
   }
-  const command = flags._[0]
+  const badFlag = Object.keys(flags).find((key) => key !== '_' && !KNOWN_FLAGS.has(key))
+  if (badFlag) {
+    const guess = suggestFlag(badFlag)
+    const dashed = `${badFlag.length === 1 ? '-' : '--'}${badFlag}`
+    const example = command ? `${LOCAL_CMD} ${command} --help` : `${LOCAL_CMD} --help`
+    warn(guess
+      ? `Unknown flag \`${dashed}\`. Did you mean \`--${guess}\`?\nRun \`${example}\`.`
+      : `Unknown flag \`${dashed}\`. Run \`${example}\` to see the flags.`)
+    return 1
+  }
+  if (!command) {
+    if (!fs.existsSync(path.join(root, '.handoff', 'NEXT.md'))) {
+      log(welcomeText().trimEnd())
+      return 0
+    }
+    log(formatStatus(inspectMemory(root)).trimEnd())
+    log(nextStepText().trimEnd())
+    return 0
+  }
   try {
     if (command === 'login' || command === 'logout' || command === 'sync') {
       return await runProCommand(root, command, flags, { log, warn })
@@ -190,6 +236,18 @@ async function main() {
       log(JSON.stringify(digestGateFromFlags(flags)))
       return 0
     }
+    if (command === 'doctor') {
+      let version = ''
+      try {
+        version = fs.readFileSync(path.join(root, '.handoff', 'version'), 'utf8').trim()
+      } catch {
+        version = ''
+      }
+      const checks = inspectDoctor(root, { version })
+      log(formatDoctor(checks, { color: useColor(Boolean(process.stdout.isTTY)) }).trimEnd())
+      if (flags.fix) warn('This copy cannot rewrite the hooks. Run: npx leftoff-ai doctor --fix')
+      return checks.some((check) => !check.ok && check.level !== 'info') ? 1 : 0
+    }
     if (command === 'tidy') {
       const notes = tidyMemory(root)
       if (!notes.length) log('Memory is already within the caps.')
@@ -224,13 +282,24 @@ async function main() {
       return 0
     }
   } catch (error) {
-    if (error.code === 'NOT_INIT' || error.code === 'USAGE') {
-      warn(error.message)
+    const debug = process.env.LEFTOFF_DEBUG || process.env.DEBUG
+    if (error.code === 'NOT_INIT') {
+      warn(`${error.message}\nFix: run \`${INIT_CMD} init\` in this project.`)
       return 1
     }
-    throw error
+    if (error.code === 'USAGE') {
+      warn(`${error.message}\nRun \`${LOCAL_CMD} ${command} --help\` for an example.`)
+      return 1
+    }
+    warn(error.message || 'Leftoff hit a problem.')
+    if (debug) warn(error.stack || '')
+    else warn('Run it again with LEFTOFF_DEBUG=1 if you need the details.')
+    return 1
   }
-  warn(`Unknown command \`${command}\`. See \`${LOCAL_CMD} --help\`.`)
+  const guess = suggestCommand(command)
+  warn(guess
+    ? `Unknown command \`${command}\`. Did you mean \`${guess}\`?\nRun \`${LOCAL_CMD} ${guess} --help\`.`
+    : `Unknown command \`${command}\`. Run \`${LOCAL_CMD} --help\` to see the commands.`)
   return 1
 }
 

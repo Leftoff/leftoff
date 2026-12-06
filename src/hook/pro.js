@@ -290,7 +290,7 @@ async function uploadFiles(root, license, project, files, options) {
 export async function pullSync(root, options = {}) {
   const license = options.license || loadLicense(root)
   if (!license) {
-    const error = new Error('Not logged in. Run login with a Pro license key. No request was sent.')
+    const error = new Error('Not logged in. Run `npx leftoff-ai login <license-key>`. No request was sent.')
     error.code = 'LICENSE'
     throw error
   }
@@ -339,7 +339,7 @@ export async function pullSync(root, options = {}) {
 export async function pushSync(root, options = {}) {
   const license = options.license || loadLicense(root)
   if (!license) {
-    const error = new Error('Not logged in. Run login with a Pro license key. No request was sent.')
+    const error = new Error('Not logged in. Run `npx leftoff-ai login <license-key>`. No request was sent.')
     error.code = 'LICENSE'
     throw error
   }
@@ -448,7 +448,7 @@ async function adoptSyncKey(root, license, options, log) {
 export async function resetSyncKey(root, options = {}) {
   const license = options.license || loadLicense(root)
   if (!license) {
-    const error = new Error('Not logged in. Run login with a Pro license key. No request was sent.')
+    const error = new Error('Not logged in. Run `npx leftoff-ai login <license-key>`. No request was sent.')
     error.code = 'LICENSE'
     throw error
   }
@@ -561,7 +561,7 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
         return 1
       }
       if (!loadLicense(root)) {
-        warn('Not logged in. Run login with a Pro license key. No request was sent.')
+        warn('Not logged in. Run `npx leftoff-ai login <license-key>`. No request was sent.')
         return 1
       }
       if (action === 'pull') {

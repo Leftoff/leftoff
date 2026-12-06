@@ -172,6 +172,7 @@
         <button type="button" data-copy data-target="ic1" aria-label="Copy the init command">Copy</button>
       </div>
       <p>Init creates the <code>.handoff</code> folder with <code>NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code>, and <code>SESSIONS.md</code>. It also wires Claude Code, Cursor / Grok Build, and Codex hooks and adds a short Leftoff section to <code>AGENTS.md</code> for Codex. It is safe to re-run, and it never overwrites notes you already edited.</p>
+      <p>Not sure what to run? <code>npx leftoff-ai</code> with no arguments tells you the one next step. In a new folder that is init. After that it prints status and a save example. A command typed in a subfolder uses the git root. <code>npx leftoff-ai doctor</code> checks Node, git, the hooks, MCP config, Codex trust, and the license, and prints the exact fix. <code>doctor --fix</code> updates scripts that an upgrade left behind. A mistyped command gets a suggestion, and <code>NO_COLOR</code> turns color off.</p>
       <p>Then commit the <code>.handoff</code> folder so your team and every tool share it. To check the setup:</p>
       <div class="install">
         <code id="ic2"><span class="prompt" aria-hidden="true">$ </span>node .handoff/leftoff.mjs status</code>
@@ -291,7 +292,7 @@ args = [".handoff/leftoff.mjs", "mcp"]</code>
         <code id="ic12"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init --digest</code>
         <button type="button" data-copy data-target="ic12" aria-label="Copy the digest setup command">Copy</button>
       </div>
-      <p>That writes <code>.github/workflows/leftoff-digest.yml</code>. In the repo's GitHub settings, under Secrets and variables, Actions, add <code>LEFTOFF_LICENSE</code> (your Team license key) and <code>SLACK_WEBHOOK_URL</code> (a Slack incoming webhook). To send by email through your own Resend account instead, add <code>RESEND_API_KEY</code>, <code>DIGEST_EMAIL_FROM</code>, and <code>DIGEST_EMAIL_TO</code>. It runs Mondays and on demand. Each run checks your license, and posts only if it confirms an active Team plan. If Leftoff cannot be reached, it still posts, so an outage does not stop a paying team.</p>
+      <p>That writes <code>.github/workflows/leftoff-digest.yml</code> and prints the exact <code>gh secret set</code> commands for <code>LEFTOFF_LICENSE</code> and <code>SLACK_WEBHOOK_URL</code>. On a terminal it can store the Slack webhook with <code>gh</code> and send a test message. The webhook is never printed. To send by email through your own Resend account instead, add <code>RESEND_API_KEY</code>, <code>DIGEST_EMAIL_FROM</code>, and <code>DIGEST_EMAIL_TO</code>. It runs Mondays and on demand. Each run checks your license, and posts only if it confirms an active Team plan. If Leftoff cannot be reached, it still posts, so an outage does not stop a paying team. Preview it any time with <code>npx leftoff-ai digest</code>, or <code>digest --daily</code>.</p>
       <p><strong>Already set up the digest on an earlier version?</strong> Re-run <code>npx leftoff-ai init --digest</code> to update the workflow. Commit the change.</p>
       <p>Leftoff receives only the license key, to check the subscription. The digest goes to your Slack or your Resend account, and Leftoff's servers never see it.</p>
 

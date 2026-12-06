@@ -22,6 +22,8 @@ The npm package is `leftoff-ai`. The command is still `leftoff`. From a checkout
 npx leftoff-ai init
 ```
 
+`npx leftoff-ai` with no arguments shows the one next step. In a new repo that is `init`. In a repo that is already set up, it prints status and a save example. Run it from a subfolder and it uses the git root. `npx leftoff-ai doctor` says what is wrong, including hooks, MCP config, and Codex trust, and `doctor --fix` updates the installed scripts. A mistyped command or flag gets a guess. `save --help` and the other commands show one or two examples. `init --digest` prints the `gh secret set` commands, and on a terminal it can store the Slack webhook and send a test message without printing the webhook. Color is only used on a terminal. `NO_COLOR` turns it off.
+
 From a checkout, before or instead of the registry copy:
 
 ```bash

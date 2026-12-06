@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline'
@@ -24,6 +25,18 @@ import { loadLicense, pullSync, runProCommand } from './hook/pro.js'
 import { runTeamCommand } from './hook/team.js'
 import { takeFreeTip, takeMcpHint, takeTip } from './hook/tips.js'
 import { CODEX_GLOBAL_NOTE, installMcp } from './mcp/install.js'
+import {
+  commandHelp,
+  detectTools,
+  formatDoctor,
+  inspectDoctor,
+  nextStepText,
+  offerDigestSecrets,
+  suggestCommand,
+  suggestFlag,
+  useColor,
+  welcomeText,
+} from './lib/guide.js'
 
 const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
@@ -44,6 +57,7 @@ Usage
   ${LOCAL_CMD} import [--write]
   ${LOCAL_CMD} export [--write]
   ${LOCAL_CMD} digest [--daily]
+  ${LOCAL_CMD} doctor [--fix]
   ${LOCAL_CMD} save --did "what changed" --next "what is next"
   ${LOCAL_CMD} handoff --did "what changed" --next "what is next"
   ${LOCAL_CMD} tidy
@@ -170,8 +184,6 @@ function printInit(root, result, log, warn) {
   }
   if (!created.length && !changed.length) log('Already set up. Memory files were left as they are.')
   else log('Commit the .handoff markdown. Hook bookkeeping stays in .handoff/state/.')
-  log('Next session: open the repo in Cursor or Claude Code.')
-  log(`Check freshness any time with \`${LOCAL_CMD} status\`.`)
   for (const warning of result.warnings) warn(warning)
 }
 
@@ -211,22 +223,68 @@ async function restoreOnInit(cwd, options, log) {
   }
 }
 
+const KNOWN_FLAGS = new Set([
+  'help', 'h', 'version', 'v', 'json', 'yes', 'fix', 'mcp', 'digest', 'write', 'daily',
+  'did', 'title', 'next', 'now', 'blocked', 'dont', 'files', 'decision', 'why', 'rejected',
+  'recovery', 'agents', 'claude', 'email', 'claude-mem', 'no-color', 'color',
+  'body', 'status', 'no-license', 'network-error',
+])
+
+function unknownFlag(flags) {
+  return Object.keys(flags).find((key) => key !== '_' && !KNOWN_FLAGS.has(key)) || null
+}
+
 export async function main(argv = [], options = {}) {
   const log = options.log || ((message) => process.stdout.write(`${message}\n`))
   const warn = options.warn || ((message) => process.stderr.write(`${message}\n`))
+  const nodeMajor = Number(String(process.versions.node).split('.')[0])
+  if (nodeMajor < 18) {
+    warn(`Leftoff needs Node 18 or newer. This is Node ${process.versions.node}. Install it from https://nodejs.org and run this again.`)
+    return 1
+  }
   const extracted = extractCwd(argv)
-  const cwd = path.resolve(options.cwd || extracted.cwd || process.cwd())
+  const start = path.resolve(options.cwd || extracted.cwd || process.cwd())
   const flags = parseArgs(extracted.argv)
   if (flags.version || flags.v) {
     log(pkg.version)
     return 0
   }
-  if (flags.help || flags.h || flags._.length === 0) {
-    log(HELP.trimEnd())
-    return flags._.length === 0 && !flags.help && !flags.h ? 0 : 0
-  }
-
+  const tty = options.isTTY != null ? Boolean(options.isTTY) : Boolean(process.stdin.isTTY)
   const command = flags._[0]
+  if ((flags.help || flags.h) && command && commandHelp(command)) {
+    log(commandHelp(command).trimEnd())
+    return 0
+  }
+  if (flags.help || flags.h) {
+    log(HELP.trimEnd())
+    return 0
+  }
+  const badFlag = unknownFlag(flags)
+  if (badFlag) {
+    const guess = suggestFlag(badFlag)
+    const dashed = `${badFlag.length === 1 ? '-' : '--'}${badFlag}`
+    const example = command ? `${INIT_CMD} ${command} --help` : `${INIT_CMD} --help`
+    warn(guess
+      ? `Unknown flag \`${dashed}\`. Did you mean \`--${guess}\`?\nRun \`${example}\`.`
+      : `Unknown flag \`${dashed}\`. Run \`${example}\` to see the flags.`)
+    return 1
+  }
+  const mcpServer = command === 'mcp' && !flags._[1]
+  const located = path.resolve(findProjectRoot(start))
+  const cwd = located
+  if (!mcpServer && located !== start) {
+    log(`Using ${located}`)
+    log('That is the git root, where Leftoff keeps the notes.')
+  }
+  if (!command) {
+    if (!fs.existsSync(path.join(cwd, '.handoff', 'NEXT.md'))) {
+      log(welcomeText().trimEnd())
+      return 0
+    }
+    log(formatStatus(inspectMemory(cwd, options.now)).trimEnd())
+    log(nextStepText().trimEnd())
+    return 0
+  }
   try {
     if (command === 'login' || command === 'logout' || command === 'sync') {
       return await runProCommand(cwd, command, flags, {
@@ -246,6 +304,7 @@ export async function main(argv = [], options = {}) {
       return await runTeamCommand(cwd, flags, { log, warn })
     }
     if (command === 'init') {
+      const found = detectTools(cwd)
       printInit(cwd, initProject(cwd, { mcp: Boolean(flags.mcp), digest: Boolean(flags.digest) }), log, warn)
       if (flags.mcp) {
         for (const note of installMcp(cwd)) log(`${note.action.padEnd(8)} ${note.file}`)
@@ -255,8 +314,36 @@ export async function main(argv = [], options = {}) {
         if (hint) log(hint)
       }
       await restoreOnInit(cwd, options, log)
+      log(found.length
+        ? `Found ${found.join(', ')} here. Leftoff wired Claude Code, Cursor, and Codex.`
+        : 'No Claude Code, Cursor, or Codex config was here yet. Leftoff wired all three, so whichever you open next will see the notes.')
+      log(nextStepText().trimEnd())
+      if (flags.digest) {
+        await offerDigestSecrets({
+          tty,
+          yes: Boolean(flags.yes),
+          prompt: (question) => new Promise((resolve) => {
+            const rl = readline.createInterface({ input: process.stdin, output: process.stderr })
+            rl.question(`${question} `, (answer) => {
+              rl.close()
+              resolve(answer)
+            })
+          }),
+          gh: tty && !flags.yes ? ghSecretSetter(warn) : null,
+          fetchImpl: options.fetchImpl,
+          log,
+        })
+      }
       showTip(cwd, options, log)
       return 0
+    }
+    if (command === 'doctor') {
+      const color = useColor(tty, options.env || process.env)
+      if (flags.fix) initProject(cwd, {})
+      const checks = inspectDoctor(cwd, { version: pkg.version })
+      if (flags.json) log(JSON.stringify(checks, null, 2))
+      else log(formatDoctor(checks, { color }).trimEnd())
+      return checks.some((check) => !check.ok && check.level !== 'info') ? 1 : 0
     }
     if (command === 'mcp') {
       if (flags._[1] === 'install') {
@@ -374,13 +461,50 @@ export async function main(argv = [], options = {}) {
       return 0
     }
   } catch (error) {
-    if (error.code === 'NOT_INIT' || error.code === 'USAGE') {
-      warn(error.message)
+    const debug = options.env?.LEFTOFF_DEBUG || options.env?.DEBUG || process.env.LEFTOFF_DEBUG || process.env.DEBUG
+    if (error.code === 'NOT_INIT') {
+      warn(`${error.message}\nFix: run \`${INIT_CMD} init\` in this project.`)
       return 1
     }
-    throw error
+    if (error.code === 'USAGE') {
+      warn(`${error.message}\nRun \`${INIT_CMD} ${command} --help\` for an example.`)
+      return 1
+    }
+    warn(error.message || 'Leftoff hit a problem.')
+    if (debug) warn(error.stack || '')
+    else warn('Run it again with LEFTOFF_DEBUG=1 if you need the details.')
+    return 1
   }
 
-  warn(`Unknown command \`${command}\`. See \`${INIT_CMD} --help\`.`)
+  const guess = suggestCommand(command)
+  warn(guess
+    ? `Unknown command \`${command}\`. Did you mean \`${guess}\`?\nRun \`${INIT_CMD} ${guess} --help\`.`
+    : `Unknown command \`${command}\`. Run \`${INIT_CMD} --help\` to see the commands.`)
   return 1
+}
+
+function ghSecretSetter(warn) {
+  return (value) => new Promise((resolve, reject) => {
+    let child
+    try {
+      child = spawn('gh', ['secret', 'set', 'SLACK_WEBHOOK_URL'], { stdio: ['pipe', 'ignore', 'ignore'] })
+    } catch (error) {
+      warn('gh is not available. Run: gh secret set SLACK_WEBHOOK_URL')
+      reject(error)
+      return
+    }
+    child.stdin.end(String(value))
+    child.on('error', (error) => {
+      warn('gh is not available. Run: gh secret set SLACK_WEBHOOK_URL')
+      reject(error)
+    })
+    child.on('close', (code) => {
+      if (code !== 0) {
+        warn('gh secret set did not succeed. Run it yourself. The webhook was not printed.')
+        reject(new Error('gh'))
+        return
+      }
+      resolve()
+    })
+  })
 }

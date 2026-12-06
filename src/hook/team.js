@@ -37,7 +37,7 @@ export async function runTeamCommand(root, flags = {}, io = {}) {
     const license = loadLicense(root)
     if (sub === 'status') {
       if (!license) {
-        warn('Not logged in.')
+        warn('Not logged in. Run `npx leftoff-ai login <license-key>`. No request was sent.')
         return 1
       }
       if (license.payload.plan !== 'team') {
