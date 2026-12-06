@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- `npx leftoff-ai mcp` serves the handoff over stdio. Tools: `leftoff_read`, `leftoff_save`, `leftoff_decision`, `leftoff_status`. No extra dependency.
+- Logged-in Pro and Team users with auto-sync on pull before `leftoff_read` and push after `leftoff_save` and `leftoff_decision`. Offline sync stays quiet.
+- `leftoff save` reads the same handoff from flags or from one JSON object on stdin.
+- `leftoff init --mcp` and `leftoff mcp install` add the server for Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), and Codex (`.codex/config.toml`). Plain `init` mentions that option once. `status` shows whether those files are wired.
+
 ## 0.4.0
 
 - Logged-in Pro and Team sessions pull notes at the start, before the notes are injected, and push after `.handoff` changes. A slow or offline sync is skipped and the session continues.

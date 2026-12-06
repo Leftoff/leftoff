@@ -322,10 +322,12 @@ export function applySave(root, opts = {}) {
   const did = typeof opts.did === 'string' ? opts.did.trim() : ''
   const decision = typeof opts.decision === 'string' ? opts.decision.trim() : ''
   const next = opts.next || []
+  const plan = Array.isArray(opts.plan) && opts.plan.length ? opts.plan : next
+  const sessionNext = Array.isArray(opts.sessionNext) ? opts.sessionNext : next
   const blocked = opts.blocked || []
   const dont = opts.dont || []
   const files = opts.files || []
-  if (!did && !decision && !next.length && !blocked.length && !dont.length) {
+  if (!did && !decision && !plan.length && !blocked.length && !dont.length) {
     const error = new Error('Pass --did, --next, or --decision.')
     error.code = 'USAGE'
     throw error
@@ -340,7 +342,7 @@ export function applySave(root, opts = {}) {
       now,
       title: opts.title,
       did,
-      next,
+      next: sessionNext,
       files,
     }))
     const rotated = writeRotated(paths.sessions, path.join(root, '.handoff', 'archive', 'sessions.md'), text, {
@@ -368,10 +370,10 @@ export function applySave(root, opts = {}) {
     if (rotated) notes.push(`rotated ${rotated} older decision ${rotated === 1 ? 'entry' : 'entries'}`)
   }
 
-  if (next.length || blocked.length || dont.length) {
+  if (plan.length || blocked.length || dont.length) {
     let text = stripTemplate(readOrTemplate(paths.next, TEMPLATES.next))
     if (!text.endsWith('\n')) text += '\n'
-    if (next.length) text = replaceSection(text, '## Now', next)
+    if (plan.length) text = replaceSection(text, '## Now', plan)
     if (blocked.length) text = replaceSection(text, '## Blocked', blocked)
     if (dont.length) text = replaceSection(text, "## Don't redo", dont)
     fs.writeFileSync(paths.next, text)
@@ -392,6 +394,13 @@ function classify(mtime, now, untouched) {
   if (age < 2 * 24 * 60 * 60 * 1000) return 'fresh'
   if (age < 14 * 24 * 60 * 60 * 1000) return 'aging'
   return 'stale'
+}
+
+function mcpWired(root, rel) {
+  const file = path.join(root, rel)
+  if (!fs.existsSync(file)) return false
+  const text = fs.readFileSync(file, 'utf8')
+  return text.includes('leftoff') && text.includes('mcp')
 }
 
 function fileContains(root, rel, needle) {
@@ -451,6 +460,9 @@ export function inspectMemory(root, now = new Date()) {
     { id: 'claude-hooks', path: '.claude/settings.json', ok: fileContains(root, '.claude/settings.json', 'leftoff-hook') },
     { id: 'claude-command', path: '.claude/commands/leftoff.md', ok: fileContains(root, '.claude/commands/leftoff.md', 'leftoff:start') },
     { id: 'agents-md', path: 'AGENTS.md', ok: fileContains(root, 'AGENTS.md', 'leftoff:start') },
+    { id: 'mcp-claude', path: '.mcp.json', ok: mcpWired(root, '.mcp.json'), optional: true },
+    { id: 'mcp-cursor', path: '.cursor/mcp.json', ok: mcpWired(root, '.cursor/mcp.json'), optional: true },
+    { id: 'mcp-codex', path: '.codex/config.toml', ok: mcpWired(root, '.codex/config.toml'), optional: true },
   ]
 
   const warnings = []
@@ -460,7 +472,7 @@ export function inspectMemory(root, now = new Date()) {
     }
     if (overall === 'stale') warnings.push('Memory is more than 14 days old. The next session may be missing recent work.')
     for (const item of wiring) {
-      if (!item.ok) warnings.push(`Missing ${item.path}. Run \`${INIT_CMD} init\` to wire it without touching your notes.`)
+      if (!item.ok && !item.optional) warnings.push(`Missing ${item.path}. Run \`${INIT_CMD} init\` to wire it without touching your notes.`)
     }
   }
 
@@ -508,7 +520,8 @@ export function formatStatus(report) {
   }
   lines.push('', `Overall  ${report.overall}`, '', 'Wiring')
   for (const item of report.wiring) {
-    lines.push(`  ${item.ok ? 'ok     ' : 'missing'}  ${item.path}`)
+    const label = item.ok ? 'ok     ' : item.optional ? 'off    ' : 'missing'
+    lines.push(`  ${label}  ${item.path}`)
   }
   if (report.warnings.length) {
     lines.push('', 'Notes')

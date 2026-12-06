@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  AGENTS_SECTION,
+  agentsSection,
   CLAUDE_COMMAND,
   CLAUDE_SECTION,
   CURSOR_COMMAND,
@@ -10,6 +10,7 @@ import {
   RULE_MDC,
 } from '../lib/copy.js'
 import { mergeClaudeHooks, mergeCursorHooks, mergeHashBlock, mergeJsonFile, mergeMarked, removeMarked } from '../lib/merge.js'
+import { mcpAlreadyInstalled } from '../mcp/install.js'
 import { DEFAULT_CONFIG, TEMPLATES } from '../hook/engine.js'
 
 const HOOK_SOURCE = fileURLToPath(new URL('../hook/', import.meta.url))
@@ -71,6 +72,10 @@ function installHooks(root, actions, warnings) {
   actions.push({ file: path.join(destDir, 'pro-core.mjs'), action: writeManaged(path.join(destDir, 'pro-core.mjs'), coreSrc) })
   actions.push({ file: path.join(destDir, 'pro.mjs'), action: writeManaged(path.join(destDir, 'pro.mjs'), proSrc) })
   actions.push({ file: path.join(destDir, 'team.mjs'), action: writeManaged(path.join(destDir, 'team.mjs'), teamSrc) })
+  const mcpSrc = fs.readFileSync(path.join(HOOK_SOURCE, 'mcp.js'), 'utf8')
+    .replaceAll("from './engine.js'", "from './engine.mjs'")
+    .replaceAll("from './pro.js'", "from './pro.mjs'")
+  actions.push({ file: path.join(destDir, 'mcp.mjs'), action: writeManaged(path.join(destDir, 'mcp.mjs'), mcpSrc) })
   if (hookOwned || engineOwned) {
     actions.push({ file: hookFile, action: 'skipped' }, { file: engineFile, action: 'skipped' })
     warnings.push('Left .handoff/hooks alone. Those scripts are not marked LEFTOFF_MANAGED.')
@@ -94,7 +99,7 @@ function recordJson(file, mergeFn, actions, warnings) {
   }
 }
 
-export function initProject(root) {
+export function initProject(root, options = {}) {
   const actions = []
   const warnings = []
   fs.mkdirSync(path.join(root, '.handoff'), { recursive: true })
@@ -131,7 +136,7 @@ export function initProject(root) {
   })
   actions.push({
     file: path.join(root, 'AGENTS.md'),
-    action: mergeText(path.join(root, 'AGENTS.md'), (current) => mergeMarked(current, AGENTS_SECTION)),
+    action: mergeText(path.join(root, 'AGENTS.md'), (current) => mergeMarked(current, agentsSection(Boolean(options.mcp) || mcpAlreadyInstalled(root)))),
   })
   actions.push({
     file: path.join(root, '.gitignore'),

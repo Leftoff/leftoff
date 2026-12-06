@@ -133,6 +133,64 @@ The section tells the agent to read `.handoff/NEXT.md` first, then the other mem
 
 This path is an instruction file only. Leftoff does not install Codex hooks, and it does not save notes for you when a Codex session compacts. Run `/leftoff` or `node .handoff/leftoff.mjs save` when you want a guaranteed note. `node .handoff/leftoff.mjs status` lists `AGENTS.md` with the Claude Code and Cursor wiring.
 
+## MCP tools
+
+`npx leftoff-ai mcp` speaks MCP on stdin and stdout. It uses the repo you launch it from, or the git root of that directory. The tools are `leftoff_read`, `leftoff_save`, `leftoff_decision`, and `leftoff_status`. Descriptions are one line each.
+
+The server is a small JSON-RPC loop in this package. It does not depend on `@modelcontextprotocol/sdk`, so `npm install` stays the same size. It accepts both `Content-Length` frames and one JSON object per line, and it answers in the same framing.
+
+If a Pro or Team key is logged in and auto-sync is on, `leftoff_read` pulls first and `leftoff_save` pushes after the write. The same 1.5 second timeout applies. A failure is ignored and the tool uses the files on disk. With no key, the tools stay local. `leftoff_status` then adds one line: Pro syncs these notes across machines.
+
+`leftoff save` was already the flag form (`--did`, `--next`, `--decision`). It also accepts one JSON object on stdin when you pass no save flags:
+
+```bash
+printf '%s\n' '{"did":"Auth middleware","next":["Add refresh tokens"]}' | npx leftoff-ai save
+```
+
+Plain `init` does not add an MCP client config. It mentions `init --mcp` once. To add the configs:
+
+```bash
+npx leftoff-ai init --mcp
+npx leftoff-ai mcp install
+```
+
+Claude Code, project `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "leftoff": {
+      "command": "node",
+      "args": [".handoff/leftoff.mjs", "mcp"]
+    }
+  }
+}
+```
+
+Cursor, `.cursor/mcp.json`. Cursor's docs require `type` for a stdio server:
+
+```json
+{
+  "mcpServers": {
+    "leftoff": {
+      "type": "stdio",
+      "command": "node",
+      "args": [".handoff/leftoff.mjs", "mcp"]
+    }
+  }
+}
+```
+
+Codex reads a project `.codex/config.toml` only after you trust that project. Leftoff writes the project file and does not edit `~/.codex/config.toml`. The project block, which is also the snippet to paste into the home file if you want Leftoff in every project:
+
+```toml
+[mcp_servers.leftoff]
+command = "node"
+args = [".handoff/leftoff.mjs", "mcp"]
+```
+
+`status` prints `ok` or `off` for `.mcp.json`, `.cursor/mcp.json`, and `.codex/config.toml`. `off` is not an error. When the server is installed, the `AGENTS.md` section names the four tools.
+
 ## Commands
 
 ```bash

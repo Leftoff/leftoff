@@ -106,7 +106,8 @@ test('status reports untouched, fresh, and stale memory', async () => {
     const untouched = await run(dir, ['status', '--json'])
     const untouchedReport = JSON.parse(untouched.out)
     assert.equal(untouchedReport.overall, 'untouched')
-    assert.equal(untouchedReport.wiring.every((item) => item.ok), true)
+    assert.equal(untouchedReport.wiring.filter((item) => !item.optional).every((item) => item.ok), true)
+    assert.equal(untouchedReport.wiring.filter((item) => item.optional).every((item) => !item.ok), true)
 
     await run(dir, ['save', '--did', 'Ship the form', '--next', 'Call the API'], {
       now: new Date('2026-08-01T00:00:00Z'),

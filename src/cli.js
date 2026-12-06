@@ -2,9 +2,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { initProject } from './commands/init.js'
 import { INIT_CMD, LOCAL_CMD, applySave, formatStatus, inspectMemory, tidyMemory } from './hook/engine.js'
+import { findProjectRoot, readSaveStdin, runMcp } from './hook/mcp.js'
 import { loadLicense, pullSync, runProCommand } from './hook/pro.js'
 import { runTeamCommand } from './hook/team.js'
-import { takeFreeTip, takeTip } from './hook/tips.js'
+import { takeFreeTip, takeMcpHint, takeTip } from './hook/tips.js'
+import { CODEX_GLOBAL_NOTE, installMcp } from './mcp/install.js'
 
 const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
@@ -15,7 +17,9 @@ No global install is required. After init, status, save, and tidy run offline
 from the repo.
 
 Usage
-  ${INIT_CMD} init
+  ${INIT_CMD} init [--mcp]
+  ${INIT_CMD} mcp
+  ${INIT_CMD} mcp install
   ${LOCAL_CMD} status [--json]
   ${LOCAL_CMD} save --did "what changed" --next "what is next"
   ${LOCAL_CMD} handoff --did "what changed" --next "what is next"
@@ -49,8 +53,12 @@ save flags
   --rejected <text>    what you did not pick
   --cwd <dir>          project directory (defaults to the current directory)
 
+save also reads one JSON object from stdin when you pass no save flags:
+  {"did":"what changed","next":["what is next"]}
+
 init is safe to re-run. It fills in missing memory files and merges agent
 wiring. It does not overwrite notes you have already edited.
+init --mcp also adds the local MCP server for Claude Code, Cursor, and Codex.
 
 Times written by save are UTC.
 `
@@ -198,10 +206,30 @@ export async function main(argv = [], options = {}) {
       return await runTeamCommand(cwd, flags, { log, warn })
     }
     if (command === 'init') {
-      printInit(cwd, initProject(cwd), log, warn)
+      printInit(cwd, initProject(cwd, { mcp: Boolean(flags.mcp) }), log, warn)
+      if (flags.mcp) {
+        for (const note of installMcp(cwd)) log(`${note.action.padEnd(8)} ${note.file}`)
+        log(CODEX_GLOBAL_NOTE)
+      } else {
+        const hint = takeMcpHint(cwd, { env: options.env, isTTY: options.isTTY })
+        if (hint) log(hint)
+      }
       await restoreOnInit(cwd, options, log)
       showTip(cwd, options, log)
       return 0
+    }
+    if (command === 'mcp') {
+      if (flags._[1] === 'install') {
+        printInit(cwd, initProject(cwd, { mcp: true }), log, warn)
+        for (const note of installMcp(cwd)) log(`${note.action.padEnd(8)} ${note.file}`)
+        log(CODEX_GLOBAL_NOTE)
+        return 0
+      }
+      if (flags._[1]) {
+        warn('Usage: mcp [install]')
+        return 1
+      }
+      return runMcp(findProjectRoot(options.cwd || extracted.cwd || cwd))
     }
     if (command === 'status') {
       const report = inspectMemory(cwd, options.now)
@@ -219,16 +247,23 @@ export async function main(argv = [], options = {}) {
       return 0
     }
     if (command === 'save' || command === 'handoff') {
+      const hasFlags = flags.did || flags.next || flags.now || flags.decision || flags.blocked || flags.dont
+      let stdinSave = {}
+      if (!hasFlags && options.cwd == null && options.readStdin !== false && process.stdin.isTTY === false) {
+        stdinSave = await readSaveStdin(process.stdin)
+      }
+      const pick = (flag, fromStdin) => (typeof flag === 'string' ? flag : fromStdin || '')
       const result = applySave(cwd, {
-        did: typeof flags.did === 'string' ? flags.did : '',
-        title: typeof flags.title === 'string' ? flags.title : '',
-        next: asList(flags.next),
-        blocked: asList(flags.blocked),
-        dont: asList(flags.dont),
-        files: asList(flags.files),
-        decision: typeof flags.decision === 'string' ? flags.decision : '',
-        why: typeof flags.why === 'string' ? flags.why : '',
-        rejected: typeof flags.rejected === 'string' ? flags.rejected : '',
+        did: pick(flags.did, stdinSave.did),
+        title: pick(flags.title, stdinSave.title),
+        next: asList(flags.next).length ? asList(flags.next) : asList(stdinSave.next),
+        plan: asList(flags.now).length ? asList(flags.now) : asList(stdinSave.now),
+        blocked: asList(flags.blocked).length ? asList(flags.blocked) : asList(stdinSave.blocked),
+        dont: asList(flags.dont).length ? asList(flags.dont) : asList(stdinSave.dont),
+        files: asList(flags.files).length ? asList(flags.files) : asList(stdinSave.files),
+        decision: pick(flags.decision, stdinSave.decision),
+        why: pick(flags.why, stdinSave.why),
+        rejected: pick(flags.rejected, stdinSave.rejected),
         now: options.now,
       })
       for (const note of result.notes) log(note)

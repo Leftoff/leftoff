@@ -2,6 +2,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { INIT_CMD, LOCAL_CMD, applySave, formatStatus, inspectMemory, tidyMemory } from './hooks/engine.mjs'
+import { readSaveStdin, runMcp } from './hooks/mcp.mjs'
 import { runProCommand } from './hooks/pro.mjs'
 import { runTeamCommand } from './hooks/team.mjs'
 
@@ -13,6 +14,7 @@ Project memory for this repo. No global install and no network.
 Usage
   ${LOCAL_CMD} status [--json]
   ${LOCAL_CMD} save --did "what changed" --next "what is next"
+  ${LOCAL_CMD} mcp
   ${LOCAL_CMD} handoff --did "what changed"
   ${LOCAL_CMD} tidy
   ${LOCAL_CMD} login <license-key>
@@ -107,17 +109,29 @@ async function main() {
       else for (const note of notes) log(note)
       return 0
     }
+    if (command === 'mcp') {
+      if (flags._[1]) {
+        warn(`Usage: ${LOCAL_CMD} mcp`)
+        return 1
+      }
+      return runMcp(root)
+    }
     if (command === 'save' || command === 'handoff') {
+      const hasFlags = flags.did || flags.next || flags.decision || flags.blocked || flags.dont
+      let stdinSave = {}
+      if (!hasFlags && process.stdin.isTTY === false) stdinSave = await readSaveStdin(process.stdin)
+      const pick = (flag, fromStdin) => (typeof flag === 'string' ? flag : fromStdin || '')
       const result = applySave(root, {
-        did: typeof flags.did === 'string' ? flags.did : '',
-        title: typeof flags.title === 'string' ? flags.title : '',
-        next: asList(flags.next),
+        did: pick(flags.did, stdinSave.did),
+        title: pick(flags.title, stdinSave.title),
+        next: asList(flags.next).length ? asList(flags.next) : asList(stdinSave.next),
         blocked: asList(flags.blocked),
         dont: asList(flags.dont),
-        files: asList(flags.files),
-        decision: typeof flags.decision === 'string' ? flags.decision : '',
-        why: typeof flags.why === 'string' ? flags.why : '',
-        rejected: typeof flags.rejected === 'string' ? flags.rejected : '',
+        plan: asList(flags.now).length ? asList(flags.now) : asList(stdinSave.now),
+        files: asList(flags.files).length ? asList(flags.files) : asList(stdinSave.files),
+        decision: pick(flags.decision, stdinSave.decision),
+        why: pick(flags.why, stdinSave.why),
+        rejected: pick(flags.rejected, stdinSave.rejected),
       })
       for (const note of result.notes) log(note)
       return 0

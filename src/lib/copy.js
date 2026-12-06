@@ -65,6 +65,13 @@ Keep BRIEF under 100 lines and NEXT under 40. Newest entries stay at the top. \`
 
 These are instructions for Codex and any other tool that reads \`AGENTS.md\`. Leftoff does not install hooks for those tools, and it does not save notes on compaction for them.`
 
+export function agentsSection(mcp = false) {
+  if (!mcp) return AGENTS_SECTION
+  return `${AGENTS_SECTION}
+
+Leftoff MCP tools are installed: leftoff_read, leftoff_save, leftoff_decision, and leftoff_status. Read with leftoff_read before exploring. Save with leftoff_save when the task is done.`
+}
+
 export const CLAUDE_COMMAND = `---
 description: Save a short project handoff so the next session can continue
 argument-hint: "[what this session did]"

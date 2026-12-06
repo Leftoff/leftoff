@@ -9,6 +9,7 @@ import { loadLicense } from './pro.js'
 
 export const TIP_TEXT = 'Tip: Leftoff Pro syncs these notes between machines, and Team shares them. https://leftoffai.com'
 export const FREE_TIP_TEXT = 'Tip: commit .handoff with your code, or keep the repo in a synced folder such as Dropbox. Pro syncs the notes for you: https://leftoffai.com/#pro'
+export const MCP_HINT = 'Tip: `npx leftoff-ai init --mcp` adds Leftoff tools for Claude Code, Cursor, and Codex.'
 export const TIP_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000
 
 function tipsPath(root) {
@@ -89,6 +90,20 @@ export function takeFreeTip(root, { env = process.env, isTTY = Boolean(process.s
     if (readTips(root).freeShown === true) return null
     writeTips(root, { ...readTips(root), freeShown: true, lastShown: new Date(now).toISOString() })
     return FREE_TIP_TEXT
+  } catch {
+    return null
+  }
+}
+
+export function takeMcpHint(root, { env = process.env, isTTY = Boolean(process.stdout.isTTY) } = {}) {
+  try {
+    if (!isTTY) return null
+    if (env.LEFTOFF_NO_TIPS && env.LEFTOFF_NO_TIPS !== '0') return null
+    if (env.CI) return null
+    if (env.CLAUDECODE || env.CLAUDE_CODE_ENTRYPOINT || env.CURSOR_AGENT) return null
+    if (readTips(root).mcpHintShown === true) return null
+    writeTips(root, { ...readTips(root), mcpHintShown: true })
+    return MCP_HINT
   } catch {
     return null
   }
