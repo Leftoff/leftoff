@@ -17,6 +17,12 @@
 /faq
   Cache-Control: public, max-age=0, must-revalidate
 
+/install
+  Cache-Control: public, max-age=0, must-revalidate
+
+/install/
+  Cache-Control: public, max-age=0, must-revalidate
+
 /faq/
   Cache-Control: public, max-age=0, must-revalidate
 

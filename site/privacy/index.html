@@ -32,11 +32,10 @@
         leftoff
       </a>
       <nav>
-        <a href="/#problem">The problem</a>
-        <a href="/#how">How it works</a>
-        <a href="/faq">FAQ</a>
+        <a href="/install">Install</a>
         <a href="/guides/">Guides</a>
-        <a href="/#pro">Pro</a>
+        <a href="/#pro">Pricing</a>
+        <a href="/faq">FAQ</a>
         <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
       </nav>
     </header>
@@ -57,6 +56,7 @@
       <h2>Pro sync</h2>
       <p>Sync is optional. The default API is <code>https://leftoffai.com/api/sync</code>. Before upload, the CLI encrypts the four handoff files on your machine with AES-256-GCM. The key is 32 random bytes created on the first login and stored only in <code>.handoff/state/sync-key.json</code> on that machine. It is never sent to Leftoff. For each file the server stores the file name, ciphertext, initialization vector, authentication tag, and timestamp. It may also store a fingerprint, which is a hash and not the key. The blob name is the license id or team id, the project id, and the file name. The request carries the signed part of the license so the server can check it. That request does not include the sync key.</p>
       <p>End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. Leftoff stores the license key so the thanks page and a reissue can show it again. That stored key is not the sync encryption key.</p>
+      <p>Each project has its own sync key. <code>leftoff login</code> creates it and prints a recovery code, which is the same key written for a password manager. <code>login --recovery</code> adds another machine, <code>sync key show</code> prints the code on any machine that has the key, and <code>sync key reset</code> makes a new key, replaces the synced copy, and uploads that machine's notes. On Team, one key per project is shared by recovery code. Leftoff never receives the key or the code, so it cannot recover them.</p>
       <p>A full refund or a new dispute marks the license revoked. Later sync calls are refused. Notes already saved on a computer stay on that computer. A partial refund does not revoke the license. Closing a dispute does not turn the license back on by itself.</p>
 
       <h2>Stripe</h2>

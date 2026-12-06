@@ -1,14 +1,15 @@
 # Leftoff
 
-Leftoff is shared project memory that lives in the repo, for Claude Code, Cursor / Grok Build, and other agent tools<!--V040:ON--> (Codex and other tools that read AGENTS.md through an instruction file)<!--V040:END-->.
+Your AI forgets where you left off when you switch tools, machines, or sessions. Leftoff is shared project memory that lives in the repo, for Claude Code, Cursor / Grok Build, and Codex (and other tools that read AGENTS.md through an instruction file).
 
-Leftoff writes a short handoff into the repository as ordinary markdown. You commit it with the code, so the whole team shares the same notes. The same files work across those tools at once. It is a clear record of where you left off. Claude Code's auto memory is private to your machine and to Claude; Leftoff's handoff lives in the repo, is shared through git, and works across tools. They can be used together. Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and /leftoff command work the same as in Cursor.
+Leftoff writes a short handoff into the repository as ordinary markdown. You commit it with the code, so the whole team shares the same notes. The same files work across those tools at once. It is a clear record of where you left off that you can read and review in a pull request. The free CLI has no account, no background service, no model calls, and no telemetry. Claude Code's auto memory is private to your machine and to Claude; Leftoff's handoff lives in the repo, is shared through git, and works across tools. They can be used together. Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and /leftoff command work the same as in Cursor.
 
 Website: https://leftoffai.com/
 FAQ: https://leftoffai.com/faq
+Install guide: https://leftoffai.com/install
 npm package: https://www.npmjs.com/package/leftoff-ai
 Package name: leftoff-ai
-Current version: <!--V040:ON-->0.4.0<!--V040:OFF-->0.3.1<!--V040:END-->
+Current version: 0.6.0
 License: MIT
 Requirements: Node.js 18 or later, on macOS, Linux, or Windows
 Price: The CLI is free and stays free. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price: https://leftoffai.com/#pro
@@ -132,7 +133,11 @@ Cloud agents do not run sessionStart. They still get the always-on rule, which t
 
 Codex, and other tools that read AGENTS.md, read that file at the start of a session. `npx leftoff-ai init` writes a short Leftoff section in AGENTS.md that points the agent at the .handoff notes. This is instruction-file based. There are no hooks for Codex, so nothing is injected into context automatically and nothing is saved automatically on compaction. The section tells the agent to read the notes first and to update them when it finishes a task, but that depends on the agent following the instructions. You can also run `node .handoff/leftoff.mjs save`.
 
-<!--V040:END-->## Privacy
+<!--V040:END-->## MCP server
+
+`npx leftoff-ai mcp` runs a small local MCP server over stdio. It is free and opt-in. The tools are `leftoff_read` (read the handoff, NEXT.md first), `leftoff_save` (record what the session did and what is next), `leftoff_decision` (append one decision), and `leftoff_status` (how fresh the files are). It works with Claude Code, Cursor, and Codex. Add the client configs with `npx leftoff-ai init --mcp`, or run `npx leftoff-ai mcp install` in a project that already has Leftoff. With Pro sync on, `leftoff_read` pulls first and `leftoff_save` pushes after the write. `leftoff save` also accepts one JSON object on stdin when you pass no save flags.
+
+## Privacy
 
 Memory is plain markdown in the repository. The free CLI requires no account and no API key, and it works offline after init. Leftoff does not upload your project notes. Do not put secrets in the memory files. Anything you commit, the next clone gets.
 
@@ -145,7 +150,7 @@ Memory is plain markdown in the repository. The free CLI requires no account and
 
 ## Team
 
-Leftoff Team is $10 per seat per month, or $96 per seat per year ($8 per seat per month), with shared sync for teams. Cancel any time. The first payment can be refunded within 14 days. After cancellation or a failed payment, sync continues for 7 days. A Founding Member can claim one free seat for 12 months. Founding Member is $49 lifetime Pro for the first 100 members, with a full refund within 14 days. Refunded or disputed founding licenses free a spot.
+Leftoff Team is $10 per seat per month, or $96 per seat per year ($8 per seat per month). Seats share synced notes for the team's projects, end-to-end encrypted: each project has one key, shared with teammates by the recovery code from the first login, and Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. After cancellation or a failed payment, sync continues for 7 days. A Founding Member can claim one free seat for 12 months. Founding Member is $49 lifetime Pro for the first 100 members, with a full refund within 14 days. Refunded or disputed founding licenses free a spot.
 
 ## Leftoff Pro
 
@@ -153,7 +158,7 @@ The CLI stays free and local. Leftoff Pro is $49 once, lifetime, at the Founding
 
 Available today:
 
-- Encrypted sync of the four memory files across your machines, without committing them.<!--V040:ON--> Sync is automatic after login: a session pulls your notes when it starts and pushes when the notes change. Turn it off with `npx leftoff-ai sync auto off`. If two machines changed different entries, the entries are combined. If they changed the same entry, the newer copy stays and the other is saved in .handoff/conflicts/.<!--V040:OFF--> Run `sync push` on one machine and `sync pull` on another.<!--V040:END--> End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. https://leftoffai.com/privacy After checkout, the license key is shown on the thanks page. Run `node .handoff/leftoff.mjs login <key>`<!--V040:ON-->; after that sync runs by itself, and `sync push` and `sync pull` still work by hand<!--V040:OFF-->, then `sync push` and `sync pull`<!--V040:END-->.
+- Encrypted sync of the four memory files across your machines, without committing them.<!--V040:ON--> Sync is automatic after login: a session pulls your notes when it starts and pushes when the notes change. Turn it off with `npx leftoff-ai sync auto off`. If two machines changed different entries, the entries are combined. If they changed the same entry, the newer copy stays and the other is saved in .handoff/conflicts/.<!--V040:OFF--> Run `sync push` on one machine and `sync pull` on another.<!--V040:END--> Sync is end-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them, and neither could anyone who broke into our servers. Each project has its own key, created on the first login, and the first login prints a recovery code. Add a computer with `npx leftoff-ai login <license> --recovery <code>`. `npx leftoff-ai sync key show` prints the code again on any machine that has the key. If you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in .handoff and your git history, `npx leftoff-ai sync key reset` starts a fresh synced copy from this machine's notes, and the license is reissued for free. https://leftoffai.com/privacy After checkout, the license key is shown on the thanks page. Run `node .handoff/leftoff.mjs login <key>`<!--V040:ON-->; after that sync runs by itself, and `sync push` and `sync pull` still work by hand<!--V040:OFF-->, then `sync push` and `sync pull`<!--V040:END-->.
 
 Still to come, included for Founding Members as they ship:
 

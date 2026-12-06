@@ -41,13 +41,14 @@
         <button type="button" data-copy data-target="license-key">Copy</button>
       </div>
       <div id="key-help" hidden>
-        <p><strong>Save this key now</strong> in a password manager. The first login prints a separate recovery code. Save that too. End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. <a href="/privacy">Privacy Policy</a>. Keep this page's address too: it shows the same license key again.</p>
+        <p><strong>Save this license key now</strong> in a password manager. Keep this page's address too: it shows the same license key again.</p>
+        <p>Your notes are end-to-end encrypted. They are encrypted on your machine with a key only you hold, so we can't read them, and neither could anyone who broke into our servers. Each project has its own key. The first login creates it and prints a <strong>recovery code</strong>. Save that code in a password manager too. <a href="/privacy">Privacy Policy</a>.</p>
         <p>In any project that already uses Leftoff:</p>
         <div class="install">
           <code id="login-command">node .handoff/leftoff.mjs login &lt;your-key&gt;</code>
           <button type="button" data-copy data-target="login-command">Copy</button>
         </div>
-        <p>Then run <code>sync push</code> on one computer and <code>sync pull</code> on the other. The full steps are in the <a href="/faq">FAQ</a>.</p>
+        <p>To add another computer, run <code>npx leftoff-ai login &lt;your-key&gt; --recovery &lt;code&gt;</code> there. On any machine that has the key, <code>npx leftoff-ai sync key show</code> prints the recovery code again. If you lose the key on every machine, the synced copy can't be recovered. Your notes still live in your repo's <code>.handoff</code> folder and git history. Run <code>npx leftoff-ai sync key reset</code> to start a fresh synced copy from this machine's notes, and we'll reissue your license for free. The full steps are in the <a href="/faq">FAQ</a>.</p>
       </div>
       <p id="key-error" hidden>If your key does not show up in a minute, email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a> and include this page's address. We will send the key by hand.</p>
       <p><a href="/">Back to Leftoff</a></p>

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Install Leftoff: Claude Code, Cursor, Codex and MCP</title>
+    <meta name="description" content="Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor / Grok Build, Codex and any MCP client, plus Pro login and adding a second machine." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://leftoffai.com/install" />
+    <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
+    <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
+    <meta name="application-name" content="Leftoff" />
+    <meta name="author" content="Leftoff" />
+    <meta name="keywords" content="install Leftoff, npx leftoff-ai init, Claude Code hooks, Cursor hooks, Codex AGENTS.md, MCP server install, leftoff-ai" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Leftoff" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Install Leftoff: Claude Code, Cursor, Codex and MCP" />
+    <meta property="og:description" content="Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor / Grok Build, Codex and any MCP client, plus Pro login and adding a second machine." />
+    <meta property="og:url" content="https://leftoffai.com/install" />
+    <meta property="og:image" content="https://leftoffai.com/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Install Leftoff: Claude Code, Cursor, Codex and MCP" />
+    <meta name="twitter:description" content="Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor / Grok Build, Codex and any MCP client, plus Pro login and adding a second machine." />
+    <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
+    <meta name="twitter:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
+    <meta name="theme-color" content="#e7e1d6" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../styles.css" />
+        <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://leftoffai.com/install#webpage",
+      "url": "https://leftoffai.com/install",
+      "name": "Install Leftoff: Claude Code, Cursor, Codex and MCP",
+      "description": "Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor / Grok Build, Codex and any MCP client, plus Pro login and adding a second machine.",
+      "isPartOf": {
+        "@id": "https://leftoffai.com/#website"
+      },
+      "about": {
+        "@id": "https://leftoffai.com/#app"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "name": "Install Leftoff in a repository",
+      "description": "Add shared project memory to a repo with one npx command, then connect Claude Code, Cursor, Codex or an MCP client.",
+      "totalTime": "PT1M",
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "Node.js 18 or later"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "Run init in your repo",
+          "text": "From the repo root, run npx leftoff-ai init. It creates the .handoff folder and wires hooks for Claude Code and Cursor and an AGENTS.md section for Codex."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Commit .handoff",
+          "text": "Commit the .handoff markdown so your team and every AI tool share the same notes."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Optional: add the MCP server",
+          "text": "Run npx leftoff-ai init --mcp, or npx leftoff-ai mcp install in a project that already uses Leftoff."
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Leftoff",
+          "item": "https://leftoffai.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Install",
+          "item": "https://leftoffai.com/install"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+</head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="nav">
+      <a class="wordmark" href="/">
+        <svg class="logo-mark" viewBox="-4 -4 216 298" width="21" height="29" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="leftoffNavGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#BCFB05"/>
+              <stop offset="1" stop-color="#00B4FB"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#leftoffNavGrad)" d="M 17.5,0 H 190.5 A 17.5 17.5 0 0 1 208,17.5 V 279.5 A 10.5 10.5 0 0 1 190.6441,287.4528 L 111.1823,218.9513 A 11 11 0 0 0 96.8177,218.9513 L 17.3559,287.4528 A 10.5 10.5 0 0 1 0,279.5 V 17.5 A 17.5 17.5 0 0 1 17.5,0 Z"/>
+        </svg>
+        leftoff
+      </a>
+      <nav>
+        <a href="/install" aria-current="page">Install</a>
+        <a href="/guides/">Guides</a>
+        <a href="/#pro">Pricing</a>
+        <a href="/faq">FAQ</a>
+        <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
+      </nav>
+    </header>
+
+    <main id="content" class="faq-page install-page">
+      <p class="eyebrow">Install</p>
+      <h1>Install Leftoff in about 30 seconds.</h1>
+      <p class="deck">There is nothing to download. Leftoff installs into your repo with <code>npx</code>, then Claude Code, Cursor, and Codex read the same notes. It is free, open source (MIT), and needs no account.</p>
+
+      <h2>Requirements</h2>
+      <ul>
+        <li>Node.js 18 or later, on macOS, Linux, or Windows.</li>
+        <li>A project folder, ideally a git repo, so you can commit the notes.</li>
+        <li>No account and no API key for the free CLI.</li>
+      </ul>
+
+      <h2>1. Add Leftoff to your repo</h2>
+      <p>Run this from the root of your project:</p>
+      <div class="install">
+        <code id="ic1"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init</code>
+        <button type="button" data-copy data-target="ic1" aria-label="Copy the init command">Copy</button>
+      </div>
+      <p>Init creates the <code>.handoff</code> folder with <code>NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code>, and <code>SESSIONS.md</code>. It also wires Claude Code and Cursor / Grok Build hooks and adds a short Leftoff section to <code>AGENTS.md</code> for Codex. It is safe to re-run, and it never overwrites notes you already edited.</p>
+      <p>Then commit the <code>.handoff</code> folder so your team and every tool share it. To check the setup:</p>
+      <div class="install">
+        <code id="ic2"><span class="prompt" aria-hidden="true">$ </span>node .handoff/leftoff.mjs status</code>
+        <button type="button" data-copy data-target="ic2" aria-label="Copy the status command">Copy</button>
+      </div>
+
+      <h2>Claude Code</h2>
+      <p>Nothing else to do after init. Open the repo in Claude Code. Hooks load the notes at session start and after compaction, remind the agent before compaction, and nudge it at the end of a turn if the code changed but the notes did not. <code>/leftoff</code> saves the notes on demand.</p>
+      <p>You can also install it as a plugin from inside Claude Code:</p>
+      <div class="install install-plugin">
+        <code id="ic3">/plugin marketplace add Leftoff/leftoff
+/plugin install leftoff@leftoff-marketplace</code>
+        <button type="button" data-copy data-target="ic3" aria-label="Copy the plugin commands">Copy</button>
+      </div>
+
+      <h2>Cursor / Grok Build</h2>
+      <p>The same <code>npx leftoff-ai init</code> adds a Cursor rule, hooks, and a <code>/leftoff</code> command. A new chat is told to read the <code>.handoff</code> files first, and the hooks remind you when the notes are stale. Grok Build uses the same <code>.cursor</code> files.</p>
+
+      <h2>Codex</h2>
+      <p>Init adds a Leftoff section to <code>AGENTS.md</code>, which Codex reads at the start of a session. It tells the agent to read the notes first and update them when a task finishes. That is instructions, not hooks, so nothing saves for you on compaction. For a more reliable read and save, add the MCP server:</p>
+      <div class="install">
+        <code id="ic4"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init --mcp</code>
+        <button type="button" data-copy data-target="ic4" aria-label="Copy the init with MCP command">Copy</button>
+      </div>
+      <p>This writes a project <code>.codex/config.toml</code>, which Codex reads once you trust the project. To use Leftoff in every project, paste this into <code>~/.codex/config.toml</code> instead:</p>
+      <div class="install install-plugin">
+        <code id="ic5">[mcp_servers.leftoff]
+command = "node"
+args = [".handoff/leftoff.mjs", "mcp"]</code>
+        <button type="button" data-copy data-target="ic5" aria-label="Copy the Codex config">Copy</button>
+      </div>
+
+      <h2>Any MCP client</h2>
+      <p>The MCP server is free and opt-in. It gives the agent four tools: <code>leftoff_read</code>, <code>leftoff_save</code>, <code>leftoff_decision</code>, and <code>leftoff_status</code>. Add the configs for Claude Code, Cursor, and Codex with one command:</p>
+      <div class="install">
+        <code id="ic6"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai mcp install</code>
+        <button type="button" data-copy data-target="ic6" aria-label="Copy the MCP install command">Copy</button>
+      </div>
+      <p>Already ran init? That command is all you need. Starting fresh? <code>npx leftoff-ai init --mcp</code> does both. For another MCP client, add this server definition. It runs over stdio from your repo root:</p>
+      <div class="install install-plugin">
+        <code id="ic7">{
+  "mcpServers": {
+    "leftoff": {
+      "command": "node",
+      "args": [".handoff/leftoff.mjs", "mcp"]
+    }
+  }
+}</code>
+        <button type="button" data-copy data-target="ic7" aria-label="Copy the MCP server JSON">Copy</button>
+      </div>
+      <p>Cursor wants an explicit <code>type</code> for a stdio server. Leftoff writes this to <code>.cursor/mcp.json</code> for you:</p>
+      <div class="install install-plugin">
+        <code id="ic8">{
+  "mcpServers": {
+    "leftoff": {
+      "type": "stdio",
+      "command": "node",
+      "args": [".handoff/leftoff.mjs", "mcp"]
+    }
+  }
+}</code>
+        <button type="button" data-copy data-target="ic8" aria-label="Copy the Cursor MCP JSON">Copy</button>
+      </div>
+
+      <h2>Pro: log in and add a second computer</h2>
+      <p>Pro syncs your notes between computers, end-to-end encrypted. After you <a href="/#pro">become a Founding Member</a>, your license key shows on the thanks page. In a project that already uses Leftoff, run:</p>
+      <div class="install">
+        <code id="ic9"><span class="prompt" aria-hidden="true">$ </span>node .handoff/leftoff.mjs login &lt;your-license-key&gt;</code>
+        <button type="button" data-copy data-target="ic9" aria-label="Copy the login command">Copy</button>
+      </div>
+      <p>The first login creates this project's sync key on your machine and prints a <strong>recovery code</strong>. Save the code in a password manager. Commit <code>.handoff/project.json</code> so the other machine joins the same project.</p>
+      <p>On the second computer, in the same project, log in with the license key and the recovery code:</p>
+      <div class="install">
+        <code id="ic10"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai login &lt;your-license-key&gt; --recovery &lt;code&gt;</code>
+        <button type="button" data-copy data-target="ic10" aria-label="Copy the second machine login command">Copy</button>
+      </div>
+      <p>Lost the code but another machine still has the key? Print it again there:</p>
+      <div class="install">
+        <code id="ic11"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai sync key show</code>
+        <button type="button" data-copy data-target="ic11" aria-label="Copy the key show command">Copy</button>
+      </div>
+      <p>After login, a session pulls your notes at the start and pushes when they change. Turn that off with <code>npx leftoff-ai sync auto off</code>. If you lose the key on every machine, <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes. More in the <a href="/faq">FAQ</a>.</p>
+
+      <h2>Teams</h2>
+      <p>Everyone on a team installs the same way. Share the recovery code from the first login, and each person runs <code>login &lt;their-license-key&gt; --recovery &lt;code&gt;</code>. See <a href="/#team">Team plans</a>.</p>
+
+      <p class="fine">Questions: <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>. Source and releases: <a href="https://github.com/Leftoff/leftoff">GitHub</a> and <a href="https://www.npmjs.com/package/leftoff-ai">npm</a>.</p>
+    </main>
+
+    <footer>
+      <ul class="footer-social" aria-label="Leftoff on the web">
+        <li><a href="https://x.com/LeftoffAI" rel="me noopener" aria-label="Leftoff on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+        <li><a href="https://www.tiktok.com/@leftoffai" rel="me noopener" aria-label="Leftoff on TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li>
+        <li><a href="https://github.com/Leftoff/leftoff" rel="me noopener" aria-label="Leftoff on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai" rel="me noopener" aria-label="leftoff-ai on npm"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a></li>
+      </ul>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/faq">FAQ</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+      <p>Leftoff. Local files, no account. MIT licensed.</p>
+    </footer>
+      <script type="module" src="/copy.js"></script>
+      <script type="module" src="/attribution.js"></script>
+  </body>
+</html>

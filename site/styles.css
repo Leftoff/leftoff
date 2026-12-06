@@ -1079,3 +1079,213 @@ button[hidden],
 .footer-social a:hover, .footer-social a:focus-visible { color: var(--ink); border-color: var(--muted); }
 
 .works-note { max-width: 46rem; margin: 1rem 0 0; color: var(--muted); }
+
+/* ---- Site refresh: problem cards, MCP, why Leftoff, sync, start ---- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mcp, .why, .sync, .start {
+  max-width: 1120px;
+  margin: 0 auto 1rem;
+  padding: 1.4rem 1.3rem 1.5rem;
+  background: rgba(16, 20, 27, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.cards3 {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.cards3 li {
+  padding: 1rem;
+  background: rgba(16, 20, 27, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.cards3 p, .tools p, .why-intro, .sync-list, .start p, .mcp p, .private-block p, .why-cols li {
+  color: var(--muted);
+}
+
+.cards3 p { margin: 0; }
+.cards3 h3 { margin-top: 0; }
+
+.works-note strong { color: var(--ink); }
+
+.mcp {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.mcp > div { min-width: 0; }
+.mcp .install { margin: 1rem 0 0.6rem; }
+
+.tools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.tools li {
+  padding: 0.85rem 1rem;
+  background: #0b0e13;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.tools li code { color: var(--lime); overflow-wrap: anywhere; }
+.tools p { margin: 0.3rem 0 0; font-size: 0.95rem; }
+
+.why-intro { max-width: 46rem; margin: 0.8rem 0 0; }
+
+.cmp {
+  width: 100%;
+  margin: 1.25rem 0 0;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.cmp th, .cmp td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.7rem 0.8rem 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.cmp thead th { color: var(--ink); font-weight: 600; }
+.cmp tbody th { color: var(--ink); font-weight: 600; width: 18%; }
+.cmp td:nth-child(2) { color: var(--ink); }
+.cmp thead th:nth-child(2) { color: var(--lime); }
+
+.why-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-top: 1.4rem;
+}
+
+.why-cols h3 { margin-top: 0; }
+.why-cols ul { margin: 0; padding-left: 1.15rem; }
+.why-cols li { margin: 0.35rem 0; }
+
+.sync-list {
+  margin: 1rem 0 0;
+  padding-left: 1.15rem;
+  max-width: 46rem;
+}
+
+.sync-list li { margin: 0.4rem 0; }
+.sync-list strong { color: var(--ink); }
+
+.private-block {
+  margin-top: 1.4rem;
+  padding: 1.1rem 1.1rem 0.4rem;
+  max-width: 46rem;
+  background: #0b0e13;
+  border: 1px solid rgba(198, 242, 77, 0.35);
+  border-radius: 12px;
+}
+
+.private-block h3 { margin-top: 0; }
+.private-block a { color: var(--cyan); }
+.sync-cta { margin: 1.25rem 0 0; }
+
+.start { text-align: left; }
+.start p { margin: 0.6rem 0 0; }
+.start .install { margin: 1rem 0 0.6rem; }
+
+@media (max-width: 900px) {
+  .cards3, .mcp, .why-cols { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; width: 100%; }
+  .cmp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cmp tr { padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
+  .cmp tbody th { width: 100%; padding: 0 0 0.3rem; border: 0; }
+  .cmp td { padding: 0.2rem 0; border: 0; }
+  .cmp td::before {
+    content: attr(data-label) ": ";
+    color: var(--ink);
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 420px) {
+  .mcp, .why, .sync, .start { padding-left: 1rem; padding-right: 1rem; }
+}
+
+.key-steps { margin: 0.6rem 0 0.9rem; padding-left: 1.15rem; color: var(--muted); }
+.key-steps li { margin: 0.35rem 0; overflow-wrap: anywhere; }
+.key-steps strong { color: var(--ink); }
+
+/* Pricing strip under the hero and the secondary hero button. */
+.btn-secondary {
+  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8rem; font-weight: 600;
+  color: var(--ink); text-decoration: none; border: 1px solid rgba(198, 242, 77, 0.55);
+  border-radius: 8px; padding: 0.5rem 0.8rem; background: rgba(198, 242, 77, 0.08);
+}
+.btn-secondary:hover { border-color: var(--lime); color: var(--lime); }
+
+.pricing { max-width: 1120px; margin: 0 auto 1rem; padding: 0 1.25rem; scroll-margin-top: 1rem; }
+.pricing-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem;
+}
+.price-card {
+  display: flex; flex-direction: column; min-width: 0;
+  padding: 1rem 1.1rem 1.1rem;
+  background: rgba(16, 20, 27, 0.72);
+  border: 1px solid var(--line); border-radius: 16px;
+}
+.price-card-pro { border-color: rgba(198, 242, 77, 0.5); box-shadow: 0 0 0 1px rgba(198, 242, 77, 0.12); }
+.price-card p { margin: 0; }
+.price-name { font-weight: 600; color: var(--ink); }
+.price-tag {
+  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.68rem; font-weight: 400;
+  color: var(--lime); border: 1px solid rgba(198, 242, 77, 0.4); border-radius: 999px;
+  padding: 0.1rem 0.5rem; margin-left: 0.3rem; white-space: nowrap;
+}
+.price-amount { font-size: 2rem; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); margin-top: 0.3rem !important; }
+.price-sub { color: var(--muted); font-size: 0.85rem; }
+.price-what { color: var(--muted); font-size: 0.93rem; margin-top: 0.6rem !important; }
+.price-cta { margin-top: auto !important; padding-top: 0.9rem !important; overflow-wrap: anywhere; }
+.price-cta code { color: var(--lime); }
+.price-card a.buy { display: inline-block; text-decoration: none; }
+.price-more { margin-top: 0.5rem !important; font-size: 0.85rem; }
+.price-more a, .price-link { color: var(--cyan); }
+.price-link[hidden] { display: none; }
+@media (max-width: 900px) {
+  .pricing-grid { grid-template-columns: 1fr; }
+}
+
+.btn-tertiary {
+  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8rem;
+  color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding: 0.3rem 0.1rem;
+}
+.btn-tertiary:hover { color: var(--ink); border-bottom-color: var(--lime); }
+.btn-tertiary[hidden] { display: none; }
+.install-page .install { max-width: 100%; margin: 0.4rem 0 1rem; }
+.install-page .install code { overflow-wrap: anywhere; }
+.install-page .install-plugin code { font-size: 0.82rem; }

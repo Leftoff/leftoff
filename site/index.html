@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Leftoff: shared Claude Code and Cursor memory in your repo</title>
-    <meta name="description" content="A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off." />
+    <title>Leftoff: shared memory for Claude Code, Cursor and Codex</title>
+    <meta name="description" content="Your AI forgets where you left off. Leftoff keeps shared project memory in your repo as plain markdown for Claude Code, Cursor and Codex. Free, open source." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
     <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
     <meta name="application-name" content="Leftoff" />
     <meta name="author" content="Leftoff" />
-    <meta name="keywords" content="shared project memory, Claude Code, Cursor, Grok Build, in-repo handoff, AI coding context handoff, project memory, leftoff-ai" />
+    <meta name="keywords" content="shared project memory, Claude Code memory, Cursor memory, Codex memory, AGENTS.md, MCP server, Grok Build, in-repo handoff, AI coding context handoff, leftoff-ai" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Leftoff" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Leftoff: shared Claude Code and Cursor memory in your repo" />
-    <meta property="og:description" content="A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off." />
+    <meta property="og:title" content="Leftoff: shared memory for Claude Code, Cursor and Codex" />
+    <meta property="og:description" content="Your AI forgets where you left off. Leftoff keeps shared project memory in your repo as plain markdown for Claude Code, Cursor and Codex. Free, open source." />
     <meta property="og:url" content="https://leftoffai.com/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -24,9 +24,9 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Leftoff: shared Claude Code and Cursor memory in your repo" />
+    <meta name="twitter:title" content="Leftoff: shared memory for Claude Code, Cursor and Codex" />
     <meta name="twitter:site" content="@LeftoffAI" />
-    <meta name="twitter:description" content="A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off." />
+    <meta name="twitter:description" content="Your AI forgets where you left off. Leftoff keeps shared project memory in your repo as plain markdown for Claude Code, Cursor and Codex. Free, open source." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta name="theme-color" content="#e7e1d6" />
@@ -85,7 +85,7 @@
       "@id": "https://leftoffai.com/#website",
       "url": "https://leftoffai.com/",
       "name": "Leftoff",
-      "description": "A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off.",
+      "description": "Your AI forgets where you left off. Leftoff keeps shared project memory in your repo as plain markdown for Claude Code, Cursor and Codex. Free, open source.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://leftoffai.com/#org"
@@ -101,12 +101,12 @@
       ],
       "url": "https://leftoffai.com/",
       "image": "https://leftoffai.com/og.jpg",
-      "description": "A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off.",
+      "description": "Your AI forgets where you left off. Leftoff keeps shared project memory in your repo as plain markdown for Claude Code, Cursor and Codex. Free, open source.",
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "<!--V040:ON-->0.4.0<!--V040:OFF-->0.3.1<!--V040:END-->",
+      "softwareVersion": "0.6.0",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -122,7 +122,7 @@
         {
           "@type": "Offer",
           "name": "Leftoff Pro: Founding Member",
-          "description": "Lifetime Leftoff Pro. $49 once, early supporter price. Encrypted cross-machine sync today<!--V040:ON--> (automatic after login)<!--V040:END-->, more Pro features planned.",
+          "description": "Lifetime Leftoff Pro. $49 once, Founding Member price for the first 100 members. Automatic sync between your computers, end-to-end encrypted. The CLI, hooks and MCP server stay free.",
           "price": "49.00",
           "priceCurrency": "USD",
           "availability": "https://schema.org/InStock",
@@ -139,12 +139,14 @@
         }
       ],
       "featureList": [
-        "Shared in-repo handoff for Claude Code, Cursor / Grok Build, and other agent tools",
-        "In-repo session handoff (NEXT, BRIEF, DECISIONS, SESSIONS)",
-        "Automatic read on session start and write-back on stop or compact",
+        "Shared project memory as plain markdown in the repo (.handoff: NEXT, BRIEF, DECISIONS, SESSIONS)",
+        "One memory for Claude Code, Cursor / Grok Build and Codex",
+        "Hooks load the notes at session start and after compaction, remind before compaction, and nudge when code changed but the notes did not",
+        "AGENTS.md section for Codex and other tools",
+        "Local MCP server (leftoff_read, leftoff_save, leftoff_decision, leftoff_status), free",
+        "No account, no API key, no background service, no telemetry in the free CLI",
         "Works offline after npx leftoff-ai init",
-        "No account and no API key",
-        "Leftoff Pro: encrypted cross-machine sync<!--V040:ON-->, automatic after login<!--V040:END--> (Founding Member, $49 lifetime)"
+        "Leftoff Pro: automatic sync between your computers, end-to-end encrypted (Founding Member, $49 lifetime)"
       ],
       "sameAs": [
         "https://github.com/Leftoff/leftoff",
@@ -158,8 +160,8 @@
       "@type": "WebPage",
       "@id": "https://leftoffai.com/#webpage",
       "url": "https://leftoffai.com/",
-      "name": "Leftoff: shared Claude Code and Cursor memory in your repo",
-      "description": "A shared handoff in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit it with the project so the team knows where you left off.",
+      "name": "Leftoff: shared memory for Claude Code, Cursor and Codex",
+      "description": "Your AI forgets where you left off. Leftoff keeps shared project memory in your repo as plain markdown for Claude Code, Cursor and Codex. Free, open source.",
       "isPartOf": {
         "@id": "https://leftoffai.com/#website"
       },
@@ -178,15 +180,15 @@
           "name": "What is Leftoff?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Leftoff is a shared project handoff that lives in the repository. You commit it with the code, so the whole team has the same notes. Claude Code, Cursor / Grok Build, and other agent tools read and update those files. It is a clear record of where you left off, and it can sit alongside a tool's own private memory."
+            "text": "Leftoff is shared project memory that lives in your repository as plain markdown. You commit it with the code, so the whole team has the same notes: where you left off, what you decided, and what is next. Claude Code, Cursor / Grok Build, and Codex read and update those files, so switching tools, machines, or sessions does not reset the context."
           }
         },
         {
           "@type": "Question",
-          "name": "Claude Code already has memory, why use Leftoff?",
+          "name": "Claude Code, Cursor, and Codex already have memory. Why use Leftoff?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Claude's auto memory is private to your machine and to Claude, while Leftoff's handoff lives in the repo, is shared with your team through git, and works across tools. They can be used together."
+            "text": "Each tool's built-in memory is kept by that tool and is not shared with the others. Claude Code's auto memory, for example, is private to your machine and to Claude. Leftoff's notes are markdown in the repo, so they travel through git, show up in a pull request, and work the same in every tool. You can use both together."
           }
         },
         {
@@ -194,7 +196,7 @@
           "name": "How does Claude Code keep memory between sessions?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Init wires CLAUDE.md plus SessionStart, Stop, and PreCompact hooks. Claude Code injects a capped copy of the memory when a session starts, resumes, or compacts, and it nudges a write-back when the worktree changed. You can also run /leftoff or node .handoff/leftoff.mjs save."
+            "text": "Init wires CLAUDE.md plus SessionStart, Stop, and PreCompact hooks. Claude Code gets a capped copy of the notes when a session starts, resumes, or compacts, a reminder to save before compaction, and a nudge to write back when the code changed but the notes did not. You can also run /leftoff or node .handoff/leftoff.mjs save."
           }
         },
         {
@@ -202,7 +204,7 @@
           "name": "How does Cursor memory work?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "npx leftoff-ai init adds a Cursor rule and hooks. A new chat is told to read the .handoff files before exploring the repo. When the work finishes, or when you run /leftoff, the agent writes the memory back so the next session keeps your AI coding context. Cursor / Grok Build uses those same .cursor files."
+            "text": "npx leftoff-ai init adds a Cursor rule and hooks. A new chat is told to read the .handoff files before exploring the repo. When the work finishes, or when you run /leftoff, the agent writes the notes back so the next session keeps your context. Cursor / Grok Build uses those same .cursor files."
           }
         },
         {
@@ -213,15 +215,31 @@
             "text": "Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and /leftoff command work the same as in Cursor."
           }
         },
-        <!--V040:ON-->{
+        {
           "@type": "Question",
           "name": "Does it work with Codex?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, through instruction files. Codex and other tools that read AGENTS.md read it at the start of a session. Running npx leftoff-ai init adds a short Leftoff section to AGENTS.md that points the agent at the .handoff notes. There are no hooks for Codex, so nothing is injected or saved automatically on compaction. The section tells the agent to read the notes first and to update them when it finishes a task, but that depends on the agent following the instructions. You can also run node .handoff/leftoff.mjs save."
+            "text": "Yes. Codex and other tools that read AGENTS.md read it at the start of a session. Running npx leftoff-ai init adds a short Leftoff section to AGENTS.md that points the agent at the .handoff notes. That is instructions, not hooks, so nothing is injected or saved automatically on compaction, and it depends on the agent following them. For a more reliable read and save, add the MCP server with npx leftoff-ai init --mcp."
           }
         },
-        <!--V040:END-->{
+        {
+          "@type": "Question",
+          "name": "What is the Leftoff MCP server, and does it cost anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is free. npx leftoff-ai mcp runs a small local server that gives your agent four tools: leftoff_read, leftoff_save, leftoff_decision, and leftoff_status. It works with Claude Code, Cursor, and Codex, and it is opt-in. Add it with npx leftoff-ai init --mcp, or run npx leftoff-ai mcp install in a project that already has Leftoff. With Pro sync on, MCP reads pull and MCP saves push."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Leftoff run in the background, use a model, or collect telemetry?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The free CLI has no background service, makes no model calls, and sends no telemetry. The hooks are small Node scripts that run when your tool fires them, and the MCP server runs only while your tool has it open. Pro sync is the only feature that talks to our server, and only after you log in."
+          }
+        },
+        {
           "@type": "Question",
           "name": "Where are the files, and is my code private?",
           "acceptedAnswer": {
@@ -234,9 +252,26 @@
           "name": "Is Leftoff free? What is Pro?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today.<!--V040:ON--> It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with npx leftoff-ai sync auto off.<!--V040:END--> End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. https://leftoffai.com/privacy More Pro features are planned, and Founding Members get them at no extra charge."
+            "text": "The CLI, the hooks, and the MCP server are free and MIT licensed, and stay that way. Leftoff Pro is $49 once, lifetime, at the Founding Member price, and it syncs your notes between your computers. Sync is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with npx leftoff-ai sync auto off. Notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them. Privacy Policy: https://leftoffai.com/privacy. More Pro features are planned, and Founding Members get them at no extra charge. Become a Founding Member."
           }
         },
+        {
+          "@type": "Question",
+          "name": "Is Pro sync private? What if I lose my key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Pro notes are encrypted on your machine, with a key only you hold, before they are uploaded. Leftoff stores only the encrypted files and cannot read them, and neither could anyone who broke into our servers. Each project has its own key. Your first login creates it and prints a recovery code. Save the code in a password manager. If you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in .handoff and your git history, and npx leftoff-ai sync key reset starts a fresh synced copy from this machine's notes. We reissue licenses for free. Privacy Policy: https://leftoffai.com/privacy."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I add another computer to Pro sync?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In the project on the new computer, run npx leftoff-ai login <license-key> --recovery <code>. The recovery code is the one your first login printed. If you did not save it but another machine still has the key, run npx leftoff-ai sync key show there to print it again. After that, sync is automatic."
+          }
+        },
+        
         {
           "@type": "Question",
           "name": "How many Founding Member spots are there?",
@@ -250,7 +285,7 @@
           "name": "What does the Team plan cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share Pro sync for the team's projects. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months."
+            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and --recovery <code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months."
           }
         },
         {
@@ -283,11 +318,10 @@
         leftoff
       </a>
       <nav>
-        <a href="#problem">The problem</a>
-        <a href="#how">How it works</a>
-        <a href="#faq">FAQ</a>
+        <a href="/install">Install</a>
         <a href="/guides/">Guides</a>
-        <a href="#pro">Pro</a>
+        <a href="#pro">Pricing</a>
+        <a href="/faq">FAQ</a>
         <a href="#team" data-team-nav hidden>Team</a>
         <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
       </nav>
@@ -296,10 +330,10 @@
     <main id="content">
       <section class="hero" id="top">
         <div class="hero-copy">
-          <p class="eyebrow">Shared project memory</p>
-          <h1><span class="line">Where we left off,</span><span class="line">in the repo,</span><span class="line">for the whole team.</span></h1>
+          <p class="eyebrow">Shared memory for AI coding tools</p>
+          <h1><span class="line">Your AI forgets</span><span class="line">where you left off.</span><span class="line">Keep it in the repo.</span></h1>
           <p class="deck">
-            Leftoff writes that handoff into the repo and you commit it with the code, so the whole team shares it. The same notes work in Claude Code, Cursor / Grok Build, and other agent tools at once.
+            Switch tools, machines, or sessions and the context resets. Leftoff saves where you left off, what you decided, and what is next as plain markdown in your repo. Commit it, and Claude Code, Cursor, and Codex all pick up the same notes.
           </p>
           <div class="install-box" data-install-tabs>
             <div class="install-tabs" role="tablist" aria-label="Install">
@@ -318,11 +352,13 @@
             <span class="copy-status" role="status" aria-live="polite"></span>
           </div>
           <p class="hero-actions">
+            <a class="btn-secondary" href="#pro">Get Pro, $49 lifetime</a>
+            <a class="btn-tertiary" href="#team" data-team-strip-link hidden>Team plans</a>
             <a class="gh-star" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
             <span class="fine">Run it in your repo root. Takes about 30 seconds.</span>
           </p>
           <p class="fine">
-            Free and open source. No account. No API key. Nothing to configure. It works offline after init.
+            Free and open source (MIT). No account, no API key, no background service, no telemetry. Works offline after init.
             <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a>
           </p>
         </div>
@@ -344,6 +380,34 @@
         </div>
       </section>
 
+
+      <section class="pricing" id="pricing" aria-labelledby="pricing-heading">
+        <h2 id="pricing-heading" class="visually-hidden">Pricing</h2>
+        <ul class="pricing-grid">
+          <li class="price-card">
+            <p class="price-name">Free</p>
+            <p class="price-amount">$0</p>
+            <p class="price-sub">forever, MIT</p>
+            <p class="price-what">The CLI, hooks for Claude Code and Cursor, the Codex AGENTS.md section, and the MCP server.</p>
+            <p class="price-cta"><code>npx leftoff-ai init</code></p>
+          </li>
+          <li class="price-card price-card-pro">
+            <p class="price-name">Pro <span class="price-tag">Founding Member</span></p>
+            <p class="price-amount">$49</p>
+            <p class="price-sub">once, lifetime. First 100 members.</p>
+            <p class="price-what">Everything in Free, plus automatic sync between your computers, end-to-end encrypted.</p>
+            <p class="price-cta"><a class="buy" href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a></p>
+            <p class="price-more"><a href="#pro">Pro details</a></p>
+          </li>
+          <li class="price-card">
+            <p class="price-name">Team</p>
+            <p class="price-amount">$10</p>
+            <p class="price-sub">per seat / month, or $8 billed yearly</p>
+            <p class="price-what">Shared, end-to-end encrypted sync for the team's projects.</p>
+            <p class="price-cta"><a class="price-link" href="#team" data-team-strip-link hidden>See Team</a></p>
+          </li>
+        </ul>
+      </section>
 
       <section class="explainer" id="explainer" aria-label="Animated explainer: how Leftoff fills the gap when a session ends">
         <figure class="explainer-frame">
@@ -402,31 +466,45 @@
 
       <section class="problem">
         <div>
-          <p class="eyebrow">What goes missing</p>
-          <h2>Private notes do not tell the team where you left off.</h2>
+          <p class="eyebrow">The problem</p>
+          <h2>Every new session starts from zero.</h2>
         </div>
         <div class="prose">
           <p>
-            A long session settles the plan, the decision, and the bug in the middle of the work. Those notes help the next person and the next tool when they live in the repo, next to the code.
+            You spend an hour settling the plan, the decision, and the bug. Then the session ends, the context compacts, you jump from Claude Code to Cursor, or you sit down at your other laptop. The next session knows none of it. So you paste a summary, re-explain, or redo the work.
           </p>
           <p>
-            People keep <code>DECISIONS.md</code> and session notes by hand, then the notes scatter. Leftoff is that notebook, committed with the project, and opened by Claude Code, Cursor / Grok Build, and other agents from the same files.
+            Each tool's own memory stays inside that tool. Leftoff keeps the memory in your repo instead, as markdown next to the code. You can read it, edit it, and review it in a pull request, and every tool and teammate starts from the same page.
           </p>
         </div>
+        <ul class="cards3">
+          <li>
+            <h3>New session or compaction</h3>
+            <p>Hooks load the notes when a session starts and after compaction, and remind the agent to save before it.</p>
+          </li>
+          <li>
+            <h3>New tool</h3>
+            <p>Claude Code, Cursor, and Codex read the same <code>.handoff</code> files. Start in one and continue in another.</p>
+          </li>
+          <li>
+            <h3>New machine</h3>
+            <p>Commit <code>.handoff</code> and pull. Or let Pro sync the notes between your computers for you.</p>
+          </li>
+        </ul>
       </section>
 
       <section class="works" aria-labelledby="works-heading">
         <p class="eyebrow">Works with</p>
-        <h2 id="works-heading">Claude Code, Cursor / Grok Build, and other agent tools.</h2>
+        <h2 id="works-heading">One memory for Claude Code, Cursor, and Codex.</h2>
         <ul class="badges">
           <li>Claude Code</li>
           <li>Cursor / Grok Build</li>
-          <!--V040:ON--><li>Codex, and other tools that read AGENTS.md</li><!--V040:END-->
-          <li>any agent tool</li>
+          <li>Codex</li>
+          <li>any tool that reads AGENTS.md</li>
         </ul>
-<!--V040:ON-->
-        <p class="works-note">Claude Code and Cursor / Grok Build get hooks. Codex and other tools that read <code>AGENTS.md</code> get a short Leftoff section in that file that points the agent at the <code>.handoff</code> notes. That is instruction-file based, with no hooks for Codex, so it does not save automatically on compaction.</p>
-<!--V040:END-->
+        <p class="works-note"><strong>Claude Code and Cursor / Grok Build</strong> use hooks. Notes load at the start of a session and after compaction. There is a reminder before compaction, and a nudge at the end of a turn if the code changed but the notes did not.</p>
+        <p class="works-note"><strong>Codex and other AGENTS.md tools</strong> get a short Leftoff section in <code>AGENTS.md</code> that tells the agent to read and update the notes. That is instructions, not hooks, so nothing saves for you on compaction.</p>
+        <p class="works-note"><strong>Any of the three</strong> can also use the <a href="#mcp">MCP server</a> to read and save the notes through tools.</p>
       </section>
 
       <section class="how" id="how">
@@ -436,7 +514,7 @@
           <li>
             <span>01</span>
             <h3>Init</h3>
-            <p><code>npx leftoff-ai init</code> adds a small <code>.handoff</code> folder and points both agents at it. Run it again whenever you want. Notes you already wrote stay put.</p>
+            <p><code>npx leftoff-ai init</code> adds a small <code>.handoff</code> folder and points Claude Code, Cursor, and Codex at it. Run it again whenever you want. Notes you already wrote stay put.</p>
           </li>
           <li>
             <span>02</span>
@@ -446,7 +524,7 @@
           <li>
             <span>03</span>
             <h3>Leave</h3>
-            <p>When the task is done, or when the context is about to be compacted, the agent writes the memory back. You can also run <code>/leftoff</code>, or <code>node .handoff/leftoff.mjs save</code>, <code>status</code>, and <code>tidy</code>.</p>
+            <p>When the task is done, or when the context is about to be compacted, the agent writes the memory back, in the hooks or through the MCP tools. You can also run <code>/leftoff</code>, or <code>node .handoff/leftoff.mjs save</code>, <code>status</code>, and <code>tidy</code>.</p>
           </li>
         </ol>
         <div class="how-demo" id="demo" aria-labelledby="demo-heading">
@@ -523,49 +601,160 @@
         </ul>
       </section>
 
+      <section class="mcp" id="mcp">
+        <div>
+          <p class="eyebrow">MCP server · free</p>
+          <h2>Let the agent read and save the notes itself.</h2>
+          <p>
+            Add the Leftoff MCP server and your agent gets four tools, instead of a prompt asking it to remember. It runs locally over stdio, needs no account, and works with Claude Code, Cursor, and Codex. It is opt-in.
+          </p>
+          <div class="install">
+            <code id="mcp-install-command"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init --mcp</code>
+            <button type="button" data-copy data-target="mcp-install-command">Copy</button>
+          </div>
+          <p class="fine">Already ran init? Use <code>npx leftoff-ai mcp install</code>. To save from a script, pipe JSON into <code>leftoff save</code>.</p>
+        </div>
+        <ul class="tools">
+          <li><code>leftoff_read</code><p>Read the handoff. NEXT.md first, then the brief, decisions, and recent sessions.</p></li>
+          <li><code>leftoff_save</code><p>Record what this session did and what comes next.</p></li>
+          <li><code>leftoff_decision</code><p>Append one decision to DECISIONS.md.</p></li>
+          <li><code>leftoff_status</code><p>Check how fresh the handoff files are.</p></li>
+        </ul>
+      </section>
+
+      <section class="why" id="why">
+        <p class="eyebrow">Why Leftoff</p>
+        <h2>Memory you can read, review, and take with you.</h2>
+        <p class="why-intro">
+          Most AI memory either lives inside one tool or runs as a service next to it. Leftoff is a folder of markdown in your repo. Here is how the approaches differ.
+        </p>
+        <table class="cmp">
+          <caption class="visually-hidden">Leftoff compared with built-in tool memory and background memory services, by approach</caption>
+          <thead>
+            <tr><th scope="col"><span class="visually-hidden">Question</span></th><th scope="col">Leftoff</th><th scope="col">A tool's built-in memory</th><th scope="col">Background memory services</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Where the notes live</th><td data-label="Leftoff">Markdown in <code>.handoff</code>, in your repo</td><td data-label="Built-in memory">Inside the tool that wrote them</td><td data-label="Background services">Usually the service's own store</td></tr>
+            <tr><th scope="row">Shared across tools</th><td data-label="Leftoff">Claude Code, Cursor, and Codex read the same files</td><td data-label="Built-in memory">Only that tool</td><td data-label="Background services">Depends on the service</td></tr>
+            <tr><th scope="row">Reviewed like code</th><td data-label="Leftoff">Yes, in a pull request</td><td data-label="Built-in memory">Usually not</td><td data-label="Background services">Usually not</td></tr>
+            <tr><th scope="row">Needs a daemon or a model</th><td data-label="Leftoff">No</td><td data-label="Built-in memory">Part of the tool</td><td data-label="Background services">Often. Check what runs and what it sends.</td></tr>
+            <tr><th scope="row">Cost</th><td data-label="Leftoff">Free and MIT. Pro sync is $49 once.</td><td data-label="Built-in memory">Comes with the tool</td><td data-label="Background services">Varies. Some charge for sync.</td></tr>
+          </tbody>
+        </table>
+        <div class="why-cols">
+          <div>
+            <h3>What Leftoff will not do</h3>
+            <ul>
+              <li>No background process, no model calls, no telemetry, and no account for the free CLI.</li>
+              <li>No hidden store. Everything it knows is in files you can open.</li>
+              <li>No lock-in. It is plain markdown, so you can read it, move it, or stop using Leftoff and keep every note.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Where a different tool fits better</h3>
+            <ul>
+              <li>Leftoff keeps the handful of notes you and your agent decide to save. It does not record everything an agent did or summarize sessions with a model. If you want that, a capture tool does it.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="sync" id="sync">
+        <p class="eyebrow">Pro sync</p>
+        <h2>The same notes on every computer, without committing them.</h2>
+        <ul class="sync-list">
+          <li><strong>Automatic.</strong> Once you are logged in, hooks pull your notes before a session and push after it. MCP saves sync too.</li>
+          <li><strong>Quiet offline.</strong> If you have no connection, nothing errors and nothing blocks. The notes stay on disk and sync next time.</li>
+          <li><strong>Fast.</strong> In our live test, a pull took about 280 ms and a push about 170 ms.</li>
+          <li><strong>Off when you want.</strong> <code>npx leftoff-ai sync auto off</code> turns it off.</li>
+        </ul>
+
+        <div class="private-block" id="private">
+          <p class="eyebrow">End-to-end encrypted</p>
+          <h3>Only you hold the key.</h3>
+          <p>Your notes are encrypted on your machine before they are uploaded, with a key only you hold. Leftoff stores the encrypted files and cannot read them. Neither could anyone who broke into our servers.</p>
+          <p><strong>How the key works.</strong> Each project has its own key, created on your first login and kept on your machine. It is never uploaded. Login prints a recovery code, which is that key written so you can save it in a password manager.</p>
+          <ul class="key-steps">
+            <li><strong>New computer:</strong> <code>npx leftoff-ai login &lt;license&gt; --recovery &lt;code&gt;</code></li>
+            <li><strong>See the code again</strong> on any machine that has the key: <code>npx leftoff-ai sync key show</code></li>
+            <li><strong>Lost it everywhere:</strong> <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes.</li>
+          </ul>
+          <p>The trade-off is real: if you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and we reissue your license for free. <a href="/privacy">Privacy Policy</a>.</p>
+        </div>
+
+        <p class="sync-cta"><a class="buy" href="#pro">See Founding Member</a></p>
+      </section>
+
+      <section class="start" id="start">
+        <h2>Start in your repo.</h2>
+        <p>It takes about 30 seconds, and the free version is all of the above except sync.</p>
+        <div class="install install-hero">
+          <code id="install-command-3"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init</code>
+          <button type="button" data-copy data-target="install-command-3">Copy</button>
+        </div>
+        <p class="fine">Want your notes on every computer? <a href="#pro">Become a Founding Member</a> for $49, once.</p>
+      </section>
+
       <section class="faq" id="faq">
         <p class="eyebrow">Questions</p>
-        <h2>Claude Code, Cursor / Grok Build, and what stays in the repo.</h2>
+        <h2>Claude Code, Cursor, Codex, and what stays in the repo.</h2>
         <p class="faq-intro">Short answers below. The <a href="/faq">FAQ</a> has setup detail, every file init creates, and the caps.</p>
         <details>
           <summary>What is Leftoff?</summary>
-          <p>Leftoff is a shared project handoff that lives in the repository. You commit it with the code, so the whole team has the same notes. Claude Code, Cursor / Grok Build, and other agent tools read and update those files. It is a clear record of where you left off, and it can sit alongside a tool's own private memory.</p>
+          <p>Leftoff is shared project memory that lives in your repository as plain markdown. You commit it with the code, so the whole team has the same notes: where you left off, what you decided, and what is next. Claude Code, Cursor / Grok Build, and Codex read and update those files, so switching tools, machines, or sessions does not reset the context.</p>
         </details>
         <details>
-          <summary>Claude Code already has memory, why use Leftoff?</summary>
-          <p>Claude's auto memory is private to your machine and to Claude, while Leftoff's handoff lives in the repo, is shared with your team through git, and works across tools. They can be used together.</p>
+          <summary>Claude Code, Cursor, and Codex already have memory. Why use Leftoff?</summary>
+          <p>Each tool's built-in memory is kept by that tool and is not shared with the others. Claude Code's auto memory, for example, is private to your machine and to Claude. Leftoff's notes are markdown in the repo, so they travel through git, show up in a pull request, and work the same in every tool. You can use both together.</p>
         </details>
         <details>
           <summary>How does Claude Code keep memory between sessions?</summary>
-          <p>Init wires CLAUDE.md plus SessionStart, Stop, and PreCompact hooks. Claude Code injects a capped copy of the memory when a session starts, resumes, or compacts, and it nudges a write-back when the worktree changed. You can also run <code>/leftoff</code> or <code>node .handoff/leftoff.mjs save</code>.</p>
+          <p>Init wires CLAUDE.md plus SessionStart, Stop, and PreCompact hooks. Claude Code gets a capped copy of the notes when a session starts, resumes, or compacts, a reminder to save before compaction, and a nudge to write back when the code changed but the notes did not. You can also run <code>/leftoff</code> or <code>node .handoff/leftoff.mjs save</code>.</p>
         </details>
         <details>
           <summary>How does Cursor memory work?</summary>
-          <p><code>npx leftoff-ai init</code> adds a Cursor rule and hooks. A new chat is told to read the .handoff files before exploring the repo. When the work finishes, or when you run <code>/leftoff</code>, the agent writes the memory back so the next session keeps your AI coding context. Cursor / Grok Build uses those same .cursor files.</p>
+          <p><code>npx leftoff-ai init</code> adds a Cursor rule and hooks. A new chat is told to read the .handoff files before exploring the repo. When the work finishes, or when you run <code>/leftoff</code>, the agent writes the notes back so the next session keeps your context. Cursor / Grok Build uses those same .cursor files.</p>
         </details>
         <details>
           <summary>Does it work with Grok Build?</summary>
           <p>Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and <code>/leftoff</code> command work the same as in Cursor.</p>
         </details>
-<!--V040:ON--><details>
+        <details>
           <summary>Does it work with Codex?</summary>
-          <p>Yes, through instruction files. Codex and other tools that read <code>AGENTS.md</code> read it at the start of a session. Running <code>npx leftoff-ai init</code> adds a short Leftoff section to <code>AGENTS.md</code> that points the agent at the <code>.handoff</code> notes. There are no hooks for Codex, so nothing is injected or saved automatically on compaction. The section tells the agent to read the notes first and to update them when it finishes a task, but that depends on the agent following the instructions. You can also run <code>node .handoff/leftoff.mjs save</code>.</p>
+          <p>Yes. Codex and other tools that read <code>AGENTS.md</code> read it at the start of a session. Running <code>npx leftoff-ai init</code> adds a short Leftoff section to <code>AGENTS.md</code> that points the agent at the .handoff notes. That is instructions, not hooks, so nothing is injected or saved automatically on compaction, and it depends on the agent following them. For a more reliable read and save, add the MCP server with <code>npx leftoff-ai init --mcp</code>.</p>
         </details>
-        <!--V040:END--><details>
+        <details>
+          <summary>What is the Leftoff MCP server, and does it cost anything?</summary>
+          <p>It is free. <code>npx leftoff-ai mcp</code> runs a small local server that gives your agent four tools: <code>leftoff_read</code>, <code>leftoff_save</code>, <code>leftoff_decision</code>, and <code>leftoff_status</code>. It works with Claude Code, Cursor, and Codex, and it is opt-in. Add it with <code>npx leftoff-ai init --mcp</code>, or run <code>npx leftoff-ai mcp install</code> in a project that already has Leftoff. With Pro sync on, MCP reads pull and MCP saves push.</p>
+        </details>
+        <details>
+          <summary>Does Leftoff run in the background, use a model, or collect telemetry?</summary>
+          <p>No. The free CLI has no background service, makes no model calls, and sends no telemetry. The hooks are small Node scripts that run when your tool fires them, and the MCP server runs only while your tool has it open. Pro sync is the only feature that talks to our server, and only after you log in.</p>
+        </details>
+        <details>
           <summary>Where are the files, and is my code private?</summary>
           <p>Memory lives as markdown in <code>.handoff/</code> inside the repo: NEXT.md, BRIEF.md, DECISIONS.md, and SESSIONS.md. The free CLI needs no account and no API key, and it works offline after init. Nothing is uploaded unless you turn on Pro sync. Do not put secrets in the notes; anything you commit travels with the repo.</p>
         </details>
         <details>
           <summary>Is Leftoff free? What is Pro?</summary>
-          <p>The CLI is free and MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today.<!--V040:ON--> It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with <code>npx leftoff-ai sync auto off</code>.<!--V040:END--> End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. <a href="/privacy">Privacy Policy</a>. More Pro features are planned, and Founding Members get them at no extra charge. <a href="#pro">Become a Founding Member</a>.</p>
+          <p>The CLI, the hooks, and the MCP server are free and MIT licensed, and stay that way. Leftoff Pro is $49 once, lifetime, at the Founding Member price, and it syncs your notes between your computers. Sync is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with <code>npx leftoff-ai sync auto off</code>. Notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them. <a href="/privacy">Privacy Policy</a>. More Pro features are planned, and Founding Members get them at no extra charge. <a href="#pro">Become a Founding Member</a>.</p>
         </details>
+        <details>
+          <summary>Is Pro sync private? What if I lose my key?</summary>
+          <p>Yes. Pro notes are encrypted on your machine, with a key only you hold, before they are uploaded. Leftoff stores only the encrypted files and cannot read them, and neither could anyone who broke into our servers. Each project has its own key. Your first login creates it and prints a recovery code. Save the code in a password manager. If you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes. We reissue licenses for free. <a href="/privacy">Privacy Policy</a>.</p>
+        </details>
+        <details>
+          <summary>How do I add another computer to Pro sync?</summary>
+          <p>In the project on the new computer, run <code>npx leftoff-ai login &lt;license-key&gt; --recovery &lt;code&gt;</code>. The recovery code is the one your first login printed. If you did not save it but another machine still has the key, run <code>npx leftoff-ai sync key show</code> there to print it again. After that, sync is automatic.</p>
+        </details>
+
         <details>
           <summary>How many Founding Member spots are there?</summary>
           <p>The $49 lifetime offer is Pro for the first 100 Founding Members, with a full refund within 14 days. The page shows the count once 20 or fewer spots are left. A refund or a dispute frees a spot. Key number 101 is not issued.</p>
         </details>
         <details>
           <summary>What does the Team plan cost?</summary>
-          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share Pro sync for the team's projects. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months.</p>
+          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and <code>--recovery &lt;code&gt;</code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months.</p>
         </details>
         <details>
           <summary>Can I get a refund on Leftoff Pro?</summary>
@@ -578,12 +767,13 @@
           <p class="eyebrow">Founding Member</p>
           <h2>Leftoff Pro, $49 once, lifetime.</h2>
           <p>
-            Early supporter price. Encrypted cross-machine sync is available today. <!--V040:ON-->It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change, so the same notes show up on every machine without committing them. Turn it off with <code>npx leftoff-ai sync auto off</code>.<!--V040:OFF-->Push your notes on one computer and pull them on another with <code>sync push</code> and <code>sync pull</code>, without committing them.<!--V040:END--> More Pro features are planned, and Founding Members get them at no extra charge.
+            Founding Member price for the first 100 members. Pro syncs your notes between your computers automatically. The CLI, the hooks, and the MCP server stay free and open source.
           </p>
           <ul class="pro-features">
-            <li>Encrypted sync across your computers<!--V040:ON-->, automatic after login<!--V040:END-->. End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. <a href="/privacy">Privacy Policy</a>.</li>
+            <li>Automatic sync across your computers: pull before a session, push after it, silent when offline, with an off switch.</li>
+            <li>End-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them. Each project has its own key and a recovery code. Add a computer with <code>login &lt;license&gt; --recovery &lt;code&gt;</code>, and print the code again with <code>sync key show</code>. If you lose the key everywhere, <code>sync key reset</code> starts fresh from local notes and we reissue your license for free. <a href="/privacy">Privacy Policy</a>.</li>
             <li>Your license key appears right after checkout.</li>
-            <li>The CLI stays free and open source.</li>
+            <li>More Pro features are planned, and Founding Members get them at no extra charge.</li>
           </ul>
         </div>
         <div class="pro-buy">
@@ -628,7 +818,7 @@
         <div>
           <p class="eyebrow">Team</p>
           <h2>Shared sync for a team.</h2>
-          <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Every seat syncs the same project notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
+          <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Every seat syncs the same project notes, end-to-end encrypted: each project has one key, shared with teammates by the recovery code from the first login, and Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
         </div>
         <div class="team-card">
           <div class="team-toggle" role="group" aria-label="Billing period">

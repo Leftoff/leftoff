@@ -228,6 +228,7 @@ function setupTeam() {
   const section = document.getElementById('team')
   const nav = document.querySelector('[data-team-nav]')
   const closedTeam = document.getElementById('founding-closed-team')
+  const stripLinks = document.querySelectorAll('[data-team-strip-link]')
   if (!start || !price) return
   let interval = 'month'
   const paint = () => {
@@ -254,6 +255,7 @@ function setupTeam() {
       if (!body?.enabled) return
       if (section) section.hidden = false
       if (nav) nav.hidden = false
+      for (const link of stripLinks) link.hidden = false
       if (closedTeam) closedTeam.hidden = false
       if (note) note.hidden = true
       start.hidden = false

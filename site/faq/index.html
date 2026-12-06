@@ -80,7 +80,7 @@
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "0.3.1",
+      "softwareVersion": "0.6.0",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -229,7 +229,7 @@
           "name": "Is Leftoff free? What will Pro cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The CLI is free, MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today.<!--V040:ON--> It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with npx leftoff-ai sync auto off.<!--V040:END--> More Pro features are planned, and Founding Members get them at no extra charge. Become a Founding Member at https://leftoffai.com/#pro."
+            "text": "The CLI is free, MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today, and it is end-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them.<!--V040:ON--> It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with npx leftoff-ai sync auto off.<!--V040:END--> More Pro features are planned, and Founding Members get them at no extra charge. Become a Founding Member at https://leftoffai.com/#pro."
           }
         },
         {
@@ -242,10 +242,26 @@
         },
         {
           "@type": "Question",
+          "name": "Is Pro sync private? What if I lose my key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Pro notes are encrypted on your machine, with a key only you hold, before they are uploaded. Leftoff stores only the encrypted files and cannot read them, and neither could anyone who broke into our servers. Each project has its own key. Your first login creates it and prints a recovery code. Save the code in a password manager. If you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in .handoff and your git history, and npx leftoff-ai sync key reset starts a fresh synced copy from this machine's notes. We reissue licenses for free. Privacy Policy: https://leftoffai.com/privacy."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I add another computer to Pro sync?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In the project on the new computer, run npx leftoff-ai login <license-key> --recovery <code>. The recovery code is the one your first login printed. If you did not save it but another machine still has the key, run npx leftoff-ai sync key show there to print it again. After that, sync is automatic."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "What does the Team plan cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share Pro sync. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months."
+            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and --recovery <code>. Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months."
           }
         },
         {
@@ -286,11 +302,10 @@
         leftoff
       </a>
       <nav>
-        <a href="/#problem">The problem</a>
-        <a href="/#how">How it works</a>
-        <a href="/faq">FAQ</a>
+        <a href="/install">Install</a>
         <a href="/guides/">Guides</a>
-        <a href="/#pro">Pro</a>
+        <a href="/#pro">Pricing</a>
+        <a href="/faq" aria-current="page">FAQ</a>
         <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
       </nav>
     </header>
@@ -342,7 +357,10 @@ CLAUDE.md             a marked section, appended
 <!--V040:ON-->      <h2>Does it work with Codex?</h2>
       <p>Yes, through instruction files. Codex and other tools that read <code>AGENTS.md</code> read it at the start of a session. Running <code>npx leftoff-ai init</code> adds a short Leftoff section to <code>AGENTS.md</code> that points the agent at the <code>.handoff</code> notes. There are no hooks for Codex, so nothing is injected or saved automatically on compaction. The section tells the agent to read the notes first and to update them when it finishes a task, but that depends on the agent following the instructions. You can also run <code>node .handoff/leftoff.mjs save</code>.</p>
 
-<!--V040:END-->      <h2>Commands</h2>
+<!--V040:END-->      <h2>MCP server</h2>
+      <p>The MCP server is free and opt-in. <code>npx leftoff-ai mcp</code> runs a small local server over stdio with four tools: <code>leftoff_read</code> reads the handoff, <code>leftoff_save</code> records what the session did and what is next, <code>leftoff_decision</code> appends one decision, and <code>leftoff_status</code> reports how fresh the files are. It works with Claude Code, Cursor, and Codex. Add the client configs with <code>npx leftoff-ai init --mcp</code>, or run <code>npx leftoff-ai mcp install</code> in a project that already uses Leftoff. With Pro sync on, MCP reads pull and MCP saves push. <code>leftoff save</code> also accepts one JSON object on stdin when you pass no save flags.</p>
+
+      <h2>Commands</h2>
       <pre>npx leftoff-ai init
 node .handoff/leftoff.mjs status [--json]
 node .handoff/leftoff.mjs save --did "what changed" --next "what is next"
@@ -352,8 +370,19 @@ node .handoff/leftoff.mjs tidy</pre>
       <h2>Privacy</h2>
       <p>Memory is plain markdown in the repository. The free CLI requires no account and no API key, and it works offline after init. Leftoff does not upload your notes. Do not put secrets in the memory files. Anything you commit is as public as the repository you push.</p>
 
+      <h2>Is Pro sync private? What if I lose my key?</h2>
+      <p>Yes. Pro notes are encrypted on your machine, with a key only you hold, before they are uploaded. Leftoff stores only the encrypted files and cannot read them, and neither could anyone who broke into our servers. See the <a href="/privacy">Privacy Policy</a>.</p>
+      <p>Each project has its own key. It is 32 random bytes, created on your first <code>login</code> and kept in <code>.handoff/state/sync-key.json</code> on your machine, which is gitignored. It is never uploaded. The first login prints a recovery code, which is that key written so you can save it in a password manager.</p>
+      <ul>
+        <li>Add a computer: <code>npx leftoff-ai login &lt;license-key&gt; --recovery &lt;code&gt;</code>.</li>
+        <li>Print the code again on any machine that has the key: <code>npx leftoff-ai sync key show</code>.</li>
+        <li>Lost the key on every machine: <code>npx leftoff-ai sync key reset</code> makes a new key, replaces the synced copy, and uploads this machine's notes as a fresh start.</li>
+      </ul>
+      <p>If you lose the key everywhere, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and we reissue licenses for free. On Team, each project has one key, shared with teammates by the recovery code. Each person logs in with their own license key and <code>--recovery &lt;code&gt;</code>.</p>
+
+
       <h2>Pricing and Pro</h2>
-      <p>The CLI is free, MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today.<!--V040:ON--> It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with <code>npx leftoff-ai sync auto off</code>.<!--V040:END--> End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. More Pro features are planned, and Founding Members get them at no extra charge. <a href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a> on the <a href="/#pro">homepage</a>.</p>
+      <p>The CLI is free, MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today, and it is end-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them.<!--V040:ON--> It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with <code>npx leftoff-ai sync auto off</code>.<!--V040:END--> More Pro features are planned, and Founding Members get them at no extra charge. <a href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a> on the <a href="/#pro">homepage</a>.</p>
       <p>After you pay, Stripe sends you to a thanks page with your license key. In a project that already uses Leftoff, run <code>node .handoff/leftoff.mjs login &lt;your-key&gt;</code>. The first login prints a recovery code. Save it in a password manager. On the next machine, run <code>login &lt;your-key&gt; --recovery &lt;code&gt;</code>.<!--V040:ON--> After that, sync is automatic: a logged-in session pulls your notes at the start and pushes when the notes change. If two machines changed different entries, the entries are combined. If they changed the same entry, the newer copy stays and the other is saved in <code>.handoff/conflicts/</code>. Turn automatic sync off with <code>npx leftoff-ai sync auto off</code>. You can still run <code>sync push</code> and <code>sync pull</code> by hand.<!--V040:OFF--> Then run <code>sync push</code> on one computer and <code>sync pull</code> on the other.<!--V040:END--></p>
       <p>If you want a refund, email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a> within 14 days.</p>
 
@@ -405,15 +434,23 @@ node .handoff/leftoff.mjs tidy</pre>
         </details>
         <details>
           <summary>Is Leftoff free? What will Pro cost?</summary>
-          <p>The CLI is free, MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today.<!--V040:ON--> It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with <code>npx leftoff-ai sync auto off</code>.<!--V040:END--> More Pro features are planned, and Founding Members get them at no extra charge. <a href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a> on the <a href="/#pro">homepage</a>.</p>
+          <p>The CLI is free, MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today, and it is end-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them.<!--V040:ON--> It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with <code>npx leftoff-ai sync auto off</code>.<!--V040:END--> More Pro features are planned, and Founding Members get them at no extra charge. <a href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a> on the <a href="/#pro">homepage</a>.</p>
         </details>
         <details>
           <summary>How many Founding Member spots are there?</summary>
           <p>The $49 lifetime offer is Pro for the first 100 Founding Members, with a full refund within 14 days. A refund or a dispute frees a spot. Key number 101 is not issued.</p>
         </details>
         <details>
+          <summary>Is Pro sync private? What if I lose my key?</summary>
+          <p>Yes. Pro notes are encrypted on your machine, with a key only you hold, before they are uploaded. Leftoff stores only the encrypted files and cannot read them, and neither could anyone who broke into our servers. Each project has its own key. Your first login creates it and prints a recovery code. Save the code in a password manager. If you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes. We reissue licenses for free. <a href="/privacy">Privacy Policy</a>.</p>
+        </details>
+        <details>
+          <summary>How do I add another computer to Pro sync?</summary>
+          <p>In the project on the new computer, run <code>npx leftoff-ai login &lt;license-key&gt; --recovery &lt;code&gt;</code>. The recovery code is the one your first login printed. If you did not save it but another machine still has the key, run <code>npx leftoff-ai sync key show</code> there to print it again. After that, sync is automatic.</p>
+        </details>
+        <details>
           <summary>What does the Team plan cost?</summary>
-          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share Pro sync. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. The offer is on the <a href="/#team">homepage</a>.</p>
+          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and <code>--recovery &lt;code&gt;</code>. Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. The offer is on the <a href="/#team">homepage</a>.</p>
         </details>
         <details>
           <summary>Can I get a refund on Leftoff Pro?</summary>

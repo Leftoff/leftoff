@@ -22,6 +22,7 @@ export default defineConfig({
         thanksPro: resolve(rootDir, 'site/thanks-pro/index.html'),
         teamWelcome: resolve(rootDir, 'site/team/welcome/index.html'),
         faq: resolve(rootDir, 'site/faq/index.html'),
+        install: resolve(rootDir, 'site/install/index.html'),
         guides: resolve(rootDir, 'site/guides/index.html'),
         guide1: resolve(rootDir, 'site/guides/claude-code-remember-context-between-sessions/index.html'),
         guide2: resolve(rootDir, 'site/guides/cursor-keeps-losing-context-project-memory/index.html'),
