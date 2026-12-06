@@ -80,7 +80,7 @@
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "0.6.0",
+      "softwareVersion": "0.8.0",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -234,10 +234,42 @@
         },
         {
           "@type": "Question",
+          "name": "Can I search my old notes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "leftoff search looks through .handoff, the archive, and the commit subjects that touched .handoff. Every word has to appear, and a quoted query is one phrase, for example npx leftoff-ai search \"why we dropped Prisma\". --json prints the hits. There is no index, and nothing is uploaded. The MCP tool leftoff_search does the same for your agent."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does importing and exporting memory work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "leftoff import reads memory that is already on your machine: a Memory heading in CLAUDE.md, Claude Code auto memory under ~/.claude/projects, a Cline memory-bank folder, Cursor rules, and a claude-mem JSON export (claude-mem-export.json, or pass --claude-mem <file>). It prints a preview and writes nothing until you pass --write. Running it again replaces the same marked block, so it does not pile up. leftoff export writes a short notes block into AGENTS.md and CLAUDE.md, only between <!-- leftoff:notes --> markers, so text outside the block stays put. Both stay on your machine."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens when two sessions save at once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each plan save is its own file in .handoff/next/, and NEXT.md is the combined view of those files, newest first, with duplicate lines dropped. Both plans survive. If NEXT.md ends up with git conflict markers, the next brief, status, or session start rebuilds it from those files. With Pro sync, if two machines edit the same file, the newer copy stays and the other is saved under .handoff/conflicts/."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the Team digest send my notes to Leftoff?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. leftoff digest reads the repo on your machine or your GitHub Actions runner. The workflow from npx leftoff-ai init --digest sends your license key to Leftoff to check the Team subscription, and nothing else. The digest text goes only to your own Slack webhook (SLACK_WEBHOOK_URL) or, if you set them, your own Resend account. Leftoff's servers never see the digest or your notes."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Which commands can I run myself?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "After init you can run node .handoff/leftoff.mjs status, save, and tidy, or the same commands via npx leftoff-ai. save accepts --did, --next, --blocked, --dont, --files, and a --decision with --why and --rejected. tidy rotates entries past the caps into the archive. /leftoff is the in-editor command in both tools."
+            "text": "After init you can run node .handoff/leftoff.mjs status, save, and tidy, or the same commands via npx leftoff-ai. save accepts --did, --next, --blocked, --dont, --files, and a --decision with --why and --rejected. tidy rotates entries past the caps into the archive. search finds notes by word or quoted phrase, import brings in Claude Code, Cline, Cursor, or claude-mem memory, export writes a notes block into AGENTS.md or CLAUDE.md, and digest prints a Team brief. /leftoff is the in-editor command in both tools."
           }
         },
         {
@@ -293,7 +325,7 @@
           "name": "What does the Team plan cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and --recovery <code>. Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months."
+            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and --recovery <code>. Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Team also gets a weekly digest of the notes, printed from the repo and posted to your own Slack. Leftoff's servers see only the license key, not the digest."
           }
         },
         {
@@ -309,7 +341,7 @@
           "name": "What does Leftoff not do?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It cannot update notes after a session has already ended; if you want a guaranteed write, run /leftoff or save yourself. Two sessions that finish at the same time can overwrite NEXT.md — last write wins, with no merge in the free CLI. Cursor / Grok Build cloud agents do not run sessionStart."
+            "text": "It cannot update notes after a session has already ended; if you want a guaranteed write, run /leftoff or save yourself. Two sessions that save at the same time both keep their plan, because each save is its own file in .handoff/next/. Cursor / Grok Build cloud agents do not run sessionStart."
           }
         }
       ]
@@ -362,6 +394,7 @@
   leftoff.mjs         offline status, check, brief, save, and tidy
   hooks/              node scripts the agents run
   archive/            older notes, not loaded into context
+  next/               one file per plan save
   state/              gitignored hook bookkeeping
 .cursor/rules/leftoff.mdc
 .cursor/hooks.json
@@ -391,13 +424,17 @@ CLAUDE.md             a marked section, appended
       <p>Yes, through instruction files. Codex and other tools that read <code>AGENTS.md</code> read it at the start of a session. Running <code>npx leftoff-ai init</code> adds a short Leftoff section to <code>AGENTS.md</code> that points the agent at the <code>.handoff</code> notes. init also writes .codex/hooks.json for SessionStart, PreCompact, and Stop. Codex runs those hooks after you trust the project and review them. Leftoff does not edit the home Codex config. The section tells the agent to read the notes first and to update them when it finishes a task. You can also run <code>node .handoff/leftoff.mjs save</code>.</p>
 
 <!--V040:END-->      <h2>MCP server</h2>
-      <p>The MCP server is free and opt-in. <code>npx leftoff-ai mcp</code> runs a small local server over stdio with five tools: <code>leftoff_read</code> reads the handoff, <code>leftoff_save</code> records what the session did and what is next, <code>leftoff_decision</code> appends one decision, <code>leftoff_brief</code> prints a short handoff for another tool, and <code>leftoff_status</code> reports how fresh the files are. It works with Claude Code, Cursor, and Codex. Add the client configs with <code>npx leftoff-ai init --mcp</code>, or run <code>npx leftoff-ai mcp install</code> in a project that already uses Leftoff. With Pro sync on, MCP reads pull and MCP saves push. <code>leftoff save</code> also accepts one JSON object on stdin when you pass no save flags.</p>
+      <p>The MCP server is free and opt-in. <code>npx leftoff-ai mcp</code> runs a small local server over stdio with six tools: <code>leftoff_read</code> reads the handoff, <code>leftoff_save</code> records what the session did and what is next, <code>leftoff_decision</code> appends one decision, <code>leftoff_brief</code> prints a short handoff for another tool, <code>leftoff_search</code> searches the notes and the commits that touched them, and <code>leftoff_status</code> reports how fresh the files are. It works with Claude Code, Cursor, and Codex. Add the client configs with <code>npx leftoff-ai init --mcp</code>, or run <code>npx leftoff-ai mcp install</code> in a project that already uses Leftoff. With Pro sync on, MCP reads pull and MCP saves push. <code>leftoff save</code> also accepts one JSON object on stdin when you pass no save flags.</p>
 
       <h2>Commands</h2>
       <pre>npx leftoff-ai init
 node .handoff/leftoff.mjs status [--json]
 node .handoff/leftoff.mjs check [--json]
 node .handoff/leftoff.mjs brief [--json]
+node .handoff/leftoff.mjs search words or "a quoted phrase"
+node .handoff/leftoff.mjs import [--write]
+node .handoff/leftoff.mjs export [--write]
+node .handoff/leftoff.mjs digest [--daily]
 node .handoff/leftoff.mjs save --did "what changed" --next "what is next"
 node .handoff/leftoff.mjs tidy</pre>
       <p><code>brief</code> prints a short handoff to paste into the next tool. <code>check</code> prints only the drift warnings. <code>status</code>, <code>check</code>, <code>brief</code>, <code>save</code>, and <code>tidy</code> also work as <code>npx leftoff-ai &hellip;</code>. <code>save</code> accepts <code>--did</code>, <code>--title</code>, repeatable <code>--next</code>, <code>--blocked</code>, and <code>--dont</code>, plus <code>--decision</code> with <code>--why</code> and <code>--rejected</code>. Times written by <code>save</code> are UTC. You can turn the automatic stop and compact nudges off in <code>.handoff/config.json</code>.</p>
@@ -472,8 +509,24 @@ node .handoff/leftoff.mjs tidy</pre>
           <p>Run <code>npx leftoff-ai init</code>. It writes <code>.codex/hooks.json</code> with SessionStart, PreCompact, and Stop, the same three hooks Claude Code gets. Codex runs project hooks only after you trust the project, and it asks you to review new hooks with <code>/hooks</code> before they run. Do that once and the hooks are live. SessionStart loads the notes, and Stop and PreCompact can ask for a note and record the session facts. Leftoff does not edit your home Codex config.</p>
         </details>
         <details>
+          <summary>Can I search my old notes?</summary>
+          <p><code>leftoff search</code> looks through <code>.handoff</code>, the archive, and the commit subjects that touched <code>.handoff</code>. Every word has to appear, and a quoted query is one phrase, for example <code>npx leftoff-ai search "why we dropped Prisma"</code>. <code>--json</code> prints the hits. There is no index, and nothing is uploaded. The MCP tool <code>leftoff_search</code> does the same for your agent.</p>
+        </details>
+        <details>
+          <summary>How does importing and exporting memory work?</summary>
+          <p><code>leftoff import</code> reads memory that is already on your machine: a Memory heading in <code>CLAUDE.md</code>, Claude Code auto memory under <code>~/.claude/projects</code>, a Cline <code>memory-bank</code> folder, Cursor rules, and a claude-mem JSON export (<code>claude-mem-export.json</code>, or pass <code>--claude-mem &lt;file&gt;</code>). It prints a preview and writes nothing until you pass <code>--write</code>. Running it again replaces the same marked block, so it does not pile up. <code>leftoff export</code> writes a short notes block into <code>AGENTS.md</code> and <code>CLAUDE.md</code>, only between <code>&lt;!-- leftoff:notes --&gt;</code> markers, so text outside the block stays put. Both stay on your machine.</p>
+        </details>
+        <details>
+          <summary>What happens when two sessions save at once?</summary>
+          <p>Each plan save is its own file in <code>.handoff/next/</code>, and <code>NEXT.md</code> is the combined view of those files, newest first, with duplicate lines dropped. Both plans survive. If <code>NEXT.md</code> ends up with git conflict markers, the next <code>brief</code>, <code>status</code>, or session start rebuilds it from those files. With Pro sync, if two machines edit the same file, the newer copy stays and the other is saved under <code>.handoff/conflicts/</code>.</p>
+        </details>
+        <details>
+          <summary>Does the Team digest send my notes to Leftoff?</summary>
+          <p>No. <code>leftoff digest</code> reads the repo on your machine or your GitHub Actions runner. The workflow from <code>npx leftoff-ai init --digest</code> sends your license key to Leftoff to check the Team subscription, and nothing else. The digest text goes only to your own Slack webhook (<code>SLACK_WEBHOOK_URL</code>) or, if you set them, your own Resend account. Leftoff's servers never see the digest or your notes.</p>
+        </details>
+        <details>
           <summary>Which commands can I run myself?</summary>
-          <p>After init you can run node .handoff/leftoff.mjs status, save, and tidy, or the same commands via npx leftoff-ai. save accepts --did, --next, --blocked, --dont, --files, and a --decision with --why and --rejected. tidy rotates entries past the caps into the archive. /leftoff is the in-editor command in both tools.</p>
+          <p>After init you can run node .handoff/leftoff.mjs status, save, and tidy, or the same commands via npx leftoff-ai. save accepts --did, --next, --blocked, --dont, --files, and a --decision with --why and --rejected. tidy rotates entries past the caps into the archive. search finds notes by word or quoted phrase, import brings in Claude Code, Cline, Cursor, or claude-mem memory, export writes a notes block into AGENTS.md or CLAUDE.md, and digest prints a Team brief. /leftoff is the in-editor command in both tools.</p>
         </details>
         <details>
           <summary>How large is the memory? What are the caps?</summary>
@@ -501,7 +554,7 @@ node .handoff/leftoff.mjs tidy</pre>
         </details>
         <details>
           <summary>What does the Team plan cost?</summary>
-          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and <code>--recovery &lt;code&gt;</code>. Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. The offer is on the <a href="/#team">homepage</a>.</p>
+          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and <code>--recovery &lt;code&gt;</code>. Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. The offer is on the <a href="/#team">homepage</a>. Team also gets a weekly digest of the notes, printed from the repo and posted to your own Slack. Leftoff's servers see only the license key, not the digest.</p>
         </details>
         <details>
           <summary>Can I get a refund on Leftoff Pro?</summary>
@@ -509,7 +562,7 @@ node .handoff/leftoff.mjs tidy</pre>
         </details>
         <details>
           <summary>What does Leftoff not do?</summary>
-          <p>It cannot update notes after a session has already ended; if you want a guaranteed write, run /leftoff or save yourself. Two sessions that finish at the same time can overwrite NEXT.md — last write wins, with no merge in the free CLI. Cursor / Grok Build cloud agents do not run sessionStart.</p>
+          <p>It cannot update notes after a session has already ended; if you want a guaranteed write, run /leftoff or save yourself. Two sessions that save at the same time both keep their plan, because each save is its own file in .handoff/next/. Cursor / Grok Build cloud agents do not run sessionStart.</p>
         </details>
       </section>
 

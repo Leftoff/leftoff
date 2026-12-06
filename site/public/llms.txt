@@ -8,7 +8,9 @@ How each tool connects: Claude Code, Cursor / Grok Build, and Codex use hooks (S
 
 Also free and local: `leftoff brief` prints a short handoff (goal, decisions, what you ruled out, next step, recent files, git status) to paste into the next tool; `leftoff check` warns when the notes have drifted from the repo; at the end of a session Leftoff records files changed, commit subjects, and a test result with no model (`"autoCapture": false` turns it off); a GitHub Action updates the notes when a pull request merges. Pro sync is end-to-end encrypted with a recovery code.
 
-MCP server (free, opt-in): `npx leftoff-ai mcp` is a local server with five tools: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, and leftoff_status. Add it with `npx leftoff-ai init --mcp` or `npx leftoff-ai mcp install`. It works with Claude Code, Cursor, and Codex.
+New in 0.8.0: plan saves are one file each, so two sessions do not erase each other's plan; `leftoff search` looks through the notes and the commits that touched them; `leftoff import` brings in memory from Claude Code, Cline, Cursor rules, or a claude-mem export (preview first), and `leftoff export` writes a notes block into AGENTS.md or CLAUDE.md; Team can post a weekly digest from the repo to its own Slack with `npx leftoff-ai init --digest`. Leftoff's servers see only the license key, not the digest.
+
+MCP server (free, opt-in): `npx leftoff-ai mcp` is a local server with six tools: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, leftoff_search, and leftoff_status. Add it with `npx leftoff-ai init --mcp` or `npx leftoff-ai mcp install`. It works with Claude Code, Cursor, and Codex.
 
 Install with `npx leftoff-ai init`. The npm package is `leftoff-ai` (MIT license). Requires Node.js 18 or later. No account, no API key, works offline after init.
 

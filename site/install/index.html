@@ -93,8 +93,18 @@
         },
         {
           "@type": "HowToStep",
+          "name": "Search, import and export",
+          "text": "Run npx leftoff-ai search followed by words or a quoted phrase to search the notes, the archive and the commits that touched them. Run npx leftoff-ai import to preview memory from Claude Code, Cline, Cursor rules or a claude-mem export, then add --write to bring it in. Run npx leftoff-ai export --write to put a notes block into AGENTS.md and CLAUDE.md."
+        },
+        {
+          "@type": "HowToStep",
           "name": "Check that the notes are fresh",
           "text": "Run npx leftoff-ai check. It warns when the notes have drifted from the repo and never blocks."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Optional, Team: post a weekly digest to your own Slack",
+          "text": "Run npx leftoff-ai init --digest to add .github/workflows/leftoff-digest.yml. In the repo's GitHub secrets add LEFTOFF_LICENSE with your Team license key and SLACK_WEBHOOK_URL with a Slack incoming webhook. The workflow runs on Mondays and on demand. Leftoff only receives the license key, never the digest."
         }
       ]
     },
@@ -181,6 +191,19 @@
       </div>
       <p>It warns when NEXT.md is 5 or more commits behind, a path or branch named in the notes is gone, or the notes are old. It never blocks. At the end of a session, Leftoff also records the files changed, commit subjects, and a test result, with no model and nothing leaving your machine. Set <code>"autoCapture": false</code> in <code>.handoff/config.json</code> to turn that off.</p>
 
+      <h2>3. Search, import, and export</h2>
+      <p>Search your notes, the archive, and the commits that touched them. Every word has to appear. A quoted query is one phrase:</p>
+      <div class="install">
+        <code id="ic2d"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai search "why we dropped Prisma"</code>
+        <button type="button" data-copy data-target="ic2d" aria-label="Copy the search command">Copy</button>
+      </div>
+      <p>Already have memory somewhere else? <code>import</code> reads Claude Code memory, a Cline <code>memory-bank</code> folder, Cursor rules, and a claude-mem JSON export. It prints a preview by default. Add <code>--write</code> to bring it in. Running it again replaces the same block.</p>
+      <div class="install">
+        <code id="ic2e"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai import --write</code>
+        <button type="button" data-copy data-target="ic2e" aria-label="Copy the import command">Copy</button>
+      </div>
+      <p>To put a short notes block into <code>AGENTS.md</code> and <code>CLAUDE.md</code> for tools that only read those files, run <code>npx leftoff-ai export</code> for a preview, then add <code>--write</code>. It writes only between its own markers and leaves the rest of the file alone.</p>
+
       <h2>Claude Code</h2>
       <p>Nothing else to do after init. Open the repo in Claude Code. Hooks load the notes at session start and after compaction, remind the agent before compaction, and nudge it at the end of a turn if the code changed but the notes did not. <code>/leftoff</code> saves the notes on demand.</p>
       <p>You can also install it as a plugin from inside Claude Code:</p>
@@ -209,7 +232,7 @@ args = [".handoff/leftoff.mjs", "mcp"]</code>
       </div>
 
       <h2>Any MCP client</h2>
-      <p>The MCP server is free and opt-in. It gives the agent five tools: <code>leftoff_read</code>, <code>leftoff_save</code>, <code>leftoff_decision</code>, <code>leftoff_brief</code>, and <code>leftoff_status</code>. Add the configs for Claude Code, Cursor, and Codex with one command:</p>
+      <p>The MCP server is free and opt-in. It gives the agent six tools: <code>leftoff_read</code>, <code>leftoff_save</code>, <code>leftoff_decision</code>, <code>leftoff_brief</code>, <code>leftoff_search</code>, and <code>leftoff_status</code>. Add the configs for Claude Code, Cursor, and Codex with one command:</p>
       <div class="install">
         <code id="ic6"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai mcp install</code>
         <button type="button" data-copy data-target="ic6" aria-label="Copy the MCP install command">Copy</button>
@@ -261,6 +284,15 @@ args = [".handoff/leftoff.mjs", "mcp"]</code>
 
       <h2>Teams</h2>
       <p>Everyone on a team installs the same way. Share the recovery code from the first login, and each person runs <code>login &lt;their-license-key&gt; --recovery &lt;code&gt;</code>. See <a href="/#team">Team plans</a>.</p>
+
+      <h3>Weekly digest in your own Slack</h3>
+      <p>Team can print a digest of what moved, what was decided, what is open, and what is next, straight from the repo. Add the workflow:</p>
+      <div class="install">
+        <code id="ic12"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init --digest</code>
+        <button type="button" data-copy data-target="ic12" aria-label="Copy the digest setup command">Copy</button>
+      </div>
+      <p>That writes <code>.github/workflows/leftoff-digest.yml</code>. In the repo's GitHub settings, under Secrets and variables, Actions, add <code>LEFTOFF_LICENSE</code> (your Team license key) and <code>SLACK_WEBHOOK_URL</code> (a Slack incoming webhook). To send by email through your own Resend account instead, add <code>RESEND_API_KEY</code>, <code>DIGEST_EMAIL_FROM</code>, and <code>DIGEST_EMAIL_TO</code>. It runs Mondays and on demand. Preview it any time with <code>npx leftoff-ai digest</code>, or <code>digest --daily</code>.</p>
+      <p>Leftoff receives only the license key, to check the subscription. The digest goes to your Slack or your Resend account, and Leftoff's servers never see it.</p>
 
       <p class="fine">Questions: <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>. Source and releases: <a href="https://github.com/Leftoff/leftoff">GitHub</a> and <a href="https://www.npmjs.com/package/leftoff-ai">npm</a>.</p>
     </main>

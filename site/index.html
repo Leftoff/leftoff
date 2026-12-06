@@ -106,7 +106,7 @@
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "0.6.0",
+      "softwareVersion": "0.8.0",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -131,7 +131,7 @@
         {
           "@type": "Offer",
           "name": "Leftoff Team",
-          "description": "Shared Pro sync for a team. $10 per seat per month, or $96 per seat per year ($8 per seat per month). Cancel any time.",
+          "description": "Shared Pro sync for a team, plus a weekly digest posted to your own Slack. $10 per seat per month, or $96 per seat per year ($8 per seat per month). Cancel any time.",
           "price": "10.00",
           "priceCurrency": "USD",
           "availability": "https://schema.org/PreOrder",
@@ -143,11 +143,15 @@
         "One memory for Claude Code, Cursor / Grok Build and Codex",
         "Hooks for Claude Code, Cursor / Grok Build and Codex (SessionStart, PreCompact, Stop) load the notes at session start and after compaction, and nudge when code changed but the notes did not",
         "AGENTS.md section for Codex and other tools",
-        "Local MCP server (leftoff_read, leftoff_save, leftoff_decision, leftoff_status, leftoff_brief), free",
+        "Local MCP server (leftoff_read, leftoff_save, leftoff_decision, leftoff_status, leftoff_brief, leftoff_search), free",
         "Switch brief: leftoff brief prints a short handoff to paste into the next tool",
         "Freshness check: leftoff check warns when the notes have drifted from the repo",
         "Model-free auto-capture of files changed, commit subjects and test results at the end of a session, with an off switch",
         "GitHub Action that updates the notes when a pull request merges",
+        "Conflict-safe plans: each save is its own file, so two sessions do not erase each other",
+        "Search across notes, the archive and the commits that touched them (leftoff search, leftoff_search)",
+        "Import memory from Claude Code, Cline, Cursor rules or a claude-mem export, and export a notes block to AGENTS.md or CLAUDE.md",
+        "Team digest: a weekly digest from the repo posted to your own Slack (Team plan)",
         "No account, no API key, no background service, no telemetry in the free CLI",
         "Works offline after npx leftoff-ai init",
         "Leftoff Pro: automatic sync between your computers, end-to-end encrypted (Founding Member, $49 lifetime)"
@@ -264,7 +268,39 @@
           "name": "What is the Leftoff MCP server, and does it cost anything?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It is free. npx leftoff-ai mcp runs a small local server that gives your agent five tools: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, and leftoff_status. It works with Claude Code, Cursor, and Codex, and it is opt-in. Add it with npx leftoff-ai init --mcp, or run npx leftoff-ai mcp install in a project that already has Leftoff. With Pro sync on, MCP reads pull and MCP saves push."
+            "text": "It is free. npx leftoff-ai mcp runs a small local server that gives your agent six tools: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, leftoff_search, and leftoff_status. It works with Claude Code, Cursor, and Codex, and it is opt-in. Add it with npx leftoff-ai init --mcp, or run npx leftoff-ai mcp install in a project that already has Leftoff. With Pro sync on, MCP reads pull and MCP saves push."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I search my old notes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "leftoff search looks through .handoff, the archive, and the commit subjects that touched .handoff. Every word has to appear, and a quoted query is one phrase, for example npx leftoff-ai search \"why we dropped Prisma\". --json prints the hits. There is no index, and nothing is uploaded. The MCP tool leftoff_search does the same for your agent."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does importing and exporting memory work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "leftoff import reads memory that is already on your machine: a Memory heading in CLAUDE.md, Claude Code auto memory under ~/.claude/projects, a Cline memory-bank folder, Cursor rules, and a claude-mem JSON export (claude-mem-export.json, or pass --claude-mem <file>). It prints a preview and writes nothing until you pass --write. Running it again replaces the same marked block, so it does not pile up. leftoff export writes a short notes block into AGENTS.md and CLAUDE.md, only between <!-- leftoff:notes --> markers, so text outside the block stays put. Both stay on your machine."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens when two sessions save at once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each plan save is its own file in .handoff/next/, and NEXT.md is the combined view of those files, newest first, with duplicate lines dropped. Both plans survive. If NEXT.md ends up with git conflict markers, the next brief, status, or session start rebuilds it from those files. With Pro sync, if two machines edit the same file, the newer copy stays and the other is saved under .handoff/conflicts/."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the Team digest send my notes to Leftoff?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. leftoff digest reads the repo on your machine or your GitHub Actions runner. The workflow from npx leftoff-ai init --digest sends your license key to Leftoff to check the Team subscription, and nothing else. The digest text goes only to your own Slack webhook (SLACK_WEBHOOK_URL) or, if you set them, your own Resend account. Leftoff's servers never see the digest or your notes."
           }
         },
         {
@@ -321,7 +357,7 @@
           "name": "What does the Team plan cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and --recovery <code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months."
+            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and --recovery <code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Team also gets a weekly digest of the notes, printed from the repo and posted to your own Slack. Leftoff's servers see only the license key, not the digest."
           }
         },
         {
@@ -424,7 +460,7 @@
             <p class="price-name">Free</p>
             <p class="price-amount">$0</p>
             <p class="price-sub">forever, MIT</p>
-            <p class="price-what">The CLI, hooks for Claude Code and Cursor, the Codex AGENTS.md section, and the MCP server.</p>
+            <p class="price-what">The CLI, hooks for Claude Code, Cursor, and Codex, the MCP server, search, and import and export.</p>
             <p class="price-cta"><code>npx leftoff-ai init</code></p>
           </li>
           <li class="price-card price-card-pro">
@@ -439,7 +475,7 @@
             <p class="price-name">Team</p>
             <p class="price-amount" data-team-price>$10</p>
             <p class="price-sub" data-team-note>per seat / month</p>
-            <p class="price-what">Shared, end-to-end encrypted sync for the team's projects.</p>
+            <p class="price-what">Shared, end-to-end encrypted sync for the team's projects, plus a weekly digest to your own Slack.</p>
             <div class="team-toggle" role="group" aria-label="Billing period">
               <button type="button" data-team-interval="month" aria-pressed="true">Monthly</button>
               <button type="button" data-team-interval="year" aria-pressed="false">Yearly</button>
@@ -667,7 +703,7 @@
           </li>
           <li>
             <h3>MCP server</h3>
-            <p>Five local tools: <code>leftoff_read</code>, <code>leftoff_save</code>, <code>leftoff_decision</code>, <code>leftoff_status</code>, and <code>leftoff_brief</code>. Free and opt-in.</p>
+            <p>Six local tools: <code>leftoff_read</code>, <code>leftoff_save</code>, <code>leftoff_decision</code>, <code>leftoff_status</code>, <code>leftoff_brief</code>, and <code>leftoff_search</code>. Free and opt-in.</p>
           </li>
           <li>
             <h3>Switch brief</h3>
@@ -690,8 +726,20 @@
             <p>Pro syncs your notes between computers, end-to-end encrypted. The key stays on your machines, and a recovery code adds a new one. <a href="#sync">How it works</a>.</p>
           </li>
           <li>
-            <h3>Plain and portable</h3>
-            <p>Everything is markdown you can open, review in a pull request, and keep if you stop using Leftoff.</p>
+            <h3>Conflict-safe notes</h3>
+            <p>Each plan save is its own file in <code>.handoff/next/</code>, and NEXT.md is the combined view. Two sessions saving at once both keep their plan, and a conflicted NEXT.md is rebuilt for you.</p>
+          </li>
+          <li>
+            <h3>Search</h3>
+            <p><code>leftoff search</code> looks through your notes, the archive, and the commits that touched them. Words, or a quoted phrase. No index, nothing uploaded.</p>
+          </li>
+          <li>
+            <h3>Import and export</h3>
+            <p><code>leftoff import</code> brings in memory from Claude Code, Cline, Cursor rules, or a claude-mem export, as a preview first. <code>leftoff export</code> writes a short block into AGENTS.md or CLAUDE.md.</p>
+          </li>
+          <li>
+            <h3>Team digest</h3>
+            <p>A weekly digest printed from the repo and posted to your own Slack. Leftoff's servers see only the license key, not the digest. Part of Team.</p>
           </li>
         </ul>
       </section>
@@ -701,7 +749,7 @@
           <p class="eyebrow">MCP server · free</p>
           <h2>Let the agent read and save the notes itself.</h2>
           <p>
-            Add the Leftoff MCP server and your agent gets five tools, instead of a prompt asking it to remember. It runs locally over stdio, needs no account, and works with Claude Code, Cursor, and Codex. It is opt-in.
+            Add the Leftoff MCP server and your agent gets six tools, instead of a prompt asking it to remember. It runs locally over stdio, needs no account, and works with Claude Code, Cursor, and Codex. It is opt-in.
           </p>
           <div class="install">
             <code id="mcp-install-command"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init --mcp</code>
@@ -714,6 +762,7 @@
           <li><code>leftoff_save</code><p>Record what this session did and what comes next.</p></li>
           <li><code>leftoff_decision</code><p>Append one decision to DECISIONS.md.</p></li>
           <li><code>leftoff_brief</code><p>A short handoff to paste into the next tool.</p></li>
+          <li><code>leftoff_search</code><p>Search the notes, the archive, and the commits that touched them.</p></li>
           <li><code>leftoff_status</code><p>Check how fresh the notes are, and whether they have drifted from the repo.</p></li>
         </ul>
       </section>
@@ -785,9 +834,11 @@
 
       <section class="why" id="whats-new">
         <p class="eyebrow">What's new</p>
-        <h2>What's new in 0.7.0</h2>
+        <h2>What's new in 0.8.0</h2>
+        <p class="why-intro">Leftoff 0.8.0 keeps two sessions from erasing each other's plan. Search looks through your notes and the commits that touched them. You can bring in memory you already have from Claude Code, Cline, or Cursor, and write a short block back into AGENTS.md or CLAUDE.md. Teams can print a weekly digest in the repo and post it to their own Slack. The notes stay in the repo. Leftoff's servers only see the license key, not the digest.</p>
+        <p class="fine">Update with <code>npx leftoff-ai@latest init</code>. <a href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md">Full changelog</a>.</p>
+        <h3>What's new in 0.7.0</h3>
         <p class="why-intro">Leftoff 0.7.0 adds a short brief you can paste into the next tool, warnings when your notes have drifted from the repo, and a quiet record of files, commits, and test results at the end of a session. Codex now gets the same SessionStart, PreCompact, and Stop hooks as Claude Code, after you trust the project. All of this stays on your machine.</p>
-        <p class="fine">Plus: <code>save</code> now reads JSON piped on stdin. <a href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md">Full changelog</a>. Update with <code>npx leftoff-ai@latest init</code>.</p>
       </section>
 
       <section class="start" id="start">
@@ -846,7 +897,23 @@
         </details>
         <details>
           <summary>What is the Leftoff MCP server, and does it cost anything?</summary>
-          <p>It is free. <code>npx leftoff-ai mcp</code> runs a small local server that gives your agent five tools: <code>leftoff_read</code>, <code>leftoff_save</code>, <code>leftoff_decision</code>, <code>leftoff_brief</code>, and <code>leftoff_status</code>. It works with Claude Code, Cursor, and Codex, and it is opt-in. Add it with <code>npx leftoff-ai init --mcp</code>, or run <code>npx leftoff-ai mcp install</code> in a project that already has Leftoff. With Pro sync on, MCP reads pull and MCP saves push.</p>
+          <p>It is free. <code>npx leftoff-ai mcp</code> runs a small local server that gives your agent six tools: <code>leftoff_read</code>, <code>leftoff_save</code>, <code>leftoff_decision</code>, <code>leftoff_brief</code>, <code>leftoff_search</code>, and <code>leftoff_status</code>. It works with Claude Code, Cursor, and Codex, and it is opt-in. Add it with <code>npx leftoff-ai init --mcp</code>, or run <code>npx leftoff-ai mcp install</code> in a project that already has Leftoff. With Pro sync on, MCP reads pull and MCP saves push.</p>
+        </details>
+        <details>
+          <summary>Can I search my old notes?</summary>
+          <p><code>leftoff search</code> looks through <code>.handoff</code>, the archive, and the commit subjects that touched <code>.handoff</code>. Every word has to appear, and a quoted query is one phrase, for example <code>npx leftoff-ai search "why we dropped Prisma"</code>. <code>--json</code> prints the hits. There is no index, and nothing is uploaded. The MCP tool <code>leftoff_search</code> does the same for your agent.</p>
+        </details>
+        <details>
+          <summary>How does importing and exporting memory work?</summary>
+          <p><code>leftoff import</code> reads memory that is already on your machine: a Memory heading in <code>CLAUDE.md</code>, Claude Code auto memory under <code>~/.claude/projects</code>, a Cline <code>memory-bank</code> folder, Cursor rules, and a claude-mem JSON export (<code>claude-mem-export.json</code>, or pass <code>--claude-mem &lt;file&gt;</code>). It prints a preview and writes nothing until you pass <code>--write</code>. Running it again replaces the same marked block, so it does not pile up. <code>leftoff export</code> writes a short notes block into <code>AGENTS.md</code> and <code>CLAUDE.md</code>, only between <code>&lt;!-- leftoff:notes --&gt;</code> markers, so text outside the block stays put. Both stay on your machine.</p>
+        </details>
+        <details>
+          <summary>What happens when two sessions save at once?</summary>
+          <p>Each plan save is its own file in <code>.handoff/next/</code>, and <code>NEXT.md</code> is the combined view of those files, newest first, with duplicate lines dropped. Both plans survive. If <code>NEXT.md</code> ends up with git conflict markers, the next <code>brief</code>, <code>status</code>, or session start rebuilds it from those files. With Pro sync, if two machines edit the same file, the newer copy stays and the other is saved under <code>.handoff/conflicts/</code>.</p>
+        </details>
+        <details>
+          <summary>Does the Team digest send my notes to Leftoff?</summary>
+          <p>No. <code>leftoff digest</code> reads the repo on your machine or your GitHub Actions runner. The workflow from <code>npx leftoff-ai init --digest</code> sends your license key to Leftoff to check the Team subscription, and nothing else. The digest text goes only to your own Slack webhook (<code>SLACK_WEBHOOK_URL</code>) or, if you set them, your own Resend account. Leftoff's servers never see the digest or your notes.</p>
         </details>
         <details>
           <summary>Does Leftoff run in the background, use a model, or collect telemetry?</summary>
@@ -875,7 +942,7 @@
         </details>
         <details>
           <summary>What does the Team plan cost?</summary>
-          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and <code>--recovery &lt;code&gt;</code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months.</p>
+          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and <code>--recovery &lt;code&gt;</code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Team also gets a weekly digest of the notes, printed from the repo and posted to your own Slack. Leftoff's servers see only the license key, not the digest.</p>
         </details>
         <details>
           <summary>Can I get a refund on Leftoff Pro?</summary>
@@ -939,7 +1006,7 @@
         <div>
           <p class="eyebrow">Team</p>
           <h2>Shared sync for a team.</h2>
-          <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Every seat syncs the same project notes, end-to-end encrypted: each project has one key, shared with teammates by the recovery code from the first login, and Leftoff cannot read the notes. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
+          <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Every seat syncs the same project notes, end-to-end encrypted: each project has one key, shared with teammates by the recovery code from the first login, and Leftoff cannot read the notes. Team also gets a weekly digest, printed from the repo and posted to your own Slack. Leftoff's servers see only the license key, not the digest. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
         </div>
         <div class="team-card" data-team-widget>
           <div class="team-toggle" role="group" aria-label="Billing period">
