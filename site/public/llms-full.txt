@@ -147,6 +147,13 @@ Codex, and other tools that read AGENTS.md, read that file at the start of a ses
 - `save` reads JSON piped on stdin.
 - Leftoff 0.7.0 adds a short brief you can paste into the next tool, warnings when your notes have drifted from the repo, and a quiet record of files, commits, and test results at the end of a session. Codex now gets the same SessionStart, PreCompact, and Stop hooks as Claude Code, after you trust the project. All of this stays on your machine.
 
+## First-run guide and doctor (0.9.0)
+
+- `npx leftoff-ai` with no arguments tells you the one next step: set up, or status plus a save example. A command run from a subfolder uses the git root.
+- `leftoff doctor` checks Node, git, hooks, MCP config, Codex trust, the digest workflow, and your license, and prints the exact fix. `doctor --fix` repairs scripts an upgrade left behind.
+- A mistyped command or flag gets a suggestion. Errors say how to fix them, and hide the stack unless `LEFTOFF_DEBUG=1`.
+- `init --digest` prints the exact `gh secret set` commands. On a terminal it can store the Slack webhook with gh and send a test message. The webhook is never printed.
+
 ## Search, import, export, conflict-safe notes, and the Team digest (0.8.0)
 
 - Each plan save is one file under .handoff/next/. NEXT.md is the combined view, newest first, duplicates dropped, so two sessions do not erase each other. A conflicted NEXT.md is rebuilt from those files.

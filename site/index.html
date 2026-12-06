@@ -106,7 +106,7 @@
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "0.8.0",
+      "softwareVersion": "0.9.0",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -834,7 +834,9 @@
 
       <section class="why" id="whats-new">
         <p class="eyebrow">What's new</p>
-        <h2>What's new in 0.8.0</h2>
+        <h2>What's new in 0.9.0</h2>
+        <p class="why-intro">Not sure what to run? <code>npx leftoff-ai</code> with no arguments tells you the one next step. <code>npx leftoff-ai doctor</code> checks Node, git, hooks, MCP config, Codex trust, and your license, and prints the exact fix. <code>doctor --fix</code> repairs scripts an upgrade left behind. Typos get a suggestion, and errors say how to fix them. <code>init --digest</code> prints the exact <code>gh secret set</code> commands, and can store your Slack webhook and send a test.</p>
+        <h3>What's new in 0.8.0</h3>
         <p class="why-intro">Leftoff 0.8.0 keeps two sessions from erasing each other's plan. Search looks through your notes and the commits that touched them. You can bring in memory you already have from Claude Code, Cline, or Cursor, and write a short block back into AGENTS.md or CLAUDE.md. Teams can print a weekly digest in the repo and post it to their own Slack. The notes stay in the repo. Leftoff's servers only see the license key, not the digest.</p>
         <h3>What's new in 0.8.1</h3>
         <p class="why-intro">Leftoff 0.8.1 makes automatic digest delivery a Team feature. The scheduled workflow posts to Slack or email only when your license check confirms an active Team plan. Otherwise it prints the digest in the job log. If Leftoff cannot be reached, it still delivers. A repeat <code>import --write</code> now says "Nothing changed." Repos that set up the digest earlier should re-run <code>npx leftoff-ai init --digest</code> to update the workflow.</p>
