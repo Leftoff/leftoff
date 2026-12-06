@@ -15,7 +15,7 @@ import {
   signLicense,
   verifyLicense,
 } from '../src/lib/pro-core.js'
-import { generateSyncSecret, secretBase64 } from '../src/lib/sync-key.js'
+import { generateSyncSecret, keyFingerprint, loadSyncKey, secretBase64 } from '../src/lib/sync-key.js'
 import issueLicense from '../netlify/functions/issue-license.js'
 import { remove, run, tempDir } from '../test-support/helpers.js'
 
@@ -177,6 +177,7 @@ test('push and pull round-trip ciphertext and keep conflict copies', async () =>
           tag: 'stale',
           updatedAt: '2026-01-01T00:00:00.000Z',
         }],
+        keyFingerprint: keyFingerprint(loadSyncKey(home).bytes),
       }),
     })
     const rejected = await handleSync(stale, { store, secret: SECRET })

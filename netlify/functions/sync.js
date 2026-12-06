@@ -97,7 +97,9 @@ export async function handleSync(req, { store, secret, licenseStore } = {}) {
   if (incoming && !FINGERPRINT_RE.test(incoming)) return json({ error: 'fingerprint' }, 400)
   const meta = await readJson(store, fingerprintKey)
   const storedFingerprint = typeof meta?.fingerprint === 'string' ? meta.fingerprint : ''
-  if (storedFingerprint && incoming && incoming !== storedFingerprint && body?.reset !== true) {
+  // Once a project has a key fingerprint, every write must prove which key it used. A write with
+  // no fingerprint (an older client) would put ciphertext under another key into the project.
+  if (storedFingerprint && body?.reset !== true && incoming !== storedFingerprint) {
     return json({ error: 'key_mismatch' }, 409)
   }
 
