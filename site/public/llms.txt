@@ -6,7 +6,7 @@ Leftoff writes a short handoff into the repo as markdown (`.handoff`: where you 
 
 How each tool connects: Claude Code and Cursor / Grok Build use hooks. Notes load at session start and after compaction, there is a reminder before compaction, and a nudge at the end of a turn if the code changed but the notes did not. Codex and other tools that read AGENTS.md get a short Leftoff section in that file. That is instructions, not hooks, so nothing is saved automatically on compaction. Grok Build is Cursor's new name; Leftoff's Cursor rules, hooks, and /leftoff command work the same as in Cursor.
 
-MCP server (free, opt-in): `npx leftoff-ai mcp` is a local server with four tools: leftoff_read, leftoff_save, leftoff_decision, and leftoff_status. Add it with `npx leftoff-ai init --mcp` or `npx leftoff-ai mcp install`. It works with Claude Code, Cursor, and Codex.
+MCP server (free, opt-in): `npx leftoff-ai mcp` is a local server with five tools: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, and leftoff_status. Add it with `npx leftoff-ai init --mcp` or `npx leftoff-ai mcp install`. It works with Claude Code, Cursor, and Codex.
 
 Install with `npx leftoff-ai init`. The npm package is `leftoff-ai` (MIT license). Requires Node.js 18 or later. No account, no API key, works offline after init.
 

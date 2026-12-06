@@ -19,8 +19,9 @@ test('init writes an AGENTS.md section and leaves the rest of an existing file a
     assert.match(text, /Use tabs/)
     assert.equal(text.match(/leftoff:start/g).length, 1)
     assert.match(text, /`\.handoff\/NEXT\.md`/)
-    assert.match(text, /does not install hooks/)
-    assert.doesNotMatch(text, /PreCompact|sessionStart hook/)
+    assert.match(text, /\.codex\/hooks\.json/)
+    assert.match(text, /SessionStart/)
+    assert.doesNotMatch(text, /does not install hooks/)
     const before = text
     const second = await run(dir, ['init'])
     assert.equal(second.code, 0, second.err)

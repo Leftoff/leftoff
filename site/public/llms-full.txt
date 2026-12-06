@@ -131,11 +131,11 @@ Cloud agents do not run sessionStart. They still get the always-on rule, which t
 
 <!--V040:ON-->## How Codex and other AGENTS.md tools pick it up
 
-Codex, and other tools that read AGENTS.md, read that file at the start of a session. `npx leftoff-ai init` writes a short Leftoff section in AGENTS.md that points the agent at the .handoff notes. This is instruction-file based. There are no hooks for Codex, so nothing is injected into context automatically and nothing is saved automatically on compaction. The section tells the agent to read the notes first and to update them when it finishes a task, but that depends on the agent following the instructions. You can also run `node .handoff/leftoff.mjs save`.
+Codex, and other tools that read AGENTS.md, read that file at the start of a session. `npx leftoff-ai init` writes a short Leftoff section in AGENTS.md that points the agent at the .handoff notes. init also writes .codex/hooks.json for SessionStart, PreCompact, and Stop. Codex runs those hooks after you trust the project and review them. Leftoff does not edit the home Codex config. The section tells the agent to read the notes first and to update them when it finishes a task. You can also run `node .handoff/leftoff.mjs save`.
 
 <!--V040:END-->## MCP server
 
-`npx leftoff-ai mcp` runs a small local MCP server over stdio. It is free and opt-in. The tools are `leftoff_read` (read the handoff, NEXT.md first), `leftoff_save` (record what the session did and what is next), `leftoff_decision` (append one decision), and `leftoff_status` (how fresh the files are). It works with Claude Code, Cursor, and Codex. Add the client configs with `npx leftoff-ai init --mcp`, or run `npx leftoff-ai mcp install` in a project that already has Leftoff. With Pro sync on, `leftoff_read` pulls first and `leftoff_save` pushes after the write. `leftoff save` also accepts one JSON object on stdin when you pass no save flags.
+`npx leftoff-ai mcp` runs a small local MCP server over stdio. It is free and opt-in. The tools are `leftoff_read` (read the handoff, NEXT.md first), `leftoff_save` (record what the session did and what is next), `leftoff_decision` (append one decision), `leftoff_brief` (a short handoff for another tool), and `leftoff_status` (how fresh the files are, including drift). It works with Claude Code, Cursor, and Codex. Add the client configs with `npx leftoff-ai init --mcp`, or run `npx leftoff-ai mcp install` in a project that already has Leftoff. With Pro sync on, `leftoff_read` pulls first and `leftoff_save` pushes after the write. `leftoff save` also accepts one JSON object on stdin when you pass no save flags.
 
 ## Privacy
 

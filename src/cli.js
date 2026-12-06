@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline'
 import { initProject } from './commands/init.js'
-import { INIT_CMD, LOCAL_CMD, applySave, formatStatus, inspectMemory, tidyMemory } from './hook/engine.js'
+import { INIT_CMD, LOCAL_CMD, applySave, briefReport, formatStatus, inspectMemory, tidyMemory } from './hook/engine.js'
 import { findProjectRoot, readSaveStdin, runMcp } from './hook/mcp.js'
 import { loadLicense, pullSync, runProCommand } from './hook/pro.js'
 import { runTeamCommand } from './hook/team.js'
@@ -22,6 +22,8 @@ Usage
   ${INIT_CMD} mcp
   ${INIT_CMD} mcp install
   ${LOCAL_CMD} status [--json]
+  ${LOCAL_CMD} check [--json]
+  ${LOCAL_CMD} brief [--json]
   ${LOCAL_CMD} save --did "what changed" --next "what is next"
   ${LOCAL_CMD} handoff --did "what changed" --next "what is next"
   ${LOCAL_CMD} tidy
@@ -249,14 +251,30 @@ export async function main(argv = [], options = {}) {
       }
       return runMcp(findProjectRoot(options.cwd || extracted.cwd || cwd))
     }
-    if (command === 'status') {
+    if (command === 'status' || command === 'check') {
       const report = inspectMemory(cwd, options.now)
+      if (command === 'check') {
+        if (!report.initialized) {
+          warn(`No project memory in this directory. Run \`${INIT_CMD} init\` to create it.`)
+          return 1
+        }
+        if (flags.json) log(JSON.stringify({ warnings: report.drift }, null, 2))
+        else if (report.drift.length) for (const warning of report.drift) log(warning)
+        else log('Notes match the repo.')
+        return 0
+      }
       if (flags.json) log(JSON.stringify(report, null, 2))
       else {
         log(formatStatus(report).trimEnd())
         if (report.initialized) showTip(cwd, options, log)
       }
       return report.initialized ? 0 : 1
+    }
+    if (command === 'brief') {
+      const report = briefReport(cwd)
+      if (flags.json) log(JSON.stringify(report, null, 2))
+      else log(report.text.trimEnd())
+      return 0
     }
     if (command === 'tidy') {
       const notes = tidyMemory(cwd)
@@ -267,7 +285,7 @@ export async function main(argv = [], options = {}) {
     if (command === 'save' || command === 'handoff') {
       const hasFlags = flags.did || flags.next || flags.now || flags.decision || flags.blocked || flags.dont
       let stdinSave = {}
-      if (!hasFlags && options.cwd == null && options.readStdin !== false && process.stdin.isTTY === false) {
+      if (!hasFlags && options.cwd == null && options.readStdin !== false && !process.stdin.isTTY) {
         stdinSave = await readSaveStdin(process.stdin)
       }
       const pick = (flag, fromStdin) => (typeof flag === 'string' ? flag : fromStdin || '')

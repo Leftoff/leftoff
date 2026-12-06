@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+
+- `leftoff brief` and the MCP tool `leftoff_brief` print a short handoff for the next tool: goal, recent decisions, ruled out, next step, recent files, and a short git status. It stays under about 2,500 characters. `--json` is supported.
+- `leftoff status`, `leftoff check`, and `leftoff_status` warn when notes have drifted from the repo: commits since NEXT.md changed, missing paths named in the notes, a branch named in the notes that is merged or gone, and notes older than a few days with newer repo activity. SessionStart adds one line when that happens. It does not block.
+- Stop and PreCompact record files, commit subjects, and a test result when one is easy to see. `"autoCapture": false` turns that off. The agent still writes the why.
+- `init` writes Codex hooks for SessionStart, PreCompact, and Stop in `.codex/hooks.json`. Codex supports all three. They run after you trust the project and review the hooks. `status` lists that file.
+- `save` now reads JSON piped on stdin.
+
 ## 0.6.0
 
 - Pro and Team sync is end to end encrypted. The sync key is 32 random bytes created on the first login and stored in `.handoff/state/sync-key.json`. It is never sent to the server and is not derived from the license or from `LEFTOFF_LICENSE_SECRET`.

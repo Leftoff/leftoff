@@ -9,7 +9,7 @@ import {
   GITIGNORE_BLOCK,
   RULE_MDC,
 } from '../lib/copy.js'
-import { mergeClaudeHooks, mergeCursorHooks, mergeHashBlock, mergeJsonFile, mergeMarked, removeMarked } from '../lib/merge.js'
+import { mergeClaudeHooks, mergeCodexHooks, mergeCursorHooks, mergeHashBlock, mergeJsonFile, mergeMarked, removeMarked } from '../lib/merge.js'
 import { mcpAlreadyInstalled } from '../mcp/install.js'
 import { DEFAULT_CONFIG, TEMPLATES } from '../hook/engine.js'
 
@@ -86,9 +86,12 @@ function installHooks(root, actions, warnings) {
     return
   }
   const engineSrc = fs.readFileSync(path.join(HOOK_SOURCE, 'engine.js'), 'utf8')
+    .replaceAll("from '../lib/local-tools.js'", "from './local-tools.mjs'")
+  const localToolsSrc = fs.readFileSync(path.join(HOOK_SOURCE, '..', 'lib', 'local-tools.js'), 'utf8')
   const hookSrc = fs.readFileSync(path.join(HOOK_SOURCE, 'leftoff-hook.js'), 'utf8')
     .replaceAll("from './engine.js'", "from './engine.mjs'")
     .replaceAll("from './pro.js'", "from './pro.mjs'")
+  actions.push({ file: path.join(destDir, 'local-tools.mjs'), action: writeManaged(path.join(destDir, 'local-tools.mjs'), localToolsSrc) })
   actions.push({ file: engineFile, action: writeManaged(engineFile, engineSrc) })
   actions.push({ file: hookFile, action: writeManaged(hookFile, hookSrc) })
 }
@@ -149,6 +152,7 @@ export function initProject(root, options = {}) {
 
   recordJson(path.join(root, '.claude', 'settings.json'), mergeClaudeHooks, actions, warnings)
   recordJson(path.join(root, '.cursor', 'hooks.json'), mergeCursorHooks, actions, warnings)
+  recordJson(path.join(root, '.codex', 'hooks.json'), mergeCodexHooks, actions, warnings)
 
   return { actions, warnings }
 }

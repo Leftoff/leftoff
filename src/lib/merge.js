@@ -209,6 +209,37 @@ const CURSOR_HOOKS = [
   ['preCompact', 'precompact', { timeout: 10 }],
 ]
 
+export function mergeCodexHooks(settings) {
+  if (settings.hooks != null && (typeof settings.hooks !== 'object' || Array.isArray(settings.hooks))) {
+    skip('hooks is not an object')
+  }
+  const next = structuredClone(settings)
+  const commandFor = (mode) => `node "$(git rev-parse --show-toplevel)/.handoff/hooks/leftoff-hook.mjs" ${mode} codex`
+  const specs = [
+    { event: 'SessionStart', matcher: 'startup|resume|clear|compact|fork', mode: 'session-start', timeout: 15, statusMessage: 'Loading project memory', additionalContextLimit: 4000 },
+    { event: 'PreCompact', matcher: 'manual|auto', mode: 'precompact', timeout: 10, statusMessage: 'Checking project memory' },
+    { event: 'Stop', matcher: '', mode: 'stop', timeout: 15, statusMessage: 'Checking project memory' },
+  ]
+  next.hooks ??= {}
+  for (const spec of specs) {
+    const groups = Array.isArray(next.hooks[spec.event]) ? next.hooks[spec.event] : []
+    next.hooks[spec.event] = groups
+    const exists = groups.some((group) => Array.isArray(group?.hooks) && group.hooks.some((handler) => hookMode(handler, spec.mode)))
+    if (exists) continue
+    const handler = {
+      type: 'command',
+      command: commandFor(spec.mode),
+      timeout: spec.timeout,
+      statusMessage: spec.statusMessage,
+    }
+    if (spec.additionalContextLimit) handler.additionalContextLimit = spec.additionalContextLimit
+    const group = { hooks: [handler] }
+    if (spec.matcher) group.matcher = spec.matcher
+    groups.push(group)
+  }
+  return next
+}
+
 export function mergeCursorHooks(settings) {
   if (settings.hooks != null && (typeof settings.hooks !== 'object' || Array.isArray(settings.hooks))) {
     skip('hooks is not an object')

@@ -99,7 +99,7 @@ AGENTS.md             a marked section for Codex and similar tools
 
 `CLAUDE.md` holds the standing instructions. The facts themselves are injected by hooks in `.claude/settings.json`, because they change every session:
 
-- `SessionStart` (startup, resume, clear, compact, and fork) puts a capped copy of the memory into context, including after compaction.
+- `SessionStart` (startup, resume, clear, compact, and fork) puts a capped copy of the memory into context, including after compaction. If the notes have drifted from the repo, it adds one line telling the agent to refresh them. It does not block.
 - `Stop` blocks the turn once per session when the worktree changed and `.handoff` did not. Claude keeps going long enough to write the notes, then stops.
 - `PreCompact` does the same once before context is summarized. If the notes are already current, the hook instead tells the summary to keep them.
 
@@ -131,11 +131,15 @@ Codex, and other tools that read `AGENTS.md`, get a marked section in that file.
 
 The section tells the agent to read `.handoff/NEXT.md` first, then the other memory files, before exploring the repo, and to update them when a task finishes or you say to hand off. That is the same instruction Claude Code and Cursor get.
 
-This path is an instruction file only. Leftoff does not install Codex hooks, and it does not save notes for you when a Codex session compacts. Run `/leftoff` or `node .handoff/leftoff.mjs save` when you want a guaranteed note. `node .handoff/leftoff.mjs status` lists `AGENTS.md` with the Claude Code and Cursor wiring.
+`init` also writes `.codex/hooks.json`. Codex currently supports the same three events Leftoff uses: `SessionStart`, `PreCompact`, and `Stop`. The command resolves the hook from the git root, so it still runs if Codex was started in a subdirectory. Codex runs project hooks only after you trust the project, and it asks you to review new hooks with `/hooks` before they run. Leftoff does not edit `~/.codex/hooks.json` or `~/.codex/config.toml`.
+
+`SessionStart` loads the notes and, when they look stale, adds one line telling the agent to refresh them. It does not block. `Stop` and `PreCompact` can ask for a note the same way Claude Code does. `PreCompact` on Codex does not accept a plain-text fact dump, so when the notes are already current the hook stays quiet. The next `SessionStart` after compaction loads the notes again.
+
+`status` lists `.codex/hooks.json` with the Claude Code and Cursor wiring.
 
 ## MCP tools
 
-`npx leftoff-ai mcp` speaks MCP on stdin and stdout. It uses the repo you launch it from, or the git root of that directory. The tools are `leftoff_read`, `leftoff_save`, `leftoff_decision`, and `leftoff_status`. Descriptions are one line each.
+`npx leftoff-ai mcp` speaks MCP on stdin and stdout. It uses the repo you launch it from, or the git root of that directory. The tools are `leftoff_read`, `leftoff_save`, `leftoff_decision`, `leftoff_status`, and `leftoff_brief`. Descriptions are one line each. `leftoff_brief` prints the same short handoff as `leftoff brief`.
 
 The server is a small JSON-RPC loop in this package. It does not depend on `@modelcontextprotocol/sdk`, so `npm install` stays the same size. It accepts both `Content-Length` frames and one JSON object per line, and it answers in the same framing.
 
@@ -189,19 +193,27 @@ command = "node"
 args = [".handoff/leftoff.mjs", "mcp"]
 ```
 
-`status` prints `ok` or `off` for `.mcp.json`, `.cursor/mcp.json`, and `.codex/config.toml`. `off` is not an error. When the server is installed, the `AGENTS.md` section names the four tools.
+`status` prints `ok` or `off` for `.mcp.json`, `.cursor/mcp.json`, and `.codex/config.toml`. `off` is not an error. When the server is installed, the `AGENTS.md` section names the tools.
 
 ## Commands
 
 ```bash
 npx leftoff-ai init
 node .handoff/leftoff.mjs status [--json]
+node .handoff/leftoff.mjs check [--json]
+node .handoff/leftoff.mjs brief [--json]
 node .handoff/leftoff.mjs save --did "what changed" --next "what is next"
 node .handoff/leftoff.mjs handoff --did "what changed"   # same as save
 node .handoff/leftoff.mjs tidy                            # rotate logs past the cap
 ```
 
-`status`, `save`, and `tidy` live in the repo after init, so they work when `npx` did not put a `leftoff` command on your PATH, and they work offline. `npx leftoff-ai status` is the same program when you would rather not use the local file. `leftoff` and `leftoff-ai` do the same thing if you installed the package.
+`status`, `check`, `brief`, `save`, and `tidy` live in the repo after init, so they work when `npx` did not put a `leftoff` command on your PATH, and they work offline. `npx leftoff-ai status` is the same program when you would rather not use the local file. `leftoff` and `leftoff-ai` do the same thing if you installed the package.
+
+`brief` is a compact handoff for the next tool, or for a fresh chat when you hit a usage limit. It includes the goal, recent decisions, what you ruled out, the next step, files touched recently, and a short `git status` plus `git diff --stat`. It stays under about 2,500 characters. `--json` prints the same fields.
+
+`check` prints only the drift warnings. `status` prints them too, under Notes. A warning shows when NEXT.md is 5 or more commits behind, when a path named in the notes is missing, when a branch named in the notes is merged or gone, or when the notes are 7 or more days old and the repo has changed since. Change `staleAfterCommits` and `staleAfterDays` in `.handoff/config.json`. Nothing blocks.
+
+On `Stop` and `PreCompact`, Leftoff writes a session entry with the files that changed, new commit subjects, and a test result when a known test command shows up in the session transcript. If there is no transcript, or no clear pass or fail, the test line is skipped. The same facts are not written twice. `"autoCapture": false` turns this off. It is on when the key is missing. The entry does not invent a reason. You still write the why.
 
 `save` flags:
 

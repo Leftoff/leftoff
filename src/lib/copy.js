@@ -61,15 +61,15 @@ When you finish a task, make a decision that would be costly to reverse, or the 
 - \`.handoff/DECISIONS.md\`: same heading shape, bullets \`Decision\`, \`Why\`, \`Rejected\`. Only for a real decision.
 - \`.handoff/BRIEF.md\`: only if stack, layout, conventions, or how to run the project changed.
 
-Keep BRIEF under 100 lines and NEXT under 40. Newest entries stay at the top. \`${LOCAL_CMD} tidy\` summarizes older entries into \`.handoff/archive/\`. \`${LOCAL_CMD} status\` shows how fresh the notes are.
+Keep BRIEF under 100 lines and NEXT under 40. Newest entries stay at the top. \`${LOCAL_CMD} tidy\` summarizes older entries into \`.handoff/archive/\`. \`${LOCAL_CMD} status\` shows how fresh the notes are. \`${LOCAL_CMD} brief\` prints a short handoff for the next tool.
 
-These are instructions for Codex and any other tool that reads \`AGENTS.md\`. Leftoff does not install hooks for those tools, and it does not save notes on compaction for them.`
+init installs Codex hooks in \`.codex/hooks.json\` for SessionStart, PreCompact, and Stop. Codex runs them after you trust the project and review the hooks. Leftoff does not edit the home Codex config. A session can record files, commits, and a test result. You still write the why.`
 
 export function agentsSection(mcp = false) {
   if (!mcp) return AGENTS_SECTION
   return `${AGENTS_SECTION}
 
-Leftoff MCP tools are installed: leftoff_read, leftoff_save, leftoff_decision, and leftoff_status. Read with leftoff_read before exploring. Save with leftoff_save when the task is done.`
+Leftoff MCP tools are installed: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, and leftoff_status. Read with leftoff_read before exploring. Save with leftoff_save when the task is done. leftoff_brief is the short handoff for another tool.`
 }
 
 export const CLAUDE_COMMAND = `---

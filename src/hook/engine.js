@@ -5,6 +5,7 @@ export const INIT_CMD = 'npx leftoff-ai'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { BRIEF_LIMIT, STALE_LINE, buildBrief, collectFacts, driftWarnings } from '../lib/local-tools.js'
 
 export const DEFAULT_CONFIG = {
   sessionLimit: 8,
@@ -13,6 +14,9 @@ export const DEFAULT_CONFIG = {
   stopNudge: true,
   compactNudge: true,
   autoSync: true,
+  autoCapture: true,
+  staleAfterCommits: 5,
+  staleAfterDays: 7,
 }
 
 export const BUDGETS = {
@@ -232,6 +236,11 @@ export function readConfig(root) {
     if (typeof parsed.stopNudge === 'boolean') config.stopNudge = parsed.stopNudge
     if (typeof parsed.compactNudge === 'boolean') config.compactNudge = parsed.compactNudge
     if (typeof parsed.autoSync === 'boolean') config.autoSync = parsed.autoSync
+    if (typeof parsed.autoCapture === 'boolean') config.autoCapture = parsed.autoCapture
+    for (const key of ['staleAfterCommits', 'staleAfterDays']) {
+      const value = Number(parsed[key])
+      if (Number.isInteger(value) && value > 0 && value < 10000) config[key] = value
+    }
   } catch {
     // Missing or hand-edited config falls back to defaults.
   }
@@ -460,23 +469,33 @@ export function inspectMemory(root, now = new Date()) {
     { id: 'claude-hooks', path: '.claude/settings.json', ok: fileContains(root, '.claude/settings.json', 'leftoff-hook') },
     { id: 'claude-command', path: '.claude/commands/leftoff.md', ok: fileContains(root, '.claude/commands/leftoff.md', 'leftoff:start') },
     { id: 'agents-md', path: 'AGENTS.md', ok: fileContains(root, 'AGENTS.md', 'leftoff:start') },
+    { id: 'codex-hooks', path: '.codex/hooks.json', ok: fileContains(root, '.codex/hooks.json', 'leftoff-hook') },
     { id: 'mcp-claude', path: '.mcp.json', ok: mcpWired(root, '.mcp.json'), optional: true },
     { id: 'mcp-cursor', path: '.cursor/mcp.json', ok: mcpWired(root, '.cursor/mcp.json'), optional: true },
     { id: 'mcp-codex', path: '.codex/config.toml', ok: mcpWired(root, '.codex/config.toml'), optional: true },
   ]
 
   const warnings = []
+  let drift = []
   if (initialized) {
     for (const item of memory) {
       if (item.overBudget) warnings.push(`${item.file} is over its cap of ${item.limit}. Run \`${LOCAL_CMD} tidy\` or shorten it.`)
     }
     if (overall === 'stale') warnings.push('Memory is more than 14 days old. The next session may be missing recent work.')
+    const filledAges = memory.filter((item) => item.exists && item.state !== 'untouched')
+    const newestAt = filledAges.length ? now.getTime() - Math.min(...filledAges.map((item) => item.ageMs)) : null
+    try {
+      drift = driftWarnings(root, config, now, { newestAt })
+      warnings.push(...drift)
+    } catch {
+      // A missing git repo or a slow status stays quiet.
+    }
     for (const item of wiring) {
       if (!item.ok && !item.optional) warnings.push(`Missing ${item.path}. Run \`${INIT_CMD} init\` to wire it without touching your notes.`)
     }
   }
 
-  return { initialized, overall, memory, wiring, warnings, config }
+  return { initialized, overall, memory, wiring, warnings, drift, config }
 }
 
 function ago(ms) {
@@ -738,17 +757,71 @@ function jsonBody(value) {
   return `${JSON.stringify(value)}\n`
 }
 
+function capturePath(root) {
+  return path.join(stateDir(root), 'capture.json')
+}
+
+function recordFacts(root, input, config, state) {
+  if (config.autoCapture === false) return
+  let facts
+  try {
+    facts = collectFacts(root, { since: state?.startedAt, transcriptPath: input.transcript_path })
+  } catch {
+    return
+  }
+  if (!facts) return
+  const fingerprint = JSON.stringify(facts)
+  try {
+    const previous = JSON.parse(fs.readFileSync(capturePath(root), 'utf8'))
+    if (previous?.fingerprint === fingerprint) return
+  } catch {
+    // First capture for this machine.
+  }
+  const lines = [`## ${formatStamp(new Date())} — Recorded`, '']
+  if (facts.files.length) lines.push(`- Files: ${facts.files.join(', ')}`)
+  if (facts.commits.length) lines.push(`- Commits: ${facts.commits.join('; ')}`)
+  if (facts.tests) lines.push(`- Tests: ${facts.tests}`)
+  try {
+    const paths = memoryPaths(root)
+    const text = insertEntry(readOrTemplate(paths.sessions, TEMPLATES.sessions), lines.join('\n'))
+    writeRotated(paths.sessions, path.join(root, '.handoff', 'archive', 'sessions.md'), text, {
+      limit: config.sessionLimit,
+      summarize: summarizeSession,
+      archiveTitle: 'Archived sessions',
+    })
+    if (state) writeSessionState(root, { ...state, memoryMtime: maxMemoryMtime(root) })
+    fs.mkdirSync(path.dirname(capturePath(root)), { recursive: true })
+    fs.writeFileSync(capturePath(root), `${JSON.stringify({ fingerprint }, null, 2)}\n`)
+  } catch {
+    // A full disk or a locked file should not break the session.
+  }
+}
+
+export function briefReport(root) {
+  if (!isInitialized(root)) notInit()
+  return buildBrief(root)
+}
+
+export { BRIEF_LIMIT, STALE_LINE }
+
 export function handleHook(mode, input = {}, options = {}) {
   const root = options.root || projectRoot(input, options.env || process.env)
   if (!isInitialized(root)) return { body: jsonBody({}) }
-  const host = detectHost(input, options.env || {})
+  const host = options.host || detectHost(input, options.env || {})
   const sessionId = sessionIdOf(input)
   const config = readConfig(root)
 
   if (mode === 'session-start') {
     if (!claimInject(root, sessionId, options.now)) return { body: jsonBody({}) }
     tidyMemory(root)
-    const text = renderContext(root, config)
+    let text = renderContext(root, config)
+    const drifted = inspectMemory(root).drift.length > 0
+    if (drifted) {
+      const extra = `\n\n${STALE_LINE}`
+      const budget = config.contextBudget || DEFAULT_CONFIG.contextBudget
+      if (text.length + extra.length > budget) text = text.slice(0, Math.max(0, budget - extra.length))
+      text += extra
+    }
     if (host === 'cursor') writeSnapshot(root, text)
     writeSessionState(root, {
       sessionId,
@@ -757,11 +830,8 @@ export function handleHook(mode, input = {}, options = {}) {
       gitPorcelain: gitPorcelain(root),
     })
     if (host === 'cursor') {
-      return {
-        body: jsonBody({
-          additional_context: 'Project memory for this session is in the always-applied rule leftoff-snapshot. Files in .handoff win if they disagree.',
-        }),
-      }
+      const line = 'Project memory for this session is in the always-applied rule leftoff-snapshot. Files in .handoff win if they disagree.'
+      return { body: jsonBody({ additional_context: drifted ? `${line} ${STALE_LINE}` : line }) }
     }
     return {
       body: jsonBody({
@@ -786,6 +856,8 @@ export function handleHook(mode, input = {}, options = {}) {
     memoryMtimeAtStart: state ? state.memoryMtime : null,
     status: input.status,
   })
+
+  recordFacts(root, input, config, state)
 
   if (nudge && claimNudge(root, mode, sessionId)) {
     if (host === 'cursor' && mode === 'stop') return { body: jsonBody({ followup_message: STOP_REASON }) }

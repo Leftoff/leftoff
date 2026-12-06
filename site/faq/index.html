@@ -189,7 +189,7 @@
           "name": "Does it work with Codex?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, through instruction files. Codex and other tools that read AGENTS.md read it at the start of a session. Running npx leftoff-ai init adds a short Leftoff section to AGENTS.md that points the agent at the .handoff notes. There are no hooks for Codex, so nothing is injected or saved automatically on compaction. The section tells the agent to read the notes first and to update them when it finishes a task, but that depends on the agent following the instructions. You can also run node .handoff/leftoff.mjs save."
+            "text": "Yes, through instruction files. Codex and other tools that read AGENTS.md read it at the start of a session. Running npx leftoff-ai init adds a short Leftoff section to AGENTS.md that points the agent at the .handoff notes. init also writes .codex/hooks.json for SessionStart, PreCompact, and Stop. Codex runs those hooks after you trust the project and review them. Leftoff does not edit the home Codex config. The section tells the agent to read the notes first and to update them when it finishes a task. You can also run node .handoff/leftoff.mjs save."
           }
         },
 <!--V040:END-->        {
@@ -355,10 +355,10 @@ CLAUDE.md             a marked section, appended
       <p>Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and <code>/leftoff</code> command work the same as in Cursor.</p>
 
 <!--V040:ON-->      <h2>Does it work with Codex?</h2>
-      <p>Yes, through instruction files. Codex and other tools that read <code>AGENTS.md</code> read it at the start of a session. Running <code>npx leftoff-ai init</code> adds a short Leftoff section to <code>AGENTS.md</code> that points the agent at the <code>.handoff</code> notes. There are no hooks for Codex, so nothing is injected or saved automatically on compaction. The section tells the agent to read the notes first and to update them when it finishes a task, but that depends on the agent following the instructions. You can also run <code>node .handoff/leftoff.mjs save</code>.</p>
+      <p>Yes, through instruction files. Codex and other tools that read <code>AGENTS.md</code> read it at the start of a session. Running <code>npx leftoff-ai init</code> adds a short Leftoff section to <code>AGENTS.md</code> that points the agent at the <code>.handoff</code> notes. init also writes .codex/hooks.json for SessionStart, PreCompact, and Stop. Codex runs those hooks after you trust the project and review them. Leftoff does not edit the home Codex config. The section tells the agent to read the notes first and to update them when it finishes a task. You can also run <code>node .handoff/leftoff.mjs save</code>.</p>
 
 <!--V040:END-->      <h2>MCP server</h2>
-      <p>The MCP server is free and opt-in. <code>npx leftoff-ai mcp</code> runs a small local server over stdio with four tools: <code>leftoff_read</code> reads the handoff, <code>leftoff_save</code> records what the session did and what is next, <code>leftoff_decision</code> appends one decision, and <code>leftoff_status</code> reports how fresh the files are. It works with Claude Code, Cursor, and Codex. Add the client configs with <code>npx leftoff-ai init --mcp</code>, or run <code>npx leftoff-ai mcp install</code> in a project that already uses Leftoff. With Pro sync on, MCP reads pull and MCP saves push. <code>leftoff save</code> also accepts one JSON object on stdin when you pass no save flags.</p>
+      <p>The MCP server is free and opt-in. <code>npx leftoff-ai mcp</code> runs a small local server over stdio with five tools: <code>leftoff_read</code> reads the handoff, <code>leftoff_save</code> records what the session did and what is next, <code>leftoff_decision</code> appends one decision, <code>leftoff_brief</code> prints a short handoff for another tool, and <code>leftoff_status</code> reports how fresh the files are. It works with Claude Code, Cursor, and Codex. Add the client configs with <code>npx leftoff-ai init --mcp</code>, or run <code>npx leftoff-ai mcp install</code> in a project that already uses Leftoff. With Pro sync on, MCP reads pull and MCP saves push. <code>leftoff save</code> also accepts one JSON object on stdin when you pass no save flags.</p>
 
       <h2>Commands</h2>
       <pre>npx leftoff-ai init
@@ -414,7 +414,7 @@ node .handoff/leftoff.mjs tidy</pre>
         </details>
 <!--V040:ON--><details>
           <summary>Does it work with Codex?</summary>
-          <p>Yes, through instruction files. Codex and other tools that read <code>AGENTS.md</code> read it at the start of a session. Running <code>npx leftoff-ai init</code> adds a short Leftoff section to <code>AGENTS.md</code> that points the agent at the <code>.handoff</code> notes. There are no hooks for Codex, so nothing is injected or saved automatically on compaction. The section tells the agent to read the notes first and to update them when it finishes a task, but that depends on the agent following the instructions. You can also run <code>node .handoff/leftoff.mjs save</code>.</p>
+          <p>Yes, through instruction files. Codex and other tools that read <code>AGENTS.md</code> read it at the start of a session. Running <code>npx leftoff-ai init</code> adds a short Leftoff section to <code>AGENTS.md</code> that points the agent at the <code>.handoff</code> notes. init also writes .codex/hooks.json for SessionStart, PreCompact, and Stop. Codex runs those hooks after you trust the project and review them. Leftoff does not edit the home Codex config. The section tells the agent to read the notes first and to update them when it finishes a task. You can also run <code>node .handoff/leftoff.mjs save</code>.</p>
         </details>
         <!--V040:END--><details>
           <summary>Does it work with Grok Build?</summary>

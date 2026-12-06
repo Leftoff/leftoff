@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { applySave, formatStatus, inspectMemory, isInitialized, renderContext } from './engine.js'
+import { applySave, briefReport, formatStatus, inspectMemory, isInitialized, renderContext } from './engine.js'
 import { KEY_MISMATCH_MESSAGE } from '../lib/sync-key.js'
 import { autoSyncEnabled, loadLicense, pullSync, pushSync } from './pro.js'
 
@@ -50,7 +50,12 @@ const TOOLS = [
   },
   {
     name: 'leftoff_status',
-    description: 'How fresh the handoff files are.',
+    description: 'How fresh the handoff files are, including drift from the repo.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
+  {
+    name: 'leftoff_brief',
+    description: 'Compact handoff for the next tool: goal, decisions, ruled out, next, files, and git changes.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
 ]
@@ -173,7 +178,7 @@ export async function handleMcp(root, message) {
         result: {
           protocolVersion: message.params?.protocolVersion || '2024-11-05',
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: 'leftoff', version: '0.6.0' },
+          serverInfo: { name: 'leftoff', version: '0.7.0' },
         },
       }
     }
@@ -188,6 +193,7 @@ export async function handleMcp(root, message) {
       else if (name === 'leftoff_save') text = await saveHandoff(root, args)
       else if (name === 'leftoff_decision') text = await saveDecision(root, args)
       else if (name === 'leftoff_status') text = statusText(root)
+      else if (name === 'leftoff_brief') text = briefReport(root).text.trimEnd()
       else return fail(-32602, `Unknown tool ${name}`)
       return { jsonrpc: '2.0', id, result: toolResult(text) }
     }

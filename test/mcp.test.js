@@ -98,7 +98,7 @@ test('stdio MCP initialize, tools/list, and tools/call', async () => {
     child.stdin.write(encodeMcp({ jsonrpc: '2.0', method: 'notifications/initialized' }, 'header'))
     const list = await call({ jsonrpc: '2.0', id: 2, method: 'tools/list' })
     const names = list.message.result.tools.map((tool) => tool.name)
-    assert.deepEqual(names, ['leftoff_read', 'leftoff_save', 'leftoff_decision', 'leftoff_status'])
+    assert.deepEqual(names, ['leftoff_read', 'leftoff_save', 'leftoff_decision', 'leftoff_status', 'leftoff_brief'])
     const save = await call({
       jsonrpc: '2.0',
       id: 3,
