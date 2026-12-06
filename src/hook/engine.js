@@ -12,7 +12,7 @@ export const DEFAULT_CONFIG = {
   contextBudget: 8000,
   stopNudge: true,
   compactNudge: true,
-  autoSync: false,
+  autoSync: true,
 }
 
 export const BUDGETS = {

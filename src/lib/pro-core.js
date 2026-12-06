@@ -128,6 +128,99 @@ function byName(files) {
   return map
 }
 
+function splitDatedEntries(markdown) {
+  const lines = String(markdown || '').replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n')
+  const start = lines.findIndex((line) => /^## \d{4}-\d{2}-\d{2}\b/.test(line))
+  if (start === -1) return { header: lines.join('\n'), entries: [] }
+  const header = lines.slice(0, start).join('\n').trimEnd()
+  const entries = []
+  let current = []
+  for (const line of lines.slice(start)) {
+    if (/^## \d{4}-\d{2}-\d{2}\b/.test(line) && current.length) {
+      entries.push(current.join('\n').trim())
+      current = [line]
+    } else {
+      current.push(line)
+    }
+  }
+  if (current.length) {
+    const text = current.join('\n').trim()
+    if (text.startsWith('## ')) entries.push(text)
+  }
+  return { header, entries }
+}
+
+function entryStamp(entry) {
+  const match = String(entry).match(/^##\s+(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}):(\d{2}))?/)
+  if (!match) return 0
+  const stamp = Date.parse(`${match[1]}T${match[2] || '00'}:${match[3] || '00'}:00Z`)
+  return Number.isFinite(stamp) ? stamp : 0
+}
+
+function joinMarkdown(header, entries) {
+  const top = String(header || '').trim()
+  if (!entries.length) return `${top}\n`
+  return `${top}\n\n${entries.join('\n\n')}\n`
+}
+
+function mergeEntries(local, remote) {
+  const left = splitDatedEntries(local)
+  const right = splitDatedEntries(remote)
+  if (!left.entries.length || !right.entries.length) return null
+  const merged = new Map()
+  for (const entry of [...right.entries, ...left.entries]) {
+    const key = entry.split('\n')[0].trim()
+    const prior = merged.get(key)
+    if (!prior) merged.set(key, entry)
+    else if (prior !== entry) return null
+  }
+  const entries = [...merged.values()].sort((a, b) => entryStamp(b) - entryStamp(a))
+  return joinMarkdown(left.header || right.header, entries)
+}
+
+function sectionBody(markdown, heading) {
+  const lines = String(markdown || '').replace(/\r\n/g, '\n').split('\n')
+  const index = lines.findIndex((line) => line.trim() === heading)
+  if (index === -1) return ''
+  const body = []
+  for (let cursor = index + 1; cursor < lines.length; cursor += 1) {
+    if (lines[cursor].startsWith('## ')) break
+    body.push(lines[cursor])
+  }
+  return body.join('\n').trim()
+}
+
+function placeholder(body) {
+  const lines = String(body || '').split('\n').map((line) => line.trim()).filter(Boolean)
+  return lines.length === 0 || lines.every((line) => line === '- (nothing yet)' || line === '- (nothing)')
+}
+
+function mergeNext(local, remote) {
+  const headings = ['## Now', '## Blocked', "## Don't redo"]
+  const structured = headings.some((heading) => String(local).includes(heading) || String(remote).includes(heading))
+  if (!structured) return null
+  const chosen = []
+  for (const heading of headings) {
+    const left = sectionBody(local, heading)
+    const right = sectionBody(remote, heading)
+    if (left === right) chosen.push([heading, left])
+    else if (placeholder(left)) chosen.push([heading, right])
+    else if (placeholder(right)) chosen.push([heading, left])
+    else return null
+  }
+  const header = String(local || '').split('\n').slice(0, 3).join('\n').trim() || '# Next'
+  const blocks = chosen
+    .filter(([, body]) => body)
+    .map(([heading, body]) => `${heading}\n\n${body}`)
+  return `${header}\n\n${blocks.join('\n\n')}\n`
+}
+
+export function mergeNotes(name, local, remote) {
+  if (name === 'SESSIONS.md' || name === 'DECISIONS.md') return mergeEntries(local, remote)
+  if (name === 'NEXT.md') return mergeNext(local, remote)
+  return null
+}
+
 function classify(name, local, remote, base, untouched) {
   if (!SYNC_FILES.includes(name)) return 'ignore'
   const localHash = hashContent(local?.content ?? '')
@@ -154,19 +247,33 @@ export function planSync({ localFiles, remoteFiles, synced }) {
   const pull = []
   const push = []
   const conflicts = []
+  const merges = []
   const skip = []
   for (const name of SYNC_FILES) {
     const local = localMap.get(name)
     const remote = remoteMap.get(name) || null
     const base = synced?.files?.[name] || null
-    const kind = classify(name, local, remote, base, Boolean(local?.untouched))
-    if (kind === 'pull' || kind === 'conflict-remote-wins') {
-      if (kind === 'conflict-remote-wins' && CONFLICT_FILES.has(name)) {
+    let kind = classify(name, local, remote, base, Boolean(local?.untouched))
+    let merged = null
+    if (kind === 'conflict-local-wins' || kind === 'conflict-remote-wins') {
+      merged = mergeNotes(name, local?.content ?? '', remote?.content ?? '')
+      if (merged != null) kind = 'merge'
+    }
+    if (kind === 'merge') {
+      merges.push({
+        name,
+        content: merged,
+        updatedAt: new Date().toISOString(),
+        remoteContent: remote.content,
+        remoteUpdatedAt: remote.updatedAt,
+      })
+    } else if (kind === 'pull' || kind === 'conflict-remote-wins') {
+      if (kind === 'conflict-remote-wins') {
         conflicts.push({ name, content: local.content, updatedAt: local.updatedAt })
       }
       pull.push({ name, content: remote.content, updatedAt: remote.updatedAt })
     } else if (kind === 'push' || kind === 'conflict-local-wins') {
-      if (kind === 'conflict-local-wins' && CONFLICT_FILES.has(name)) {
+      if (kind === 'conflict-local-wins') {
         conflicts.push({ name, content: remote.content, updatedAt: remote.updatedAt })
       }
       push.push({ name, content: local.content, updatedAt: local.updatedAt })
@@ -174,5 +281,5 @@ export function planSync({ localFiles, remoteFiles, synced }) {
       skip.push({ name, reason: 'in-sync' })
     }
   }
-  return { pull, push, conflicts, skip }
+  return { pull, push, conflicts, merges, skip }
 }

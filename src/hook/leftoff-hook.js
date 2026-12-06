@@ -10,7 +10,7 @@ const mode = process.argv[2]
 if (mode === 'session-start' || mode === 'stop' || mode === 'precompact') {
   readStdin()
     .then(async (input) => {
-      await maybeAutoSync(root, mode)
+      await maybeAutoSync(root, mode, input)
       const { body } = handleHook(mode, input, { root })
       process.stdout.write(body)
     })

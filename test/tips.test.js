@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { saveLicense } from '../src/hook/pro.js'
-import { TIP_INTERVAL_MS, TIP_TEXT, takeTip } from '../src/hook/tips.js'
+import { FREE_TIP_TEXT, TIP_INTERVAL_MS, TIP_TEXT, takeTip } from '../src/hook/tips.js'
 import { signLicense } from '../src/lib/pro-core.js'
 import { remove, run, tempDir } from '../test-support/helpers.js'
 
@@ -65,7 +65,7 @@ test('init and status show it for a person at a terminal, only once, and never i
     assert.doesNotMatch(piped.out, /leftoffai\.com/)
 
     const first = await run(dir, ['init'], { isTTY: true, env: {}, tipNow: NOW })
-    assert.equal(first.logs.at(-1), TIP_TEXT)
+    assert.equal(first.logs.at(-1), FREE_TIP_TEXT)
     const second = await run(dir, ['status'], { isTTY: true, env: {}, tipNow: NOW + 1000 })
     assert.doesNotMatch(second.out, /leftoffai\.com/)
 

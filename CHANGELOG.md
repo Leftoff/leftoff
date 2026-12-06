@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Logged-in Pro and Team sessions pull notes at the start, before the notes are injected, and push after `.handoff` changes. A slow or offline sync is skipped and the session continues.
+- If both machines edited different session or decision entries, those entries are combined. If they edited the same entry, or the same part of NEXT.md, the newer copy stays and the other is saved in `.handoff/conflicts/`.
+- `sync auto off` turns automatic sync off. `sync auto on` turns it back on. `login` and `init` download notes already stored for this project.
+- A fresh `init` on a machine that is not logged in prints one tip about committing `.handoff`, using a synced folder, or Pro. It is not repeated.
+
 ## 0.3.1
 
 - `init` and `status` print one quiet hint about Pro and Team, at most once every 7 days. It shows only in a terminal, never in `--json`, hooks, or the installed `.handoff/leftoff.mjs`. Set `LEFTOFF_NO_TIPS=1` to turn it off. It stays off when you are logged in.

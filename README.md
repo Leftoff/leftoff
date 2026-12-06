@@ -196,7 +196,7 @@ Turn the automatic nudge off in `.handoff/config.json` if you only want the expl
   "contextBudget": 8000,
   "stopNudge": true,
   "compactNudge": true,
-  "autoSync": false
+  "autoSync": true
 }
 ```
 
@@ -204,7 +204,7 @@ Turn the automatic nudge off in `.handoff/config.json` if you only want the expl
 
 - Neither tool can make the model write files after the session has already ended. The automatic update runs at the end of a turn where files changed, and again before compaction. If you want a guaranteed note, run `/leftoff` or `node .handoff/leftoff.mjs save`.
 - Cursor / Grok Build's `sessionStart` hook does not run for cloud agents, and on some desktop surfaces its `additional_context` is dropped. The always-on rule and the snapshot cover those cases.
-- Two sessions that end together can overwrite `NEXT.md` in git. Pro sync keeps a conflict copy when that happens across machines. There is no line-by-line merge.
+- Two sessions that end together can overwrite `NEXT.md` in git. If both machines changed the same Pro note, the newer copy stays in the file and the other is saved under `.handoff/conflicts/`. Session and decision entries that do not overlap are combined.
 - Memory is plain markdown in the repo. Do not put secrets in it. Anything you commit, the next clone gets.
 
 ## Leftoff Pro and Team
@@ -230,9 +230,16 @@ npx leftoff-ai sync pull
 
 `node .handoff/leftoff.mjs login` does the same thing after `init` from this version. On a checkout created by 0.1.1, run `npx leftoff-ai init` once so that local script learns `login`. `sync` with no extra word pulls, then pushes. The first sync writes `.handoff/project.json`. Commit that file so the other machine joins the same project. The license stays in `.handoff/state/`, which is gitignored.
 
-Each file is encrypted on your machine with a key derived from the license. The sync API stores ciphertext, a timestamp, and the license id. A newer timestamp wins. For `NEXT.md` and `SESSIONS.md`, the copy that lost is saved under `.handoff/conflicts/` so you can still read it. `BRIEF.md` and `DECISIONS.md` are last-writer-wins with no extra copy.
+Each file is encrypted on your machine with a key derived from the license. The sync API stores ciphertext, a timestamp, and the license id. When only one machine has changed a file since the last sync, that copy wins. When both have changed it, session and decision entries with different headings are combined. Everything else keeps the newer copy in the file and writes the other one under `.handoff/conflicts/`.
 
-Set `"autoSync": true` in `.handoff/config.json` to pull when a session starts and push when it stops. If you are not logged in, the hooks still do not call the network. `logout` removes the key from this machine and leaves the notes in place.
+After `login`, a session pulls at the start and pushes after `.handoff` changes. The pull has a short timeout. If the network is down, the session uses the notes already on disk and does not print an error. `logout` removes the key from this machine and leaves the notes in place. The hooks do not call the network when you are logged out.
+
+```bash
+npx leftoff-ai sync auto off
+npx leftoff-ai sync auto on
+```
+
+`sync auto off` sets `"autoSyncOff": true` in `.handoff/config.json`. An older config that only says `"autoSync": false` does not turn this off, because that used to be the default written by `init`. On a second computer, `init` (if you are already logged in) or `login` downloads the notes for this project as soon as `.handoff/project.json` matches.
 
 A license key is three dot-separated parts: a payload, an HMAC signature, and an encryption secret. The server checks the signature and never needs the encryption secret. Production keys are issued by a signed Stripe webhook after checkout and shown on the thanks page. For a local key, set `LEFTOFF_LICENSE_SECRET` and run `node scripts/dev-license.mjs`. Point the CLI at a dev API with `LEFTOFF_SYNC_URL` or `"syncUrl"` in `.handoff/config.json`. The default API is `https://leftoffai.com/api/sync`.
 
