@@ -123,3 +123,72 @@ export function buildDigest(root, { now = new Date(), daily = false } = {}) {
   ].join('\n')
   return { empty: false, period, people: people.size, tools: tools.size, text }
 }
+
+export const PRICING_URL = 'https://leftoffai.com/#pricing'
+
+function teamIsActive(team, now) {
+  if (!team || typeof team !== 'object') return false
+  if (team.status === 'active' || team.status === 'trialing') return true
+  if (team.status === 'comp' && Date.parse(team.compUntil) > now) return true
+  if (team.graceUntil && Date.parse(team.graceUntil) > now) return true
+  return false
+}
+
+// Delivery of a scheduled digest is the Team feature. Rendering stays local.
+// A network failure or a 5xx still delivers, so an outage does not stop a paying team.
+export function digestGateFromFlags(flags = {}) {
+  let body = null
+  if (typeof flags.body === 'string') {
+    try {
+      body = fs.readFileSync(flags.body, 'utf8')
+    } catch {
+      body = null
+    }
+  }
+  const status = flags.status
+  return decideDelivery({
+    hasLicense: !flags['no-license'],
+    networkError: Boolean(flags['network-error']),
+    httpStatus: status == null || status === true ? null : Number(status),
+    body,
+  })
+}
+
+export function decideDelivery({ hasLicense = true, httpStatus = null, body = null, networkError = false, now = Date.now() } = {}) {
+  if (!hasLicense) {
+    return {
+      deliver: false,
+      warn: false,
+      message: `Automatic Slack and email delivery is part of Leftoff Team. The digest is in the log above and was not posted. ${PRICING_URL}`,
+    }
+  }
+  const status = Number(httpStatus)
+  const unreachable = Boolean(networkError) || !Number.isFinite(status) || status === 0 || status >= 500
+  if (unreachable) {
+    return {
+      deliver: true,
+      warn: true,
+      message: 'Could not reach Leftoff to confirm the Team plan. Delivering anyway so an outage does not stop a paying team. This request sends only the license key.',
+    }
+  }
+  let parsed = body
+  if (typeof body === 'string' && body.trim()) {
+    try {
+      parsed = JSON.parse(body)
+    } catch {
+      parsed = null
+    }
+  }
+  if (status === 200 && parsed?.plan === 'team' && teamIsActive(parsed.team, now)) {
+    return {
+      deliver: true,
+      warn: false,
+      message: 'Team plan confirmed. Delivering the digest.',
+    }
+  }
+  return {
+    deliver: false,
+    warn: false,
+    message: `This license is not an active Team plan, so Slack and email were not sent. The digest is in the log above. ${PRICING_URL}`,
+  }
+}

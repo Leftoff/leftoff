@@ -135,16 +135,23 @@ export function planImport(root, options = {}) {
 }
 
 export function applyImport(root, plan) {
-  if (!plan.sources.length) return { wrote: false }
+  if (!plan.sources.length) return { wrote: false, changed: false }
   const brief = path.join(root, '.handoff', 'BRIEF.md')
   fs.mkdirSync(path.dirname(brief), { recursive: true })
   const current = readIf(brief) || '# Project brief\n\n'
-  fs.writeFileSync(brief, placeBlock(current, IMPORT_START, IMPORT_END, plan.block))
+  const nextBrief = placeBlock(current, IMPORT_START, IMPORT_END, plan.block)
+  let changed = nextBrief !== current.replace(/\r\n/g, '\n')
+  if (changed) fs.writeFileSync(brief, nextBrief.endsWith('\n') ? nextBrief : `${nextBrief}\n`)
   const nextBits = plan.sources
     .filter((source) => source.kind === 'cline' && /activeContext|progress/.test(path.basename(source.file)))
     .map((source) => `${path.basename(source.file)}: ${source.text.split('\n').find((line) => line.trim() && !line.startsWith('#')) || path.basename(source.file)}`)
-  if (nextBits.length) writeStablePlan(root, 'imported-cline', { now: nextBits.slice(0, 6) })
-  return { wrote: true }
+  if (nextBits.length) {
+    const stable = path.join(root, '.handoff', 'next', '00000000T000001Z-imported-cline.md')
+    const before = readIf(stable)
+    writeStablePlan(root, 'imported-cline', { now: nextBits.slice(0, 6) })
+    if (readIf(stable) !== before) changed = true
+  }
+  return { wrote: true, changed }
 }
 
 function bulletList(markdown, heading, limit) {

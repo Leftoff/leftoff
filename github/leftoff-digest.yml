@@ -1,6 +1,6 @@
 # leftoff:digest
-# Runs in the customer's repo. It sends the license key to Leftoff and the
-# digest text only to the customer's Slack or email. Note content is not posted to Leftoff.
+# Runs in the customer's repo. The license check sends only the license key.
+# The digest text goes to the customer's Slack or email, never to Leftoff.
 name: Leftoff digest
 
 on:
@@ -21,25 +21,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Check the Team license
+      - name: Render the digest
+        run: node .handoff/leftoff.mjs digest | tee "$RUNNER_TEMP/digest.txt"
+      - name: Decide whether to deliver
         env:
           LEFTOFF_LICENSE: ${{ secrets.LEFTOFF_LICENSE }}
         run: |
           if [ -z "$LEFTOFF_LICENSE" ]; then
-            echo "No LEFTOFF_LICENSE secret. The digest still runs here. Leftoff does not receive note content."
-            exit 0
+            node .handoff/leftoff.mjs digest-gate --no-license > "$RUNNER_TEMP/gate.json"
+          else
+            set +e
+            code=$(curl -sS --max-time 20 -o /tmp/leftoff-team.json -w '%{http_code}' \
+              -H "Authorization: Bearer ${LEFTOFF_LICENSE}" \
+              "https://leftoffai.com/api/team?op=status")
+            curl_rc=$?
+            set -e
+            if [ "$curl_rc" != "0" ]; then
+              echo "The Team endpoint was unreachable. Only the license key was sent."
+              node .handoff/leftoff.mjs digest-gate --network-error > "$RUNNER_TEMP/gate.json"
+            else
+              echo "Team status HTTP ${code}. This request sent only the license key."
+              node .handoff/leftoff.mjs digest-gate --status "$code" --body /tmp/leftoff-team.json > "$RUNNER_TEMP/gate.json"
+            fi
           fi
-          code=$(curl -sS -o /tmp/leftoff-team.json -w '%{http_code}' \
-            -H "Authorization: Bearer ${LEFTOFF_LICENSE}" \
-            "https://leftoffai.com/api/team?op=status" || echo "000")
-          echo "Team status HTTP ${code}. This request sent only the license key."
-          if [ "$code" != "200" ]; then
-            echo "Team check did not pass. The local digest still runs."
-            exit 0
-          fi
-          node -e 'const body=JSON.parse(require("fs").readFileSync("/tmp/leftoff-team.json","utf8")); if(body.plan!=="team"){ console.log("This key is not a Team subscription. The local digest still runs."); process.exit(0) } console.log("Team subscription confirmed.")'
-      - name: Render the digest
-        run: node .handoff/leftoff.mjs digest > "$RUNNER_TEMP/digest.txt"
+          node -e 'const fs=require("fs"); const gate=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); console.log(gate.message); fs.writeFileSync(process.argv[2], gate.deliver ? "yes" : "no")' "$RUNNER_TEMP/gate.json" "$RUNNER_TEMP/deliver"
       - name: Post to Slack
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -49,8 +54,12 @@ jobs:
             echo "Nothing to send."
             exit 0
           fi
+          if [ "$(cat "$RUNNER_TEMP/deliver")" != "yes" ]; then
+            echo "Not posting to Slack."
+            exit 0
+          fi
           if [ -z "$SLACK_WEBHOOK_URL" ]; then
-            echo "No SLACK_WEBHOOK_URL secret. The digest stayed on this runner."
+            echo "No SLACK_WEBHOOK_URL secret. The digest stayed in the log."
             exit 0
           fi
           payload=$(node -e 'const fs=require("fs"); process.stdout.write(JSON.stringify({text:fs.readFileSync(process.argv[1],"utf8")}))' "$RUNNER_TEMP/digest.txt")
@@ -63,6 +72,10 @@ jobs:
         run: |
           text=$(cat "$RUNNER_TEMP/digest.txt")
           if [ "$text" = "No notes in this period." ]; then
+            exit 0
+          fi
+          if [ "$(cat "$RUNNER_TEMP/deliver")" != "yes" ]; then
+            echo "Not sending email."
             exit 0
           fi
           if [ -z "$RESEND_API_KEY" ] || [ -z "$DIGEST_EMAIL_TO" ] || [ -z "$DIGEST_EMAIL_FROM" ]; then

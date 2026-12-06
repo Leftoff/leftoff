@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+- The scheduled digest posts to Slack or email only when the license check confirms an active Team plan. Otherwise it prints the digest in the job log and skips delivery. If Leftoff cannot be reached, or returns a server error, it still delivers.
+- A second `import --write` that finds nothing new says nothing changed.
+
 ## 0.8.0
 
 - `leftoff save` from the installed script keeps a `dont` list sent as JSON on stdin.

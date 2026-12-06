@@ -121,6 +121,8 @@ test('import previews then writes, and a second write stays the same', async () 
     assert.match(fs.readFileSync(path.join(dir, '.handoff', 'NEXT.md'), 'utf8'), /ship the receipt/)
     const again = await run(dir, ['import', '--write'])
     assert.equal(again.code, 0, again.err)
+    assert.match(again.out, /Nothing changed/)
+    assert.doesNotMatch(again.out, /Imported /)
     assert.equal(fs.readFileSync(path.join(dir, '.handoff', 'BRIEF.md'), 'utf8'), brief)
   } finally {
     remove(dir)
@@ -178,6 +180,8 @@ test('digest uses the period and init --digest adds a local workflow', async () 
     assert.doesNotMatch(workflow, /leftoffai\.com\/api\/sync/)
     assert.match(workflow, /SLACK_WEBHOOK_URL/)
     assert.match(workflow, /No notes in this period/)
+    assert.match(workflow, /digest-gate/)
+    assert.match(workflow, /Not posting to Slack/)
   } finally {
     remove(dir)
   }

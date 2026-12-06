@@ -5,7 +5,7 @@ export const INIT_CMD = 'npx leftoff-ai'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { buildDigest } from '../lib/digest.js'
+import { buildDigest, decideDelivery, digestGateFromFlags } from '../lib/digest.js'
 import { BRIEF_LIMIT, STALE_LINE, buildBrief, collectFacts, driftWarnings } from '../lib/local-tools.js'
 import { appendPlan, refreshNext } from '../lib/next-log.js'
 import { formatSearch, searchNotes } from '../lib/search.js'
@@ -816,7 +816,7 @@ export function briefReport(root) {
   return buildBrief(root)
 }
 
-export { BRIEF_LIMIT, STALE_LINE, buildDigest, formatSearch, searchNotes, planImport, applyImport, planExport, applyExport }
+export { BRIEF_LIMIT, STALE_LINE, buildDigest, decideDelivery, digestGateFromFlags, formatSearch, searchNotes, planImport, applyImport, planExport, applyExport }
 
 export function handleHook(mode, input = {}, options = {}) {
   const root = options.root || projectRoot(input, options.env || process.env)

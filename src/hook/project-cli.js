@@ -9,6 +9,7 @@ import {
   applySave,
   briefReport,
   buildDigest,
+  digestGateFromFlags,
   formatSearch,
   formatStatus,
   inspectMemory,
@@ -161,8 +162,10 @@ async function main() {
         log(plan.block.trimEnd())
         return 0
       }
-      applyImport(root, plan)
-      log(`Imported ${plan.sources.length} source${plan.sources.length === 1 ? '' : 's'}.`)
+      const result = applyImport(root, plan)
+      log(result.changed
+        ? `Imported ${plan.sources.length} source${plan.sources.length === 1 ? '' : 's'}.`
+        : 'Nothing changed.')
       return 0
     }
     if (command === 'export') {
@@ -181,6 +184,10 @@ async function main() {
     }
     if (command === 'digest') {
       log(buildDigest(root, { daily: Boolean(flags.daily) }).text.trimEnd())
+      return 0
+    }
+    if (command === 'digest-gate') {
+      log(JSON.stringify(digestGateFromFlags(flags)))
       return 0
     }
     if (command === 'tidy') {
