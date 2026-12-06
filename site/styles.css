@@ -927,12 +927,13 @@ button[hidden],
 .install-hero button { background: var(--lime); }
 .copy-status { display: block; min-height: 1.2em; font-size: 0.78rem; color: var(--lime); margin-top: 0.35rem; font-family: "JetBrains Mono", ui-monospace, monospace; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 0.4rem 0 0.8rem; }
-.gh-star {
+.gh-star, .btn-tertiary {
   font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8rem;
   color: var(--ink); text-decoration: none; border: 1px solid var(--line);
   border-radius: 8px; padding: 0.5rem 0.8rem; background: rgba(16, 20, 27, 0.9);
+  line-height: 1.2; white-space: nowrap; box-sizing: border-box;
 }
-.gh-star:hover { border-color: var(--cyan); color: var(--cyan); }
+.gh-star:hover, .btn-tertiary:hover { border-color: var(--cyan); color: var(--cyan); }
 
 
 /* Explainer video directly below the hero. */
@@ -1245,6 +1246,7 @@ button[hidden],
   font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8rem; font-weight: 600;
   color: var(--ink); text-decoration: none; border: 1px solid rgba(198, 242, 77, 0.55);
   border-radius: 8px; padding: 0.5rem 0.8rem; background: rgba(198, 242, 77, 0.08);
+  line-height: 1.2; white-space: nowrap; box-sizing: border-box;
 }
 .btn-secondary:hover { border-color: var(--lime); color: var(--lime); }
 
@@ -1280,12 +1282,10 @@ button[hidden],
   .pricing-grid { grid-template-columns: 1fr; }
 }
 
-.btn-tertiary {
-  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8rem;
-  color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding: 0.3rem 0.1rem;
-}
-.btn-tertiary:hover { color: var(--ink); border-bottom-color: var(--lime); }
 .btn-tertiary[hidden] { display: none; }
+@media (max-width: 430px) {
+  .hero-actions { gap: 0.5rem; }
+}
 .install-page .install { max-width: 100%; margin: 0.4rem 0 1rem; }
 .install-page .install code { overflow-wrap: anywhere; }
 .install-page .install-plugin code { font-size: 0.82rem; }
