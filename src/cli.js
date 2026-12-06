@@ -2,9 +2,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { initProject } from './commands/init.js'
 import { INIT_CMD, LOCAL_CMD, applySave, formatStatus, inspectMemory, tidyMemory } from './hook/engine.js'
-import { runProCommand } from './hook/pro.js'
+import { loadLicense, pullSync, runProCommand } from './hook/pro.js'
 import { runTeamCommand } from './hook/team.js'
-import { takeTip } from './hook/tips.js'
+import { takeFreeTip, takeTip } from './hook/tips.js'
 
 const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
@@ -25,6 +25,7 @@ Usage
   ${LOCAL_CMD} sync
   ${LOCAL_CMD} sync push
   ${LOCAL_CMD} sync pull
+  ${LOCAL_CMD} sync auto on|off
   ${LOCAL_CMD} team status
   ${LOCAL_CMD} team claim
   ${LOCAL_CMD} team invite
@@ -32,8 +33,9 @@ Usage
   ${LOCAL_CMD} team portal
 
 The same commands work as \`${INIT_CMD.split(' ')[1]}\` or \`leftoff\` when that
-bin is on your PATH. status, save, tidy, and an idle hook make no network calls.
-Sync runs only after login.
+bin is on your PATH. status, save, and tidy make no network calls.
+Sync runs only after login. A logged-in session pulls at the start and pushes
+after .handoff changes, unless auto-sync is off.
 
 save flags
   --did <text>         session note (required unless you only update the plan or a decision)
@@ -142,8 +144,34 @@ function printInit(root, result, log, warn) {
 
 // One quiet line, only for a person at a terminal. Never used by hooks or the installed script.
 function showTip(cwd, options, log) {
+  const free = takeFreeTip(cwd, { env: options.env, isTTY: options.isTTY, now: options.tipNow })
+  if (free) {
+    log(free)
+    return
+  }
   const tip = takeTip(cwd, { env: options.env, isTTY: options.isTTY, now: options.tipNow })
   if (tip) log(tip)
+}
+
+async function restoreOnInit(cwd, options, log) {
+  try {
+    if (!loadLicense(cwd)) return
+  } catch {
+    return
+  }
+  try {
+    const result = await pullSync(cwd, {
+      fetchImpl: options.fetchImpl,
+      endpoint: options.endpoint,
+      timeout: options.timeout || 2000,
+      pushMerges: true,
+    })
+    for (const note of result.notes) {
+      if (/^(pulled|merged|kept) /.test(note)) log(note)
+    }
+  } catch {
+    log('Could not download Pro notes. They will sync the next time you open the project.')
+  }
 }
 
 export async function main(argv = [], options = {}) {
@@ -171,6 +199,7 @@ export async function main(argv = [], options = {}) {
     }
     if (command === 'init') {
       printInit(cwd, initProject(cwd), log, warn)
+      await restoreOnInit(cwd, options, log)
       showTip(cwd, options, log)
       return 0
     }

@@ -57,7 +57,7 @@ test('license signatures reject tampering and encryption stays closed', () => {
   assert.throws(() => decryptText(sealed, deriveKey(parseClientKey(signLicense({ id: '22222222-2222-2222-2222-222222222222', plan: 'pro', iat: 1 }, SECRET)).enc)))
 })
 
-test('last writer wins, and only NEXT and SESSIONS keep the loser', () => {
+test('when both copies changed, the newer one stays and the other is kept', () => {
   const older = '2026-01-01T00:00:00.000Z'
   const newer = '2026-02-01T00:00:00.000Z'
   const plan = planSync({
@@ -77,7 +77,7 @@ test('last writer wins, and only NEXT and SESSIONS keep the loser', () => {
   })
   assert.deepEqual(plan.push.map((file) => file.name), ['BRIEF.md', 'NEXT.md'])
   assert.deepEqual(plan.pull.map((file) => file.name), ['DECISIONS.md', 'SESSIONS.md'])
-  assert.deepEqual(plan.conflicts.map((file) => file.name), ['SESSIONS.md', 'NEXT.md'])
+  assert.deepEqual(plan.conflicts.map((file) => file.name), ['BRIEF.md', 'DECISIONS.md', 'SESSIONS.md', 'NEXT.md'])
   assert.equal(plan.conflicts.find((file) => file.name === 'NEXT.md').content, 'remote next')
   assert.equal(plan.conflicts.find((file) => file.name === 'SESSIONS.md').content, 'local session')
 })

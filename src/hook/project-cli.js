@@ -20,6 +20,8 @@ Usage
   ${LOCAL_CMD} sync
   ${LOCAL_CMD} sync push
   ${LOCAL_CMD} sync pull
+  ${LOCAL_CMD} sync auto on
+  ${LOCAL_CMD} sync auto off
   ${LOCAL_CMD} team status
   ${LOCAL_CMD} team claim
   ${LOCAL_CMD} team invite

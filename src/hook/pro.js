@@ -4,7 +4,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { isUntouched, memoryPaths, TEMPLATES } from './engine.js'
 import {
-  CONFLICT_FILES,
   DEFAULT_SYNC_URL,
   MAX_CIPHERTEXT,
   SYNC_FILES,
@@ -103,7 +102,7 @@ function readLocalFiles(root) {
       name,
       content,
       updatedAt,
-      untouched: Boolean(template) && isUntouched(content, template),
+      untouched: !exists || content.trim() === '' || (Boolean(template) && isUntouched(content, template)),
     }
   })
 }
@@ -122,13 +121,31 @@ function endpointFor(root, override) {
   return DEFAULT_SYNC_URL
 }
 
-function autoSyncEnabled(root) {
+function configPath(root) {
+  return path.join(root, '.handoff', 'config.json')
+}
+
+export function autoSyncEnabled(root) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(path.join(root, '.handoff', 'config.json'), 'utf8'))
-    return parsed.autoSync === true
+    const parsed = JSON.parse(fs.readFileSync(configPath(root), 'utf8'))
+    return parsed.autoSyncOff !== true
   } catch {
-    return false
+    return true
   }
+}
+
+export function setAutoSync(root, enabled) {
+  let parsed = {}
+  try {
+    const current = JSON.parse(fs.readFileSync(configPath(root), 'utf8'))
+    if (current && typeof current === 'object') parsed = current
+  } catch {
+    parsed = {}
+  }
+  parsed.autoSync = Boolean(enabled)
+  parsed.autoSyncOff = !enabled
+  fs.mkdirSync(path.dirname(configPath(root)), { recursive: true })
+  fs.writeFileSync(configPath(root), `${JSON.stringify(parsed, null, 2)}\n`)
 }
 
 async function request(url, { method, credential, body, timeout, fetchImpl }) {
@@ -197,24 +214,51 @@ function writeConflict(root, name, content) {
   return path.relative(root, dest).split(path.sep).join('/')
 }
 
+function writeMemoryFile(root, name, content, updatedAt) {
+  const key = name.replace(/\.md$/, '').toLowerCase()
+  const dest = memoryPaths(root)[key]
+  fs.mkdirSync(path.dirname(dest), { recursive: true })
+  fs.writeFileSync(dest, content.endsWith('\n') ? content : `${content}\n`)
+  const when = new Date(updatedAt)
+  if (!Number.isNaN(when.getTime())) fs.utimesSync(dest, when, when)
+}
+
 function applyPull(root, plan) {
   const notes = []
-  const paths = memoryPaths(root)
   for (const conflict of plan.conflicts) {
-    if (!CONFLICT_FILES.has(conflict.name)) continue
     const saved = writeConflict(root, conflict.name, conflict.content)
     notes.push(`kept the other copy at ${saved}`)
   }
   for (const file of plan.pull) {
-    const key = file.name.replace(/\.md$/, '').toLowerCase()
-    const dest = paths[key]
-    fs.mkdirSync(path.dirname(dest), { recursive: true })
-    fs.writeFileSync(dest, file.content)
-    const when = new Date(file.updatedAt)
-    if (!Number.isNaN(when.getTime())) fs.utimesSync(dest, when, when)
+    writeMemoryFile(root, file.name, file.content, file.updatedAt)
     notes.push(`pulled ${file.name}`)
   }
+  for (const file of plan.merges || []) {
+    writeMemoryFile(root, file.name, file.content, file.updatedAt)
+    notes.push(`merged ${file.name}`)
+  }
   return notes
+}
+
+async function uploadFiles(root, license, project, files, options) {
+  if (!files.length) return { kept: [] }
+  const key = deriveKey(license.enc)
+  const body = files.map((file) => {
+    const sealed = encryptText(file.content, key)
+    if (sealed.ciphertext.length > MAX_CIPHERTEXT) {
+      const error = new Error(`${file.name} is too large to sync. Shorten it and try again.`)
+      error.code = 'SYNC'
+      throw error
+    }
+    return { name: file.name, updatedAt: file.updatedAt, ...sealed }
+  })
+  return request(`${endpointFor(root, options.endpoint)}?project=${encodeURIComponent(project.id)}`, {
+    method: 'PUT',
+    credential: license.credential,
+    body: { files: body },
+    timeout: options.timeout,
+    fetchImpl: options.fetchImpl,
+  })
 }
 
 export async function pullSync(root, options = {}) {
@@ -242,12 +286,20 @@ export async function pullSync(root, options = {}) {
   const state = readSyncState(root)
   const remoteByName = new Map(remote.map((file) => [file.name, file]))
   for (const file of plan.pull) remember(state, file.name, file.content, file.updatedAt)
+  for (const file of plan.merges || []) remember(state, file.name, file.remoteContent, file.remoteUpdatedAt)
   for (const file of plan.skip) {
     const remoteFile = remoteByName.get(file.name)
     if (remoteFile) remember(state, file.name, remoteFile.content, remoteFile.updatedAt)
   }
   writeSyncState(root, state)
-  if (project.created) notes.unshift('created .handoff/project.json — commit it so other machines sync this repo')
+  if (options.pushMerges && plan.merges?.length) {
+    const result = await uploadFiles(root, license, project, plan.merges, options)
+    for (const file of plan.merges) {
+      if (!(result.kept || []).includes(file.name)) remember(state, file.name, file.content, file.updatedAt)
+    }
+    writeSyncState(root, state)
+  }
+  if (project.created) notes.unshift('created .handoff/project.json. Commit it so other machines sync this repo.')
   if (!notes.length) notes.push('already up to date')
   if (plan.push.length) notes.push(`${plan.push.length} local file${plan.push.length === 1 ? '' : 's'} still need sync push`)
   return { notes, project }
@@ -278,25 +330,15 @@ export async function pushSync(root, options = {}) {
     const saved = writeConflict(root, conflict.name, conflict.content)
     notes.push(`kept the other copy at ${saved}`)
   }
-  if (plan.push.length) {
-    const files = plan.push.map((file) => {
-      const sealed = encryptText(file.content, key)
-      if (sealed.ciphertext.length > MAX_CIPHERTEXT) {
-        const error = new Error(`${file.name} is too large to sync. Shorten it and try again.`)
-        error.code = 'SYNC'
-        throw error
-      }
-      return { name: file.name, updatedAt: file.updatedAt, ...sealed }
-    })
-    const result = await request(`${endpoint}?project=${encodeURIComponent(project.id)}`, {
-      method: 'PUT',
-      credential: license.credential,
-      body: { files },
-      timeout: options.timeout,
-      fetchImpl: options.fetchImpl,
-    })
+  for (const file of plan.merges || []) {
+    writeMemoryFile(root, file.name, file.content, file.updatedAt)
+    notes.push(`merged ${file.name}`)
+  }
+  const upload = [...plan.push, ...(plan.merges || [])]
+  if (upload.length) {
+    const result = await uploadFiles(root, license, project, upload, options)
     const state = readSyncState(root)
-    for (const file of plan.push) {
+    for (const file of upload) {
       if ((result.kept || []).includes(file.name)) {
         notes.push(`left ${file.name} on the server (it is newer); run sync pull`)
       } else {
@@ -307,7 +349,7 @@ export async function pushSync(root, options = {}) {
     writeSyncState(root, state)
   }
   for (const file of plan.pull) notes.push(`${file.name} is newer on the other machine; run sync pull`)
-  if (project.created) notes.unshift('created .handoff/project.json — commit it so other machines sync this repo')
+  if (project.created) notes.unshift('created .handoff/project.json. Commit it so other machines sync this repo.')
   if (!notes.length) notes.push('nothing to push')
   return { notes, project }
 }
@@ -325,9 +367,20 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
       }
       saveLicense(root, key)
       const project = ensureProjectId(root)
-      log('Logged in on this machine. The server checks the signature when you sync.')
+      log('Logged in on this machine.')
       if (project.created) log('Created .handoff/project.json. Commit it so other machines sync this repo.')
-      log('Sync with `sync push` or `sync pull`. Set "autoSync": true in .handoff/config.json to sync from the hooks.')
+      try {
+        const result = await pullSync(root, { ...options, pushMerges: true, timeout: options.timeout || 8000 })
+        const useful = result.notes.filter((note) => /^(pulled|merged|kept) /.test(note))
+        if (useful.length) for (const note of useful) log(note)
+        else log('No saved notes for this project yet.')
+      } catch (error) {
+        if (error.code !== 'LICENSE' && error.code !== 'SYNC' && error.name !== 'TimeoutError' && error.name !== 'AbortError' && error.name !== 'TypeError') throw error
+        log('Logged in. Saved notes will download when the network is available.')
+      }
+      log(autoSyncEnabled(root)
+        ? 'Auto-sync is on. Turn it off with `sync auto off`.'
+        : 'Auto-sync is off. Turn it on with `sync auto on`.')
       return 0
     }
     if (command === 'logout') {
@@ -337,6 +390,18 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
     }
     if (command === 'sync') {
       const action = flags._?.[1] || 'both'
+      if (action === 'auto') {
+        const choice = flags._?.[2]
+        if (choice !== 'on' && choice !== 'off') {
+          warn('Usage: sync auto on|off')
+          return 1
+        }
+        setAutoSync(root, choice === 'on')
+        log(choice === 'on'
+          ? 'Auto-sync is on. A logged-in session pulls at the start and pushes after .handoff changes.'
+          : 'Auto-sync is off. sync push and sync pull still work.')
+        return 0
+      }
       if (!loadLicense(root)) {
         warn('Not logged in. Run login with a Pro license key. No request was sent.')
         return 1
@@ -370,14 +435,53 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
   return null
 }
 
-export async function maybeAutoSync(root, mode) {
+function claimAutoSync(root, mode, sessionId, now = Date.now()) {
+  const clean = String(sessionId || 'unknown').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) || 'unknown'
+  const file = path.join(root, '.handoff', 'state', `autosync-${mode}-${clean}`)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const stamp = now ?? Date.now()
+  try {
+    fs.writeFileSync(file, String(stamp), { flag: 'wx' })
+    return true
+  } catch (error) {
+    if (error.code !== 'EEXIST') return false
+    const previous = Number(fs.readFileSync(file, 'utf8'))
+    if (Number.isFinite(previous) && stamp - previous < 5000) return false
+    fs.writeFileSync(file, String(stamp))
+    return true
+  }
+}
+
+function localDirty(root) {
+  const state = readSyncState(root)
+  return readLocalFiles(root).some((file) => {
+    const known = state.files?.[file.name]
+    if (!known) return !file.untouched
+    return known.hash !== hashContent(file.content)
+  })
+}
+
+export async function maybeAutoSync(root, mode, input = {}, options = {}) {
   if (mode !== 'session-start' && mode !== 'stop') return
   if (!autoSyncEnabled(root)) return
-  if (!loadLicense(root)) return
   try {
-    if (mode === 'session-start') await pullSync(root, { timeout: 8000 })
-    else await pushSync(root, { timeout: 8000 })
-  } catch (error) {
-    process.stderr.write(`leftoff sync: ${error.message}\n`)
+    if (!loadLicense(root)) return
+  } catch {
+    return
+  }
+  if (mode === 'stop' && !localDirty(root)) return
+  const sessionId = input.session_id || input.conversation_id || input.generation_id || 'unknown'
+  if (!claimAutoSync(root, mode, sessionId, options.now)) return
+  try {
+    const syncOptions = {
+      timeout: options.timeout ?? 1500,
+      fetchImpl: options.fetchImpl,
+      endpoint: options.endpoint,
+      pushMerges: true,
+    }
+    if (mode === 'session-start') await pullSync(root, syncOptions)
+    else await pushSync(root, syncOptions)
+  } catch {
+    // Offline, slow, or rejected. The session keeps the notes already on disk.
   }
 }
