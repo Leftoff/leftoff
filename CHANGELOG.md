@@ -7,6 +7,7 @@
 - `sync key reset` makes a new key, deletes the synced copy, and uploads this machine's notes. It asks first unless you pass `--yes`.
 - License keys are now `payload.signature`. Older three-part keys still log in. Their third part is not the sync key unless a local config already used it, and that keeps working until `sync key reset`.
 - A key mismatch in a hook or the MCP tools warns once per session and does not block the session.
+- The sync API refuses a write that carries no key fingerprint once a project has one, so an older client cannot put ciphertext under another key into a project.
 
 ## 0.5.0
 
