@@ -30,6 +30,8 @@ After init, commit the .handoff markdown and open the repo in Claude Code or Cur
 npx leftoff-ai init
 npx leftoff-ai save --did "Auth middleware" --next "Add refresh tokens"
 npx leftoff-ai status
+npx leftoff-ai brief
+npx leftoff-ai check
 node .handoff/leftoff.mjs tidy
 ```
 
@@ -136,6 +138,14 @@ Codex, and other tools that read AGENTS.md, read that file at the start of a ses
 <!--V040:END-->## MCP server
 
 `npx leftoff-ai mcp` runs a small local MCP server over stdio. It is free and opt-in. The tools are `leftoff_read` (read the handoff, NEXT.md first), `leftoff_save` (record what the session did and what is next), `leftoff_decision` (append one decision), `leftoff_brief` (a short handoff for another tool), and `leftoff_status` (how fresh the files are, including drift). It works with Claude Code, Cursor, and Codex. Add the client configs with `npx leftoff-ai init --mcp`, or run `npx leftoff-ai mcp install` in a project that already has Leftoff. With Pro sync on, `leftoff_read` pulls first and `leftoff_save` pushes after the write. `leftoff save` also accepts one JSON object on stdin when you pass no save flags.
+
+## Brief, freshness check, and auto-capture (0.7.0)
+
+- `leftoff brief` (or `node .handoff/leftoff.mjs brief`) prints a short handoff for the next tool or a fresh chat: goal, recent decisions, what you ruled out, the next step, files touched recently, and a short git status. It stays under about 2,500 characters. `--json` prints the same fields. The MCP tool `leftoff_brief` does the same.
+- `leftoff check` prints drift warnings, and `status` shows them too. A warning shows when NEXT.md is 5 or more commits behind, when a path named in the notes is missing, when a branch named in the notes is merged or gone, or when the notes are 7 or more days old and the repo has changed since. Change `staleAfterCommits` and `staleAfterDays` in `.handoff/config.json`. Nothing blocks.
+- On Stop and PreCompact, Leftoff adds a session entry with the files that changed, new commit subjects, and a test result when a known test command shows up in the session transcript. It uses no model, sends nothing anywhere, and does not invent a reason. `"autoCapture": false` turns it off.
+- `save` reads JSON piped on stdin.
+- Leftoff 0.7.0 adds a short brief you can paste into the next tool, warnings when your notes have drifted from the repo, and a quiet record of files, commits, and test results at the end of a session. Codex now gets the same SessionStart, PreCompact, and Stop hooks as Claude Code, after you trust the project. All of this stays on your machine.
 
 ## Privacy
 

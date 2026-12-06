@@ -22,13 +22,13 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
+    <meta property="og:image:alt" content="Leftoff. Your AI forgets where you left off. Keep it in the repo." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Leftoff: shared memory for Claude Code, Cursor and Codex" />
     <meta name="twitter:site" content="@LeftoffAI" />
     <meta name="twitter:description" content="Your AI forgets where you left off. Leftoff keeps shared project memory in your repo as plain markdown for Claude Code, Cursor and Codex. Free, open source." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
-    <meta name="twitter:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
+    <meta name="twitter:image:alt" content="Leftoff. Your AI forgets where you left off. Keep it in the repo." />
     <meta name="theme-color" content="#e7e1d6" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -141,9 +141,13 @@
       "featureList": [
         "Shared project memory as plain markdown in the repo (.handoff: NEXT, BRIEF, DECISIONS, SESSIONS)",
         "One memory for Claude Code, Cursor / Grok Build and Codex",
-        "Hooks load the notes at session start and after compaction, remind before compaction, and nudge when code changed but the notes did not",
+        "Hooks for Claude Code, Cursor / Grok Build and Codex (SessionStart, PreCompact, Stop) load the notes at session start and after compaction, and nudge when code changed but the notes did not",
         "AGENTS.md section for Codex and other tools",
-        "Local MCP server (leftoff_read, leftoff_save, leftoff_decision, leftoff_status), free",
+        "Local MCP server (leftoff_read, leftoff_save, leftoff_decision, leftoff_status, leftoff_brief), free",
+        "Switch brief: leftoff brief prints a short handoff to paste into the next tool",
+        "Freshness check: leftoff check warns when the notes have drifted from the repo",
+        "Model-free auto-capture of files changed, commit subjects and test results at the end of a session, with an off switch",
+        "GitHub Action that updates the notes when a pull request merges",
         "No account, no API key, no background service, no telemetry in the free CLI",
         "Works offline after npx leftoff-ai init",
         "Leftoff Pro: automatic sync between your computers, end-to-end encrypted (Founding Member, $49 lifetime)"
@@ -220,7 +224,39 @@
           "name": "Does it work with Codex?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Codex and other tools that read AGENTS.md read it at the start of a session. Running npx leftoff-ai init adds a short Leftoff section to AGENTS.md that points the agent at the .handoff notes. That is instructions, not hooks, so nothing is injected or saved automatically on compaction, and it depends on the agent following them. For a more reliable read and save, add the MCP server with npx leftoff-ai init --mcp."
+            "text": "Yes. Codex reads AGENTS.md at the start of a session, and npx leftoff-ai init adds a short Leftoff section there that points the agent at the .handoff notes. Init also writes .codex/hooks.json with SessionStart, PreCompact, and Stop, the same hooks Claude Code gets. Codex runs them after you trust the project and review the hooks with /hooks. Other tools that only read AGENTS.md get the instructions without hooks, so they depend on the agent following them. For a more reliable read and save, add the MCP server with npx leftoff-ai init --mcp."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What can I do when I hit a usage limit and need to switch tools?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run npx leftoff-ai brief, or node .handoff/leftoff.mjs brief. It prints a short handoff for the next tool: the goal, recent decisions, what you ruled out, the next step, files touched recently, and a short git status. It stays under about 2,500 characters, so you can paste it into a fresh chat. --json prints the same fields. Tools with the MCP server can call leftoff_brief instead. The brief is only as good as the notes behind it, and leftoff check tells you when they have drifted."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does auto-capture record?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When a session ends, and before compaction, Leftoff adds a short entry to SESSIONS.md with the files that changed (up to 12), the new commit subjects (up to 5), and a test result when a known test command shows up in the session transcript. It does not guess a reason. The agent still writes the why. It uses no model and sends nothing anywhere, and the same facts are not written twice. Set \"autoCapture\": false in .handoff/config.json to turn it off."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do drift warnings work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "leftoff check compares your notes with the repo, using local git only. It warns when NEXT.md is 5 or more commits behind, when a path named in the notes is missing, when a branch named in the notes is merged or gone, or when the notes are 7 or more days old and the repo has changed since. leftoff status shows the same warnings, and SessionStart adds one line telling the agent to refresh the notes. Nothing blocks. Change staleAfterCommits and staleAfterDays in .handoff/config.json."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I turn on the Codex hooks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run npx leftoff-ai init. It writes .codex/hooks.json with SessionStart, PreCompact, and Stop, the same three hooks Claude Code gets. Codex runs project hooks only after you trust the project, and it asks you to review new hooks with /hooks before they run. Do that once and the hooks are live. SessionStart loads the notes, and Stop and PreCompact can ask for a note and record the session facts. Leftoff does not edit your home Codex config."
           }
         },
         {
@@ -515,8 +551,8 @@
           <li>Codex</li>
           <li>any tool that reads AGENTS.md</li>
         </ul>
-        <p class="works-note"><strong>Claude Code and Cursor / Grok Build</strong> use hooks. Notes load at the start of a session and after compaction. There is a reminder before compaction, and a nudge at the end of a turn if the code changed but the notes did not.</p>
-        <p class="works-note"><strong>Codex and other AGENTS.md tools</strong> get a short Leftoff section in <code>AGENTS.md</code> that tells the agent to read and update the notes. That is instructions, not hooks, so nothing saves for you on compaction.</p>
+        <p class="works-note"><strong>Claude Code, Cursor / Grok Build, and Codex</strong> all use hooks. Notes load at the start of a session and after compaction. There is a reminder before compaction, and a nudge at the end of a turn if the code changed but the notes did not.</p>
+        <p class="works-note"><strong>Codex</strong> gets the same three hooks in <code>.codex/hooks.json</code>. Codex runs them after you trust the project and review them with <code>/hooks</code>. <strong>Other AGENTS.md tools</strong> get a short Leftoff section in <code>AGENTS.md</code> that tells the agent to read and update the notes. That is instructions, not hooks.</p>
         <p class="works-note"><strong>Any of the three</strong> can also use the <a href="#mcp">MCP server</a> to read and save the notes through tools.</p>
       </section>
 
@@ -537,7 +573,7 @@
           <li>
             <span>03</span>
             <h3>Leave</h3>
-            <p>When the task is done, or when the context is about to be compacted, the agent writes the memory back, in the hooks or through the MCP tools. You can also run <code>/leftoff</code>, or <code>node .handoff/leftoff.mjs save</code>, <code>status</code>, and <code>tidy</code>.</p>
+            <p>When the task is done, or when the context is about to be compacted, the agent writes the memory back, in the hooks or through the MCP tools. You can also run <code>/leftoff</code>, or <code>node .handoff/leftoff.mjs save</code>, <code>brief</code>, <code>check</code>, <code>status</code>, and <code>tidy</code>.</p>
           </li>
         </ol>
         <div class="how-demo" id="demo" aria-labelledby="demo-heading">
@@ -614,6 +650,52 @@
         </ul>
       </section>
 
+      <section class="why" id="features">
+        <p class="eyebrow">What it does</p>
+        <h2>Everything Leftoff does.</h2>
+        <p class="why-intro">
+          It runs on plain files and local git, except Pro sync and the GitHub Action. The free CLI needs no account, no model, and no network connection.
+        </p>
+        <ul class="cards3">
+          <li>
+            <h3>Saves where you left off</h3>
+            <p>Four short markdown files in <code>.handoff</code>: what is next, what the repo is, what you decided, and the last few sessions. Commit them with the code.</p>
+          </li>
+          <li>
+            <h3>Hooks for three tools</h3>
+            <p>Claude Code, Cursor / Grok Build, and Codex load the notes when a session starts and after compaction, and ask for a note when the code changed but the notes did not. Codex runs its hooks after you trust the project and review them with <code>/hooks</code>.</p>
+          </li>
+          <li>
+            <h3>MCP server</h3>
+            <p>Five local tools: <code>leftoff_read</code>, <code>leftoff_save</code>, <code>leftoff_decision</code>, <code>leftoff_status</code>, and <code>leftoff_brief</code>. Free and opt-in.</p>
+          </li>
+          <li>
+            <h3>Switch brief</h3>
+            <p><code>leftoff brief</code> prints the goal, recent decisions, what you ruled out, and the next step in under about 2,500 characters. Paste it into the next tool when you hit a usage limit.</p>
+          </li>
+          <li>
+            <h3>Freshness check</h3>
+            <p><code>leftoff check</code> warns when NEXT.md is commits behind, a path in the notes is missing, a named branch is gone, or the notes are old. It warns. It never blocks.</p>
+          </li>
+          <li>
+            <h3>Auto-capture, no model</h3>
+            <p>At the end of a session, Leftoff records the files changed, the commit subjects, and a test result when it can see one. The agent still writes the why. <code>"autoCapture": false</code> turns it off.</p>
+          </li>
+          <li>
+            <h3>GitHub Action</h3>
+            <p>When a pull request merges, <a href="https://github.com/Leftoff/leftoff-action">Leftoff Memory Updater</a> writes what changed and what is next into <code>.handoff</code>. No model API key.</p>
+          </li>
+          <li>
+            <h3>Encrypted sync</h3>
+            <p>Pro syncs your notes between computers, end-to-end encrypted. The key stays on your machines, and a recovery code adds a new one. <a href="#sync">How it works</a>.</p>
+          </li>
+          <li>
+            <h3>Plain and portable</h3>
+            <p>Everything is markdown you can open, review in a pull request, and keep if you stop using Leftoff.</p>
+          </li>
+        </ul>
+      </section>
+
       <section class="mcp" id="mcp">
         <div>
           <p class="eyebrow">MCP server · free</p>
@@ -631,7 +713,8 @@
           <li><code>leftoff_read</code><p>Read the handoff. NEXT.md first, then the brief, decisions, and recent sessions.</p></li>
           <li><code>leftoff_save</code><p>Record what this session did and what comes next.</p></li>
           <li><code>leftoff_decision</code><p>Append one decision to DECISIONS.md.</p></li>
-          <li><code>leftoff_status</code><p>Check how fresh the handoff files are.</p></li>
+          <li><code>leftoff_brief</code><p>A short handoff to paste into the next tool.</p></li>
+          <li><code>leftoff_status</code><p>Check how fresh the notes are, and whether they have drifted from the repo.</p></li>
         </ul>
       </section>
 
@@ -639,7 +722,7 @@
         <p class="eyebrow">Why Leftoff</p>
         <h2>Memory you can read, review, and take with you.</h2>
         <p class="why-intro">
-          Most AI memory either lives inside one tool or runs as a service next to it. Leftoff is a folder of markdown in your repo. Here is how the approaches differ.
+          Most memory tools either live inside one tool or run as a service next to it, often with a database or a cloud behind them. Leftoff is a folder of markdown in your repo. Here is how the approaches differ.
         </p>
         <table class="cmp">
           <caption class="visually-hidden">Leftoff compared with built-in tool memory and background memory services, by approach</caption>
@@ -647,11 +730,13 @@
             <tr><th scope="col"><span class="visually-hidden">Question</span></th><th scope="col">Leftoff</th><th scope="col">A tool's built-in memory</th><th scope="col">Background memory services</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Where the notes live</th><td data-label="Leftoff">Markdown in <code>.handoff</code>, in your repo</td><td data-label="Built-in memory">Inside the tool that wrote them</td><td data-label="Background services">Usually the service's own store</td></tr>
+            <tr><th scope="row">Where the notes live</th><td data-label="Leftoff">Markdown in <code>.handoff</code>, in your repo</td><td data-label="Built-in memory">Inside the tool that wrote them</td><td data-label="Background services">Usually a database or the service's own cloud</td></tr>
             <tr><th scope="row">Shared across tools</th><td data-label="Leftoff">Claude Code, Cursor, and Codex read the same files</td><td data-label="Built-in memory">Only that tool</td><td data-label="Background services">Depends on the service</td></tr>
             <tr><th scope="row">Reviewed like code</th><td data-label="Leftoff">Yes, in a pull request</td><td data-label="Built-in memory">Usually not</td><td data-label="Background services">Usually not</td></tr>
-            <tr><th scope="row">Needs a daemon or a model</th><td data-label="Leftoff">No</td><td data-label="Built-in memory">Part of the tool</td><td data-label="Background services">Often. Check what runs and what it sends.</td></tr>
-            <tr><th scope="row">Cost</th><td data-label="Leftoff">Free and MIT. Pro sync is $49 once.</td><td data-label="Built-in memory">Comes with the tool</td><td data-label="Background services">Varies. Some charge for sync.</td></tr>
+            <tr><th scope="row">Free tier: account, network, telemetry, model bill</th><td data-label="Leftoff">None. It is local files and local git.</td><td data-label="Built-in memory">Part of the tool</td><td data-label="Background services">Often a daemon or a model. Check what runs and what it sends.</td></tr>
+            <tr><th scope="row">Who can read synced notes</th><td data-label="Leftoff">Only you. Pro sync is end-to-end encrypted, so we cannot read it.</td><td data-label="Built-in memory">The vendor, typically</td><td data-label="Background services">Often the service</td></tr>
+            <tr><th scope="row">Can a vendor remove it</th><td data-label="Leftoff">No. It lives in your repo and your git history.</td><td data-label="Built-in memory">Yes. Features come and go.</td><td data-label="Background services">If the service changes or shuts down</td></tr>
+            <tr><th scope="row">Cost of sync</th><td data-label="Leftoff">$49 once for Pro. Free and MIT without sync.</td><td data-label="Built-in memory">Comes with the tool</td><td data-label="Background services">Often $12 to $19 a month</td></tr>
           </tbody>
         </table>
         <div class="why-cols">
@@ -666,7 +751,7 @@
           <div>
             <h3>Where a different tool fits better</h3>
             <ul>
-              <li>Leftoff keeps the handful of notes you and your agent decide to save. It does not record everything an agent did or summarize sessions with a model. If you want that, a capture tool does it.</li>
+              <li>Leftoff keeps a handful of notes, plus a short record of files, commits, and test results. It does not log every step an agent took or summarize sessions with a model. If you want a full replay, a capture tool does that.</li>
             </ul>
           </div>
         </div>
@@ -696,6 +781,13 @@
         </div>
 
         <p class="sync-cta"><a class="buy" href="#pro">See Founding Member</a></p>
+      </section>
+
+      <section class="why" id="whats-new">
+        <p class="eyebrow">What's new</p>
+        <h2>What's new in 0.7.0</h2>
+        <p class="why-intro">Leftoff 0.7.0 adds a short brief you can paste into the next tool, warnings when your notes have drifted from the repo, and a quiet record of files, commits, and test results at the end of a session. Codex now gets the same SessionStart, PreCompact, and Stop hooks as Claude Code, after you trust the project. All of this stays on your machine.</p>
+        <p class="fine">Plus: <code>save</code> now reads JSON piped on stdin. <a href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md">Full changelog</a>. Update with <code>npx leftoff-ai@latest init</code>.</p>
       </section>
 
       <section class="start" id="start">
@@ -734,7 +826,23 @@
         </details>
         <details>
           <summary>Does it work with Codex?</summary>
-          <p>Yes. Codex and other tools that read <code>AGENTS.md</code> read it at the start of a session. Running <code>npx leftoff-ai init</code> adds a short Leftoff section to <code>AGENTS.md</code> that points the agent at the .handoff notes. That is instructions, not hooks, so nothing is injected or saved automatically on compaction, and it depends on the agent following them. For a more reliable read and save, add the MCP server with <code>npx leftoff-ai init --mcp</code>.</p>
+          <p>Yes. Codex reads <code>AGENTS.md</code> at the start of a session, and <code>npx leftoff-ai init</code> adds a short Leftoff section there that points the agent at the <code>.handoff</code> notes. Init also writes <code>.codex/hooks.json</code> with SessionStart, PreCompact, and Stop, the same hooks Claude Code gets. Codex runs them after you trust the project and review the hooks with <code>/hooks</code>. Other tools that only read <code>AGENTS.md</code> get the instructions without hooks, so they depend on the agent following them. For a more reliable read and save, add the MCP server with <code>npx leftoff-ai init --mcp</code>.</p>
+        </details>
+        <details>
+          <summary>What can I do when I hit a usage limit and need to switch tools?</summary>
+          <p>Run <code>npx leftoff-ai brief</code>, or <code>node .handoff/leftoff.mjs brief</code>. It prints a short handoff for the next tool: the goal, recent decisions, what you ruled out, the next step, files touched recently, and a short git status. It stays under about 2,500 characters, so you can paste it into a fresh chat. <code>--json</code> prints the same fields. Tools with the MCP server can call <code>leftoff_brief</code> instead. The brief is only as good as the notes behind it, and <code>leftoff check</code> tells you when they have drifted.</p>
+        </details>
+        <details>
+          <summary>What does auto-capture record?</summary>
+          <p>When a session ends, and before compaction, Leftoff adds a short entry to SESSIONS.md with the files that changed (up to 12), the new commit subjects (up to 5), and a test result when a known test command shows up in the session transcript. It does not guess a reason. The agent still writes the why. It uses no model and sends nothing anywhere, and the same facts are not written twice. Set <code>"autoCapture": false</code> in <code>.handoff/config.json</code> to turn it off.</p>
+        </details>
+        <details>
+          <summary>How do drift warnings work?</summary>
+          <p><code>leftoff check</code> compares your notes with the repo, using local git only. It warns when NEXT.md is 5 or more commits behind, when a path named in the notes is missing, when a branch named in the notes is merged or gone, or when the notes are 7 or more days old and the repo has changed since. <code>leftoff status</code> shows the same warnings, and SessionStart adds one line telling the agent to refresh the notes. Nothing blocks. Change <code>staleAfterCommits</code> and <code>staleAfterDays</code> in <code>.handoff/config.json</code>.</p>
+        </details>
+        <details>
+          <summary>How do I turn on the Codex hooks?</summary>
+          <p>Run <code>npx leftoff-ai init</code>. It writes <code>.codex/hooks.json</code> with SessionStart, PreCompact, and Stop, the same three hooks Claude Code gets. Codex runs project hooks only after you trust the project, and it asks you to review new hooks with <code>/hooks</code> before they run. Do that once and the hooks are live. SessionStart loads the notes, and Stop and PreCompact can ask for a note and record the session facts. Leftoff does not edit your home Codex config.</p>
         </details>
         <details>
           <summary>What is the Leftoff MCP server, and does it cost anything?</summary>

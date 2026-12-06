@@ -189,7 +189,7 @@
           "name": "Does it work with Codex?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, through instruction files. Codex and other tools that read AGENTS.md read it at the start of a session. Running npx leftoff-ai init adds a short Leftoff section to AGENTS.md that points the agent at the .handoff notes. init also writes .codex/hooks.json for SessionStart, PreCompact, and Stop. Codex runs those hooks after you trust the project and review them. Leftoff does not edit the home Codex config. The section tells the agent to read the notes first and to update them when it finishes a task. You can also run node .handoff/leftoff.mjs save."
+            "text": "Yes. Codex reads AGENTS.md at the start of a session, and npx leftoff-ai init adds a short Leftoff section there that points the agent at the .handoff notes. Init also writes .codex/hooks.json with SessionStart, PreCompact, and Stop, the same hooks Claude Code gets. Codex runs them after you trust the project and review the hooks with /hooks. Other tools that only read AGENTS.md get the instructions without hooks, so they depend on the agent following them. For a more reliable read and save, add the MCP server with npx leftoff-ai init --mcp."
           }
         },
 <!--V040:END-->        {
@@ -198,6 +198,38 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and /leftoff command work the same as in Cursor."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What can I do when I hit a usage limit and need to switch tools?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run npx leftoff-ai brief, or node .handoff/leftoff.mjs brief. It prints a short handoff for the next tool: the goal, recent decisions, what you ruled out, the next step, files touched recently, and a short git status. It stays under about 2,500 characters, so you can paste it into a fresh chat. --json prints the same fields. Tools with the MCP server can call leftoff_brief instead. The brief is only as good as the notes behind it, and leftoff check tells you when they have drifted."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does auto-capture record?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When a session ends, and before compaction, Leftoff adds a short entry to SESSIONS.md with the files that changed (up to 12), the new commit subjects (up to 5), and a test result when a known test command shows up in the session transcript. It does not guess a reason. The agent still writes the why. It uses no model and sends nothing anywhere, and the same facts are not written twice. Set \"autoCapture\": false in .handoff/config.json to turn it off."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do drift warnings work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "leftoff check compares your notes with the repo, using local git only. It warns when NEXT.md is 5 or more commits behind, when a path named in the notes is missing, when a branch named in the notes is merged or gone, or when the notes are 7 or more days old and the repo has changed since. leftoff status shows the same warnings, and SessionStart adds one line telling the agent to refresh the notes. Nothing blocks. Change staleAfterCommits and staleAfterDays in .handoff/config.json."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I turn on the Codex hooks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run npx leftoff-ai init. It writes .codex/hooks.json with SessionStart, PreCompact, and Stop, the same three hooks Claude Code gets. Codex runs project hooks only after you trust the project, and it asks you to review new hooks with /hooks before they run. Do that once and the hooks are live. SessionStart loads the notes, and Stop and PreCompact can ask for a note and record the session facts. Leftoff does not edit your home Codex config."
           }
         },
         {
@@ -327,7 +359,7 @@
   SESSIONS.md         the last few sessions
   NEXT.md             start here next time
   config.json         caps and nudge switches
-  leftoff.mjs         offline status, save, and tidy
+  leftoff.mjs         offline status, check, brief, save, and tidy
   hooks/              node scripts the agents run
   archive/            older notes, not loaded into context
   state/              gitignored hook bookkeeping
@@ -336,6 +368,7 @@
 .cursor/commands/leftoff.md
 .claude/settings.json
 .claude/commands/leftoff.md
+.codex/hooks.json
 CLAUDE.md             a marked section, appended
 .gitignore            two generated paths, appended</pre>
       <p>Caps keep the prompt small: <code>NEXT.md</code> 40 lines, <code>BRIEF.md</code> 100 lines, <code>DECISIONS.md</code> 15 entries, <code>SESSIONS.md</code> 8 entries. Older items rotate into <code>.handoff/archive</code> as one line each and stay out of the prompt. The bundle sent to Claude is capped at 8,000 characters.</p>
@@ -363,9 +396,11 @@ CLAUDE.md             a marked section, appended
       <h2>Commands</h2>
       <pre>npx leftoff-ai init
 node .handoff/leftoff.mjs status [--json]
+node .handoff/leftoff.mjs check [--json]
+node .handoff/leftoff.mjs brief [--json]
 node .handoff/leftoff.mjs save --did "what changed" --next "what is next"
 node .handoff/leftoff.mjs tidy</pre>
-      <p><code>status</code>, <code>save</code>, and <code>tidy</code> also work as <code>npx leftoff-ai &hellip;</code>. <code>save</code> accepts <code>--did</code>, <code>--title</code>, repeatable <code>--next</code>, <code>--blocked</code>, and <code>--dont</code>, plus <code>--decision</code> with <code>--why</code> and <code>--rejected</code>. Times written by <code>save</code> are UTC. You can turn the automatic stop and compact nudges off in <code>.handoff/config.json</code>.</p>
+      <p><code>brief</code> prints a short handoff to paste into the next tool. <code>check</code> prints only the drift warnings. <code>status</code>, <code>check</code>, <code>brief</code>, <code>save</code>, and <code>tidy</code> also work as <code>npx leftoff-ai &hellip;</code>. <code>save</code> accepts <code>--did</code>, <code>--title</code>, repeatable <code>--next</code>, <code>--blocked</code>, and <code>--dont</code>, plus <code>--decision</code> with <code>--why</code> and <code>--rejected</code>. Times written by <code>save</code> are UTC. You can turn the automatic stop and compact nudges off in <code>.handoff/config.json</code>.</p>
 
       <h2>Privacy</h2>
       <p>Memory is plain markdown in the repository. The free CLI requires no account and no API key, and it works offline after init. Leftoff does not upload your notes. Do not put secrets in the memory files. Anything you commit is as public as the repository you push.</p>
@@ -414,11 +449,27 @@ node .handoff/leftoff.mjs tidy</pre>
         </details>
 <!--V040:ON--><details>
           <summary>Does it work with Codex?</summary>
-          <p>Yes, through instruction files. Codex and other tools that read <code>AGENTS.md</code> read it at the start of a session. Running <code>npx leftoff-ai init</code> adds a short Leftoff section to <code>AGENTS.md</code> that points the agent at the <code>.handoff</code> notes. init also writes .codex/hooks.json for SessionStart, PreCompact, and Stop. Codex runs those hooks after you trust the project and review them. Leftoff does not edit the home Codex config. The section tells the agent to read the notes first and to update them when it finishes a task. You can also run <code>node .handoff/leftoff.mjs save</code>.</p>
+          <p>Yes. Codex reads <code>AGENTS.md</code> at the start of a session, and <code>npx leftoff-ai init</code> adds a short Leftoff section there that points the agent at the <code>.handoff</code> notes. Init also writes <code>.codex/hooks.json</code> with SessionStart, PreCompact, and Stop, the same hooks Claude Code gets. Codex runs them after you trust the project and review the hooks with <code>/hooks</code>. Other tools that only read <code>AGENTS.md</code> get the instructions without hooks, so they depend on the agent following them. For a more reliable read and save, add the MCP server with <code>npx leftoff-ai init --mcp</code>.</p>
         </details>
         <!--V040:END--><details>
           <summary>Does it work with Grok Build?</summary>
           <p>Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and /leftoff command work the same as in Cursor.</p>
+        </details>
+        <details>
+          <summary>What can I do when I hit a usage limit and need to switch tools?</summary>
+          <p>Run <code>npx leftoff-ai brief</code>, or <code>node .handoff/leftoff.mjs brief</code>. It prints a short handoff for the next tool: the goal, recent decisions, what you ruled out, the next step, files touched recently, and a short git status. It stays under about 2,500 characters, so you can paste it into a fresh chat. <code>--json</code> prints the same fields. Tools with the MCP server can call <code>leftoff_brief</code> instead. The brief is only as good as the notes behind it, and <code>leftoff check</code> tells you when they have drifted.</p>
+        </details>
+        <details>
+          <summary>What does auto-capture record?</summary>
+          <p>When a session ends, and before compaction, Leftoff adds a short entry to SESSIONS.md with the files that changed (up to 12), the new commit subjects (up to 5), and a test result when a known test command shows up in the session transcript. It does not guess a reason. The agent still writes the why. It uses no model and sends nothing anywhere, and the same facts are not written twice. Set <code>"autoCapture": false</code> in <code>.handoff/config.json</code> to turn it off.</p>
+        </details>
+        <details>
+          <summary>How do drift warnings work?</summary>
+          <p><code>leftoff check</code> compares your notes with the repo, using local git only. It warns when NEXT.md is 5 or more commits behind, when a path named in the notes is missing, when a branch named in the notes is merged or gone, or when the notes are 7 or more days old and the repo has changed since. <code>leftoff status</code> shows the same warnings, and SessionStart adds one line telling the agent to refresh the notes. Nothing blocks. Change <code>staleAfterCommits</code> and <code>staleAfterDays</code> in <code>.handoff/config.json</code>.</p>
+        </details>
+        <details>
+          <summary>How do I turn on the Codex hooks?</summary>
+          <p>Run <code>npx leftoff-ai init</code>. It writes <code>.codex/hooks.json</code> with SessionStart, PreCompact, and Stop, the same three hooks Claude Code gets. Codex runs project hooks only after you trust the project, and it asks you to review new hooks with <code>/hooks</code> before they run. Do that once and the hooks are live. SessionStart loads the notes, and Stop and PreCompact can ask for a note and record the session facts. Leftoff does not edit your home Codex config.</p>
         </details>
         <details>
           <summary>Which commands can I run myself?</summary>

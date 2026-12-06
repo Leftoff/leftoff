@@ -69,7 +69,7 @@
         {
           "@type": "HowToStep",
           "name": "Run init in your repo",
-          "text": "From the repo root, run npx leftoff-ai init. It creates the .handoff folder and wires hooks for Claude Code and Cursor and an AGENTS.md section for Codex."
+          "text": "From the repo root, run npx leftoff-ai init. It creates the .handoff folder, wires hooks for Claude Code, Cursor and Codex, and adds an AGENTS.md section for Codex."
         },
         {
           "@type": "HowToStep",
@@ -80,6 +80,21 @@
           "@type": "HowToStep",
           "name": "Optional: add the MCP server",
           "text": "Run npx leftoff-ai init --mcp, or npx leftoff-ai mcp install in a project that already uses Leftoff."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Trust the project in Codex and review the hooks",
+          "text": "Init writes .codex/hooks.json with SessionStart, PreCompact and Stop. Codex runs project hooks only after you trust the project. Open /hooks in Codex and review the Leftoff hooks once."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Make a brief when you switch tools",
+          "text": "Run npx leftoff-ai brief to print a short handoff of the goal, decisions, what you ruled out, the next step and recent files. Paste it into the next tool."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Check that the notes are fresh",
+          "text": "Run npx leftoff-ai check. It warns when the notes have drifted from the repo and never blocks."
         }
       ]
     },
@@ -146,12 +161,25 @@
         <code id="ic1"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init</code>
         <button type="button" data-copy data-target="ic1" aria-label="Copy the init command">Copy</button>
       </div>
-      <p>Init creates the <code>.handoff</code> folder with <code>NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code>, and <code>SESSIONS.md</code>. It also wires Claude Code and Cursor / Grok Build hooks and adds a short Leftoff section to <code>AGENTS.md</code> for Codex. It is safe to re-run, and it never overwrites notes you already edited.</p>
+      <p>Init creates the <code>.handoff</code> folder with <code>NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code>, and <code>SESSIONS.md</code>. It also wires Claude Code, Cursor / Grok Build, and Codex hooks and adds a short Leftoff section to <code>AGENTS.md</code> for Codex. It is safe to re-run, and it never overwrites notes you already edited.</p>
       <p>Then commit the <code>.handoff</code> folder so your team and every tool share it. To check the setup:</p>
       <div class="install">
         <code id="ic2"><span class="prompt" aria-hidden="true">$ </span>node .handoff/leftoff.mjs status</code>
         <button type="button" data-copy data-target="ic2" aria-label="Copy the status command">Copy</button>
       </div>
+
+      <h2>2. Make a brief, check freshness</h2>
+      <p>When you switch tools, or hit a usage limit and open a new chat, print a short handoff and paste it in:</p>
+      <div class="install">
+        <code id="ic2b"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai brief</code>
+        <button type="button" data-copy data-target="ic2b" aria-label="Copy the brief command">Copy</button>
+      </div>
+      <p>It prints the goal, recent decisions, what you ruled out, the next step, files touched recently, and a short git status, in under about 2,500 characters. <code>--json</code> prints the same fields. To see whether the notes still match the repo:</p>
+      <div class="install">
+        <code id="ic2c"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai check</code>
+        <button type="button" data-copy data-target="ic2c" aria-label="Copy the check command">Copy</button>
+      </div>
+      <p>It warns when NEXT.md is 5 or more commits behind, a path or branch named in the notes is gone, or the notes are old. It never blocks. At the end of a session, Leftoff also records the files changed, commit subjects, and a test result, with no model and nothing leaving your machine. Set <code>"autoCapture": false</code> in <code>.handoff/config.json</code> to turn that off.</p>
 
       <h2>Claude Code</h2>
       <p>Nothing else to do after init. Open the repo in Claude Code. Hooks load the notes at session start and after compaction, remind the agent before compaction, and nudge it at the end of a turn if the code changed but the notes did not. <code>/leftoff</code> saves the notes on demand.</p>
@@ -166,7 +194,8 @@
       <p>The same <code>npx leftoff-ai init</code> adds a Cursor rule, hooks, and a <code>/leftoff</code> command. A new chat is told to read the <code>.handoff</code> files first, and the hooks remind you when the notes are stale. Grok Build uses the same <code>.cursor</code> files.</p>
 
       <h2>Codex</h2>
-      <p>Init adds a Leftoff section to <code>AGENTS.md</code>, which Codex reads at the start of a session. It tells the agent to read the notes first and update them when a task finishes. That is instructions, not hooks, so nothing saves for you on compaction. For a more reliable read and save, add the MCP server:</p>
+      <p>Init adds a Leftoff section to <code>AGENTS.md</code>, which Codex reads at the start of a session. It tells the agent to read the notes first and update them when a task finishes. Init also writes <code>.codex/hooks.json</code> with SessionStart, PreCompact, and Stop, the same hooks Claude Code gets.</p>
+      <p><strong>To turn the hooks on:</strong> open the repo in Codex, trust the project, then run <code>/hooks</code> and review the Leftoff hooks. Codex runs project hooks only after both steps. Leftoff does not edit your home <code>~/.codex</code> files. For a more reliable read and save, add the MCP server too:</p>
       <div class="install">
         <code id="ic4"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init --mcp</code>
         <button type="button" data-copy data-target="ic4" aria-label="Copy the init with MCP command">Copy</button>
