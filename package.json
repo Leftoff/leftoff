@@ -1,6 +1,6 @@
 {
   "name": "leftoff-ai",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Shared project memory in the repo for Claude Code, Cursor / Grok Build, and other agent tools. Commit the handoff with the code.",
   "type": "module",
   "bin": {

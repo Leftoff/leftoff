@@ -281,7 +281,7 @@ The free CLI stays free: `init`, `status`, `save`, `tidy`, and the hooks make no
 - **Founding Member:** $49 once, for lifetime encrypted sync. Limited to the first 100. Full refund within 14 days.
 - **Team:** $10 per seat per month, or $96 per seat per year. Shared project memory for everyone on the team.
 
-Notes are encrypted on your machine before upload. Leftoff keeps a copy of each issued key, including its encryption secret, so the thank-you page can show it again. See the [privacy policy](https://leftoffai.com/privacy). Details and checkout: https://leftoffai.com
+End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. See the [privacy policy](https://leftoffai.com/privacy). Details and checkout: https://leftoffai.com
 
 The CLI prints one short hint about this, at most once every 7 days, only to a terminal, and never from hooks or in `--json` output. Set `LEFTOFF_NO_TIPS=1` to turn it off. It is already off when you are logged in.
 
@@ -297,7 +297,15 @@ npx leftoff-ai sync pull
 
 `node .handoff/leftoff.mjs login` does the same thing after `init` from this version. On a checkout created by 0.1.1, run `npx leftoff-ai init` once so that local script learns `login`. `sync` with no extra word pulls, then pushes. The first sync writes `.handoff/project.json`. Commit that file so the other machine joins the same project. The license stays in `.handoff/state/`, which is gitignored.
 
-Each file is encrypted on your machine with a key derived from the license. The sync API stores ciphertext, a timestamp, and the license id. When only one machine has changed a file since the last sync, that copy wins. When both have changed it, session and decision entries with different headings are combined. Everything else keeps the newer copy in the file and writes the other one under `.handoff/conflicts/`.
+Each file is encrypted on your machine with AES-256-GCM. The key is 32 random bytes created on the first `login` and stored in `.handoff/state/sync-key.json` (mode 0600). It is never sent to the server and is not derived from the license. The first login prints a recovery code. Save it in a password manager. The sync API stores ciphertext, a timestamp, the license id, and a fingerprint that is a hash of the key, not the key. When only one machine has changed a file since the last sync, that copy wins. When both have changed it, session and decision entries with different headings are combined. Everything else keeps the newer copy in the file and writes the other one under `.handoff/conflicts/`.
+
+```bash
+npx leftoff-ai sync key show
+npx leftoff-ai login <license-key> --recovery <code>
+npx leftoff-ai sync key reset
+```
+
+`sync key show` prints the recovery code on a machine that has it. `login --recovery` adds another machine. If that machine logs in without the code and the server already has notes, it does not overwrite them. `sync key reset` makes a new key, deletes the synced copy, and uploads this machine's notes. It asks first unless you pass `--yes`. Local notes and git history stay the source of truth. A key mismatch inside a hook warns once per session and does not block it.
 
 After `login`, a session pulls at the start and pushes after `.handoff` changes. The pull has a short timeout. If the network is down, the session uses the notes already on disk and does not print an error. `logout` removes the key from this machine and leaves the notes in place. The hooks do not call the network when you are logged out.
 
@@ -308,7 +316,9 @@ npx leftoff-ai sync auto on
 
 `sync auto off` sets `"autoSyncOff": true` in `.handoff/config.json`. An older config that only says `"autoSync": false` does not turn this off, because that used to be the default written by `init`. On a second computer, `init` (if you are already logged in) or `login` downloads the notes for this project as soon as `.handoff/project.json` matches.
 
-A license key is three dot-separated parts: a payload, an HMAC signature, and an encryption secret. The server checks the signature and never needs the encryption secret. Production keys are issued by a signed Stripe webhook after checkout and shown on the thanks page. For a local key, set `LEFTOFF_LICENSE_SECRET` and run `node scripts/dev-license.mjs`. Point the CLI at a dev API with `LEFTOFF_SYNC_URL` or `"syncUrl"` in `.handoff/config.json`. The default API is `https://leftoffai.com/api/sync`.
+A license key is a payload and an HMAC signature. Older keys have a third part. That part is ignored for encryption. The server checks the signature and never receives the sync key. Production keys are issued by a signed Stripe webhook after checkout and shown on the thanks page. For a local key, set `LEFTOFF_LICENSE_SECRET` and run `node scripts/dev-license.mjs`. Point the CLI at a dev API with `LEFTOFF_SYNC_URL` or `"syncUrl"` in `.handoff/config.json`. The default API is `https://leftoffai.com/api/sync`.
+
+A team shares one recovery code. The admin runs `sync key show` and each member logs in with `--recovery`. Two members who each create their own key do not overwrite each other's notes.
 
 Deploying the API means deploying this repository to the Netlify site, not the npm package. The static zip of the landing page does not include the functions. Set `LEFTOFF_LICENSE_SECRET` and `STRIPE_WEBHOOK_SECRET` in the Netlify UI. Leave `LEFTOFF_DEV_KEYS` unset on that site. The webhook secret is the `whsec_...` value for `https://leftoffai.com/api/stripe/webhook`.
 

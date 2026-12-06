@@ -1,6 +1,6 @@
 // Team subscriptions. Stripe calls stay in the HTTP layer so this file can run on signed events alone.
 import { randomBytes, randomUUID } from 'node:crypto'
-import { deriveEnc, deriveId, signLicense } from './pro-core.js'
+import { deriveId, signLicense } from './pro-core.js'
 
 export const GRACE_MS = 7 * 24 * 60 * 60 * 1000
 export const COMP_MS = 365 * 24 * 60 * 60 * 1000
@@ -82,14 +82,8 @@ export async function assertTeamAccess(store, license, now = Date.now()) {
   return evaluateTeamAccess(await loadTeam(store, license.teamId), license, now)
 }
 
-// Every key of one team carries the same encryption seed. Sync encrypts with a key derived from the
-// seed in the license key, so members only read each other's notes if their keys share it. The seed is
-// derived from the server secret and the team id, so it needs no extra storage and is the same for the
-// admin key, every member key, and any reissued key.
-export function teamEncSeed(secret, teamId) {
-  return deriveEnc(secret, `team-seed:${teamId}`)
-}
-
+// Team keys are licenses only. Members share notes by using the same client sync key, passed as a
+// recovery code. The server secret cannot rebuild that key.
 function adminKey(secret, teamId, adminId, now) {
   return signLicense({
     id: adminId,
@@ -97,7 +91,7 @@ function adminKey(secret, teamId, adminId, now) {
     teamId,
     role: 'admin',
     iat: Math.floor(now / 1000),
-  }, secret, { enc: teamEncSeed(secret, teamId) })
+  }, secret)
 }
 
 function memberKey(secret, teamId, memberId, now) {
@@ -107,7 +101,7 @@ function memberKey(secret, teamId, memberId, now) {
     teamId,
     role: 'member',
     iat: Math.floor(now / 1000),
-  }, secret, { enc: teamEncSeed(secret, teamId) })
+  }, secret)
 }
 
 async function saveTeam(store, team, subscriptionId) {

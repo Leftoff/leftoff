@@ -177,19 +177,14 @@ test('sync caps files per request and rejects duplicates', async () => {
   assert.deepEqual((await res.json()).files, [])
 })
 
-test('every key of one team shares an encryption seed, and different teams do not', async () => {
+test('team and pro license keys do not carry an encryption seed', async () => {
   const { parseClientKey } = await import('../src/lib/pro-core.js')
-  const { teamEncSeed } = await import('../src/lib/team-core.js')
   const store = memoryStore()
-  const { adminKey, memberKey, teamId } = await teamWithMember(store)
-  const a = parseClientKey(adminKey)
-  const m = parseClientKey(memberKey)
-  assert.equal(a.enc, m.enc)
-  assert.equal(a.enc, teamEncSeed(SECRET, teamId))
-  assert.notEqual(teamEncSeed(SECRET, teamId), teamEncSeed(SECRET, 'another-team'))
-  assert.notEqual(teamEncSeed(SECRET, teamId), teamEncSeed('other-secret', teamId))
-  // A Pro key still gets its own random seed.
-  assert.notEqual(parseClientKey(signLicense({ id: 'p', plan: 'pro' }, SECRET)).enc, a.enc)
+  const { adminKey, memberKey } = await teamWithMember(store)
+  for (const key of [adminKey, memberKey, signLicense({ id: 'p', plan: 'pro' }, SECRET)]) {
+    assert.equal(key.split('.').length, 2)
+    assert.equal(parseClientKey(key).enc, null)
+  }
 })
 
 test('team checkout passes sanitized attribution as Stripe metadata and client_reference_id, price untouched', async () => {

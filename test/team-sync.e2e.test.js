@@ -75,7 +75,10 @@ test('team: admin pushes with the CLI, an invited member pulls and reads the sam
       metadata: { kind: 'team', seats: '3', interval: 'month' }, customer_details: { email: 'delivered@resend.dev' },
     }, { secret: SECRET })
     assert.equal((await runCli(dirA, ['init'], env)).status, 0)
-    assert.equal((await runCli(dirA, ['login', created.key], env)).status, 0)
+    const loginA = await runCli(dirA, ['login', created.key], env)
+    assert.equal(loginA.status, 0, loginA.stderr)
+    const recovery = /([A-Z2-7]{4}(?:-[A-Z2-7]{4}){13})/.exec(loginA.stdout)
+    assert.ok(recovery)
     const invite = await runCli(dirA, ['team', 'invite'], env)
     assert.equal(invite.status, 0, invite.stderr)
     const code = /Invite code: (\S+)/.exec(invite.stdout)[1]
@@ -94,8 +97,10 @@ test('team: admin pushes with the CLI, an invited member pulls and reads the sam
     assert.equal(pushed.status, 0, pushed.stderr)
     assert.match(pushed.stdout, /pushed NEXT.md/)
 
-    // B pulls the same project.
+    // B pulls the same project, using the recovery code from A's first login.
     fs.copyFileSync(path.join(dirA, '.handoff', 'project.json'), path.join(dirB, '.handoff', 'project.json'))
+    const loginB = await runCli(dirB, ['login', keyB, '--recovery', recovery[1]], env)
+    assert.equal(loginB.status, 0, loginB.stderr)
     const pulled = await runCli(dirB, ['sync', 'pull'], env)
     assert.equal(pulled.status, 0, `B pull failed: ${pulled.stderr || pulled.stdout}`)
     assert.match(fs.readFileSync(path.join(dirB, '.handoff', 'NEXT.md'), 'utf8'), /Team note from member A/)

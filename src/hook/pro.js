@@ -14,6 +14,16 @@ import {
   parseClientKey,
   planSync,
 } from '../lib/pro-core.js'
+import {
+  KEY_MISMATCH_MESSAGE,
+  formatRecoveryCode,
+  generateSyncSecret,
+  keyFingerprint,
+  keyMismatch,
+  loadSyncKey,
+  parseRecoveryCode,
+  saveSyncKey,
+} from '../lib/sync-key.js'
 
 const TEMPLATE_BY_NAME = {
   'BRIEF.md': TEMPLATES.brief,
@@ -178,6 +188,7 @@ async function request(url, { method, credential, body, timeout, fetchImpl }) {
     error.code = 'LICENSE'
     throw error
   }
+  if (response.status === 409 && payload.error === 'key_mismatch') throw keyMismatch()
   if (!response.ok) {
     const error = new Error(payload.error ? `Sync failed (${payload.error}).` : `Sync failed (${response.status}).`)
     error.code = 'SYNC'
@@ -191,10 +202,9 @@ function decryptRemote(files, key) {
     let content
     try {
       content = decryptText(file, key)
-    } catch {
-      const error = new Error('Could not decrypt the synced notes. This license key does not match the one that wrote them.')
-      error.code = 'SYNC'
-      throw error
+    } catch (error) {
+      if (error.code === 'KEY_MISMATCH') throw error
+      throw keyMismatch()
     }
     return { name: file.name, content, updatedAt: file.updatedAt }
   })
@@ -240,11 +250,27 @@ function applyPull(root, plan) {
   return notes
 }
 
+function syncMaterial(root) {
+  const stored = loadSyncKey(root)
+  if (!stored) return null
+  return { stored, key: deriveKey(stored.secret), fingerprint: keyFingerprint(stored.bytes) }
+}
+
+function remoteHasNotes(payload) {
+  return Boolean((payload?.files || []).length || payload?.keyFingerprint)
+}
+
+function openRemote(payload, material) {
+  if (payload?.keyFingerprint && payload.keyFingerprint !== material.fingerprint) throw keyMismatch()
+  return decryptRemote(payload.files, material.key)
+}
+
 async function uploadFiles(root, license, project, files, options) {
   if (!files.length) return { kept: [] }
-  const key = deriveKey(license.enc)
+  const material = syncMaterial(root)
+  if (!material) throw keyMismatch()
   const body = files.map((file) => {
-    const sealed = encryptText(file.content, key)
+    const sealed = encryptText(file.content, material.key)
     if (sealed.ciphertext.length > MAX_CIPHERTEXT) {
       const error = new Error(`${file.name} is too large to sync. Shorten it and try again.`)
       error.code = 'SYNC'
@@ -255,7 +281,7 @@ async function uploadFiles(root, license, project, files, options) {
   return request(`${endpointFor(root, options.endpoint)}?project=${encodeURIComponent(project.id)}`, {
     method: 'PUT',
     credential: license.credential,
-    body: { files: body },
+    body: { files: body, keyFingerprint: material.fingerprint },
     timeout: options.timeout,
     fetchImpl: options.fetchImpl,
   })
@@ -276,7 +302,12 @@ export async function pullSync(root, options = {}) {
     timeout: options.timeout,
     fetchImpl: options.fetchImpl,
   })
-  const remote = decryptRemote(payload.files, deriveKey(license.enc))
+  const material = syncMaterial(root)
+  if (!material) {
+    if (remoteHasNotes(payload)) throw keyMismatch()
+    return { notes: ['already up to date'], project }
+  }
+  const remote = openRemote(payload, material)
   const plan = planSync({
     localFiles: readLocalFiles(root),
     remoteFiles: remote,
@@ -320,8 +351,12 @@ export async function pushSync(root, options = {}) {
     timeout: options.timeout,
     fetchImpl: options.fetchImpl,
   })
-  const key = deriveKey(license.enc)
-  const remote = decryptRemote(payload.files, key)
+  const material = syncMaterial(root)
+  if (!material) {
+    if (remoteHasNotes(payload)) throw keyMismatch()
+    return { notes: ['No sync key on this machine. Run login to create one.'], project }
+  }
+  const remote = openRemote(payload, material)
   const localFiles = readLocalFiles(root)
   const plan = planSync({ localFiles, remoteFiles: remote, synced: readSyncState(root) })
   const notes = []
@@ -354,6 +389,95 @@ export async function pushSync(root, options = {}) {
   return { notes, project }
 }
 
+async function adoptSyncKey(root, license, options, log) {
+  const recovery = options.recovery
+  if (recovery) {
+    const bytes = parseRecoveryCode(recovery)
+    if (!bytes) {
+      const error = new Error('That recovery code is not valid. Check it and try again.')
+      error.code = 'RECOVERY'
+      throw error
+    }
+    saveSyncKey(root, bytes, 'recovery')
+    log('Saved the recovery code as this machine\'s sync key.')
+    return
+  }
+  if (loadSyncKey(root)) return
+  if (license.enc) {
+    const bytes = Buffer.from(license.enc, 'base64url')
+    if (bytes.length === 32) {
+      saveSyncKey(root, bytes, 'legacy')
+      log('This license still carries an old encryption secret. Sync keeps using it until you run `leftoff sync key reset`. After reset, Leftoff cannot decrypt your notes.')
+      return
+    }
+  }
+  const project = ensureProjectId(root)
+  let payload
+  try {
+    payload = await request(`${endpointFor(root, options.endpoint)}?project=${encodeURIComponent(project.id)}`, {
+      method: 'GET',
+      credential: license.credential,
+      timeout: options.timeout,
+      fetchImpl: options.fetchImpl,
+    })
+  } catch (error) {
+    if (error.code === 'LICENSE') throw error
+    const offline = new Error('Could not check for synced notes. Try login again when you are online, or pass --recovery.')
+    offline.code = 'SYNC'
+    throw offline
+  }
+  if (remoteHasNotes(payload)) {
+    if (options.isTTY && typeof options.prompt === 'function') {
+      log('This project already has synced notes. Paste the recovery code from the other machine.')
+      const typed = await options.prompt('Recovery code:')
+      const bytes = parseRecoveryCode(typed)
+      if (!bytes) throw keyMismatch()
+      saveSyncKey(root, bytes, 'recovery')
+      log('Saved the recovery code as this machine\'s sync key.')
+      return
+    }
+    throw keyMismatch()
+  }
+  const bytes = generateSyncSecret()
+  saveSyncKey(root, bytes, 'generated')
+  log('Save this recovery code in a password manager. You need it to add another machine. Leftoff never sees it.')
+  log(formatRecoveryCode(bytes))
+  log('On the next machine: leftoff login <license> --recovery <code>')
+}
+
+export async function resetSyncKey(root, options = {}) {
+  const license = options.license || loadLicense(root)
+  if (!license) {
+    const error = new Error('Not logged in. Run login with a Pro license key. No request was sent.')
+    error.code = 'LICENSE'
+    throw error
+  }
+  const project = ensureProjectId(root)
+  await request(`${endpointFor(root, options.endpoint)}?project=${encodeURIComponent(project.id)}`, {
+    method: 'DELETE',
+    credential: license.credential,
+    timeout: options.timeout,
+    fetchImpl: options.fetchImpl,
+  })
+  const bytes = generateSyncSecret()
+  saveSyncKey(root, bytes, 'generated')
+  const result = await pushSync(root, options)
+  return { code: formatRecoveryCode(bytes), notes: result.notes }
+}
+
+function warnKeyOnce(root, sessionId, warn) {
+  const clean = String(sessionId || 'unknown').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) || 'unknown'
+  const file = path.join(root, '.handoff', 'state', `keywarn-${clean}`)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  try {
+    fs.writeFileSync(file, '1', { flag: 'wx' })
+  } catch {
+    return
+  }
+  const write = warn || ((message) => process.stderr.write(`${message}\n`))
+  write(KEY_MISMATCH_MESSAGE)
+}
+
 export async function runProCommand(root, command, flags = {}, io = {}) {
   const log = io.log || ((message) => process.stdout.write(`${message}\n`))
   const warn = io.warn || ((message) => process.stderr.write(`${message}\n`))
@@ -362,11 +486,12 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
     if (command === 'login') {
       const key = flags._?.[1]
       if (!key) {
-        warn('Usage: login <license-key>')
+        warn('Usage: login <license-key> [--recovery <code>]')
         return 1
       }
-      saveLicense(root, key)
+      const license = saveLicense(root, key)
       const project = ensureProjectId(root)
+      await adoptSyncKey(root, license, { ...options, recovery: flags.recovery, prompt: io.prompt, isTTY: io.isTTY }, log)
       log('Logged in on this machine.')
       if (project.created) log('Created .handoff/project.json. Commit it so other machines sync this repo.')
       try {
@@ -402,6 +527,39 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
           : 'Auto-sync is off. sync push and sync pull still work.')
         return 0
       }
+      if (action === 'key') {
+        const sub = flags._?.[2]
+        if (sub === 'show') {
+          const stored = loadSyncKey(root)
+          if (!stored) {
+            warn('No sync key on this machine. Log in to create one, or pass --recovery.')
+            return 1
+          }
+          log('Recovery code (save this in a password manager):')
+          log(formatRecoveryCode(stored.bytes))
+          return 0
+        }
+        if (sub === 'reset') {
+          if (!flags.yes) {
+            if (!io.isTTY || typeof io.prompt !== 'function') {
+              warn('Refusing to reset the sync key without --yes. This deletes the synced copy and uploads this machine\'s notes.')
+              return 1
+            }
+            const answer = await io.prompt('Replace the synced copy with this machine\'s notes? Type yes:')
+            if (String(answer || '').trim() !== 'yes') {
+              warn('Reset cancelled.')
+              return 1
+            }
+          }
+          const result = await resetSyncKey(root, options)
+          log('Save this new recovery code in a password manager. The old code no longer decrypts the synced copy.')
+          log(result.code)
+          for (const note of result.notes) log(note)
+          return 0
+        }
+        warn('Usage: sync key show | sync key reset [--yes]')
+        return 1
+      }
       if (!loadLicense(root)) {
         warn('Not logged in. Run login with a Pro license key. No request was sent.')
         return 1
@@ -417,7 +575,7 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
         return 0
       }
       if (action !== 'both') {
-        warn('Usage: sync [push|pull]')
+        warn('Usage: sync [push|pull|key]')
         return 1
       }
       const pulled = await pullSync(root, options)
@@ -426,7 +584,7 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
       return 0
     }
   } catch (error) {
-    if (error.code === 'LICENSE' || error.code === 'SYNC' || error.name === 'TimeoutError') {
+    if (error.code === 'KEY_MISMATCH' || error.code === 'RECOVERY' || error.code === 'LICENSE' || error.code === 'SYNC' || error.name === 'TimeoutError') {
       warn(error.name === 'TimeoutError' ? 'Sync timed out.' : error.message)
       return 1
     }
@@ -481,7 +639,11 @@ export async function maybeAutoSync(root, mode, input = {}, options = {}) {
     }
     if (mode === 'session-start') await pullSync(root, syncOptions)
     else await pushSync(root, syncOptions)
-  } catch {
+  } catch (error) {
+    if (error?.code === 'KEY_MISMATCH') {
+      warnKeyOnce(root, sessionId, options.warn)
+      return
+    }
     // Offline, slow, or rejected. The session keeps the notes already on disk.
   }
 }

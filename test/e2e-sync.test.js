@@ -82,6 +82,8 @@ test('init, login, push, and pull across two directories', async () => {
     const login = await runCli(home, ['login', key], env)
     assert.equal(login.status, 0, login.stderr)
     assert.match(login.stdout, /Logged in/)
+    const recovery = /([A-Z2-7]{4}(?:-[A-Z2-7]{4}){13})/.exec(login.stdout)
+    assert.ok(recovery)
 
     const next = path.join(home, '.handoff', 'NEXT.md')
     fs.writeFileSync(next, '# Next\n\n## Now\n\n- Carry the notes across machines\n')
@@ -92,7 +94,7 @@ test('init, login, push, and pull across two directories', async () => {
     const initAway = await runCli(away, ['init'], env)
     assert.equal(initAway.status, 0, initAway.stderr)
     fs.copyFileSync(path.join(home, '.handoff', 'project.json'), path.join(away, '.handoff', 'project.json'))
-    const loginAway = await runCli(away, ['login', key], env)
+    const loginAway = await runCli(away, ['login', key, '--recovery', recovery[1]], env)
     assert.equal(loginAway.status, 0, loginAway.stderr)
     const pulled = await runCli(away, ['sync', 'pull'], env)
     assert.equal(pulled.status, 0, pulled.stderr)

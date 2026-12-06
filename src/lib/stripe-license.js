@@ -1,6 +1,6 @@
 // Stripe checkout to license key. No network: callers pass the raw body, headers and a store.
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { deriveEnc, deriveId, signLicense } from './pro-core.js'
+import { deriveId, signLicense } from './pro-core.js'
 import {
   claimFoundingSlot,
   foundingCapEnabled,
@@ -240,7 +240,8 @@ export async function handleStripeWebhook(req, { store, webhookSecret, licenseSe
     return json({ received: true, issued: false, duplicate: true })
   }
 
-  // Derived from the session id, so a retry that races the first delivery mints the same license, not a second one.
+  // The license id is derived from the session id, so a retry that races the first delivery mints
+  // the same license, not a second one. The license does not contain the sync encryption key.
   const licenseId = deriveId(licenseSecret, `license:${session.id}`)
   if (foundingCapEnabled(env)) {
     if (foundingForceClosed(env)) {
@@ -262,7 +263,7 @@ export async function handleStripeWebhook(req, { store, webhookSecret, licenseSe
     plan: 'pro',
     iat: Number.isFinite(session.created) ? session.created : Math.floor(now / 1000),
     src: 'stripe',
-  }, licenseSecret, { enc: deriveEnc(licenseSecret, `license:${session.id}`) })
+  }, licenseSecret)
   const paymentIntent = typeof session.payment_intent === 'string' ? session.payment_intent : null
   // Write the index first. If the record write fails, Stripe retries and the index is simply rewritten.
   if (paymentIntent) await store.setJSON(paymentIntentKey(paymentIntent), { licenseId, sessionId: session.id })

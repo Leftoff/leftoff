@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- Pro and Team sync is end to end encrypted. The sync key is 32 random bytes created on the first login and stored in `.handoff/state/sync-key.json`. It is never sent to the server and is not derived from the license or from `LEFTOFF_LICENSE_SECRET`.
+- The first login prints a recovery code. `sync key show` prints it again. `login <license> --recovery <code>` adds another machine. A login without the code does not overwrite notes the server already has.
+- `sync key reset` makes a new key, deletes the synced copy, and uploads this machine's notes. It asks first unless you pass `--yes`.
+- License keys are now `payload.signature`. Older three-part keys still log in. Their third part is not the sync key unless a local config already used it, and that keeps working until `sync key reset`.
+- A key mismatch in a hook or the MCP tools warns once per session and does not block the session.
+
 ## 0.5.0
 
 - `npx leftoff-ai mcp` serves the handoff over stdio. Tools: `leftoff_read`, `leftoff_save`, `leftoff_decision`, `leftoff_status`. No extra dependency.

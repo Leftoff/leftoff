@@ -15,6 +15,7 @@ import {
   signLicense,
   verifyLicense,
 } from '../src/lib/pro-core.js'
+import { generateSyncSecret, secretBase64 } from '../src/lib/sync-key.js'
 import issueLicense from '../netlify/functions/issue-license.js'
 import { remove, run, tempDir } from '../test-support/helpers.js'
 
@@ -46,15 +47,19 @@ test('license signatures reject tampering and encryption stays closed', () => {
   assert.equal(verifyLicense(parsed.credential, SECRET).id, parsed.payload.id)
   assert.equal(verifyLicense(key, SECRET).plan, 'pro')
   assert.equal(verifyLicense(parsed.credential, 'other'), null)
-  const [body, sig, enc] = key.split('.')
-  assert.equal(verifyLicense(`${body}x.${sig}.${enc}`, SECRET), null)
-  assert.throws(() => parseClientKey(`${body}.${sig}`), /not a Leftoff Pro key/)
+  const [body, sig] = key.split('.')
+  assert.equal(key.split('.').length, 2)
+  assert.equal(parsed.enc, null)
+  assert.equal(verifyLicense(`${body}x.${sig}`, SECRET), null)
+  const legacy = signLicense({ id: '11111111-1111-1111-1111-111111111111', plan: 'pro', iat: 1 }, SECRET, { enc: 'b2xkLXNlY3JldC1ub3QtdXNlZA' })
+  assert.equal(parseClientKey(legacy).enc, 'b2xkLXNlY3JldC1ub3QtdXNlZA')
+  assert.equal(verifyLicense(legacy, SECRET).plan, 'pro')
 
-  const secretKey = deriveKey(parsed.enc)
+  const secretKey = deriveKey(secretBase64(generateSyncSecret()))
   const sealed = encryptText('NEXT stays here', secretKey)
   assert.equal(decryptText(sealed, secretKey), 'NEXT stays here')
   assert.notEqual(sealed.ciphertext, Buffer.from('NEXT stays here').toString('base64'))
-  assert.throws(() => decryptText(sealed, deriveKey(parseClientKey(signLicense({ id: '22222222-2222-2222-2222-222222222222', plan: 'pro', iat: 1 }, SECRET)).enc)))
+  assert.throws(() => decryptText(sealed, deriveKey(secretBase64(generateSyncSecret()))))
 })
 
 test('when both copies changed, the newer one stays and the other is kept', () => {
@@ -132,15 +137,16 @@ test('push and pull round-trip ciphertext and keep conflict copies', async () =>
     await run(away, ['init'])
     const key = issueDevLicense(SECRET)
     assert.equal(await runProCommand(home, 'login', { _: ['login', key] }, io), 0)
+    const recovery = logs.find((message) => /^[A-Z2-7]{4}(?:-[A-Z2-7]{4})+$/.test(message))
     const project = JSON.parse(fs.readFileSync(path.join(home, '.handoff', 'project.json'), 'utf8'))
     fs.writeFileSync(path.join(away, '.handoff', 'project.json'), `${JSON.stringify(project)}\n`)
-    assert.equal(await runProCommand(away, 'login', { _: ['login', key] }, io), 0)
+    assert.equal(await runProCommand(away, 'login', { _: ['login', key], recovery }, io), 0)
 
     const next = path.join(home, '.handoff', 'NEXT.md')
     fs.writeFileSync(next, '# Next\n\n## Now\n\n- Ship sync\n')
     fs.utimesSync(next, new Date('2026-04-01T00:00:00Z'), new Date('2026-04-01T00:00:00Z'))
     assert.equal(await runProCommand(home, 'sync', { _: ['sync', 'push'] }, io), 0)
-    const stored = [...store.dump().values()]
+    const stored = [...store.dump().values()].filter((item) => item?.name)
     assert.equal(stored.length, 1)
     assert.equal(stored[0].name, 'NEXT.md')
     assert.equal(Object.hasOwn(stored[0], 'content'), false)

@@ -193,13 +193,15 @@ test('welcome copy is signed by the team, makes only true claims, and never name
       const names = body.match(/\b[A-Z][a-z]+(?:[ -][A-Z][a-z]+)+\b/g) || []
       const allowed = new Set(['Times New Roman', 'The Leftoff', 'Your Leftoff Pro', 'Your Leftoff Team', 'Leftoff Founding Member', 'Leftoff Team', 'Founding Member', 'Privacy Policy'])
       assert.deepEqual(names.filter((name) => !allowed.has(name)), [])
-      assert.doesNotMatch(body, /can't recover|cannot recover|only you can|we can't read|zero.knowledge/i)
+      assert.doesNotMatch(body, /only you can|zero.knowledge/i)
     }
     for (const body of [mail.text, mail.html]) {
       assert.match(body, /The Leftoff team/)
       assert.match(body, /14 days/)
       assert.match(body, /full refund|refunded in full/)
-      assert.match(body, /could technically decrypt/)
+      assert.match(body, /key only you hold/)
+      assert.match(body, /can't read them/)
+      assert.doesNotMatch(body, /could technically decrypt/)
       assert.match(body, /leftoffai\.com\/privacy/)
       assert.doesNotMatch(body, /(^|[^A-Za-z])(I|I'll|I'd|I've|my)([^A-Za-z]|$)/)
     }

@@ -69,11 +69,11 @@ export function foundingWelcomeEmail({ key }) {
     p('Thank you for becoming a Leftoff Founding Member. The $49 helps more than you might think at this stage, and we wanted to say so directly.'),
     p('Your license key is below. It is also on the thank-you page Stripe sent you to after checkout. Save it in a password manager now.'),
     pre(key),
-    p(`The key also encrypts your synced notes. Leftoff keeps a copy of the key, which includes the encryption secret, so the thank-you page can show it again. That means Leftoff could technically decrypt your synced notes. ${link(privacy, 'Privacy Policy')}. Keep the thank-you page address too. It shows the same key again.`),
+    p(`The license key is not the encryption key. The first login prints a recovery code. Save that code in a password manager. On another machine, pass it to login with --recovery. End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. ${link(privacy, 'Privacy Policy')}. Keep the thank-you page address too. It shows the same license key again.`),
     p('To turn on Pro sync, in a project that already uses Leftoff:'),
     pre('npx leftoff-ai login <your-key>\nnpx leftoff-ai sync push'),
-    p('On the other machine, run login with the same key, then:'),
-    pre('npx leftoff-ai sync pull'),
+    p('On this machine, run <code>npx leftoff-ai sync key show</code> and save the recovery code. On the other machine:'),
+    pre('npx leftoff-ai login <your-key> --recovery <code>'),
     p('You can also run:'),
     pre('node .handoff/leftoff.mjs login <your-key>'),
     p('If the project was initialized with an older version, run <code>npx leftoff-ai init</code> once so that local script learns <code>login</code>. The first sync writes <code>.handoff/project.json</code>. Commit that file so the other machine joins the same project. The key itself stays in <code>.handoff/state/</code>, which is gitignored.'),
@@ -88,16 +88,16 @@ Your license key is below. It is also on the thank-you page Stripe sent you to a
 
     ${key}
 
-The key also encrypts your synced notes. Leftoff keeps a copy of the key, which includes the encryption secret, so the thank-you page can show it again. That means Leftoff could technically decrypt your synced notes. Privacy Policy: ${privacy}. Keep the thank-you page address too. It shows the same key again.
+The license key is not the encryption key. The first login prints a recovery code. Save that code in a password manager. On another machine, pass it to login with --recovery. End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. Privacy Policy: ${privacy}. Keep the thank-you page address too. It shows the same license key again.
 
 To turn on Pro sync, in a project that already uses Leftoff:
 
     npx leftoff-ai login <your-key>
     npx leftoff-ai sync push
 
-On the other machine, run login with the same key, then:
+On this machine, run \`npx leftoff-ai sync key show\` and save the recovery code. On the other machine:
 
-    npx leftoff-ai sync pull
+    npx leftoff-ai login <your-key> --recovery <code>
 
 You can also run:
 
@@ -141,7 +141,7 @@ export function teamWelcomeEmail({ seats = 1, interval = 'month', welcomeUrl = n
     pre('npx leftoff-ai@latest team join <invite-code>'),
     p('To change seats, update the card, see invoices, or cancel at the end of the period, open the Stripe billing portal:'),
     pre('npx leftoff-ai@latest team portal'),
-    p(`Like the Founding Member key, the team key encrypts your synced notes, and Leftoff keeps a copy of it. That means Leftoff could technically decrypt them. ${link(privacy, 'Privacy Policy')}.`),
+    p(`Share the recovery code from the first login. Each person passes it to login with --recovery. End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. ${link(privacy, 'Privacy Policy')}.`),
     p(`The first payment can be refunded in full within 14 days. Email ${link('mailto:support@leftoffai.com', 'support@leftoffai.com')} with the checkout email. Questions are welcome at the same address.`),
   ].join('\n'))
   const text = `Hi,
@@ -167,7 +167,7 @@ To change seats, update the card, see invoices, or cancel at the end of the peri
 
     npx leftoff-ai@latest team portal
 
-Like the Founding Member key, the team key encrypts your synced notes, and Leftoff keeps a copy of it. That means Leftoff could technically decrypt them. Privacy Policy: ${privacy}
+Share the recovery code from the first login. Each person passes it to login with --recovery. End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. Privacy Policy: ${privacy}
 
 The first payment can be refunded in full within 14 days. Email support@leftoffai.com with the checkout email. Questions are welcome at the same address.
 

@@ -16,8 +16,26 @@ function isProjectId(value) {
   return typeof value === 'string' && /^[0-9a-f-]{36}$/i.test(value)
 }
 
+const FINGERPRINT_RE = /^[a-f0-9]{64}$/
+
+async function readJson(store, key) {
+  try {
+    return await store.get(key, { type: 'json', consistency: 'strong' })
+  } catch {
+    return null
+  }
+}
+
+async function removeKey(store, key) {
+  if (typeof store.delete === 'function') {
+    await store.delete(key)
+    return
+  }
+  if (typeof store.setJSON === 'function') await store.setJSON(key, null)
+}
+
 export async function handleSync(req, { store, secret, licenseStore } = {}) {
-  if (req.method !== 'GET' && req.method !== 'PUT') return json({ error: 'method' }, 405)
+  if (req.method !== 'GET' && req.method !== 'PUT' && req.method !== 'DELETE') return json({ error: 'method' }, 405)
   const licenseSecret = secret ?? process.env.LEFTOFF_LICENSE_SECRET
   if (!licenseSecret) return json({ error: 'server_unconfigured' }, 500)
   const header = req.headers.get('authorization') || ''
@@ -43,6 +61,13 @@ export async function handleSync(req, { store, secret, licenseStore } = {}) {
   const projectId = new URL(req.url).searchParams.get('project')
   if (!isProjectId(projectId)) return json({ error: 'project' }, 400)
   const prefix = `${syncScopeForLicense(license)}/${projectId}/`
+  const fingerprintKey = `${prefix}fingerprint`
+
+  if (req.method === 'DELETE') {
+    for (const name of SYNC_FILES) await removeKey(store, `${prefix}${name}`)
+    await removeKey(store, fingerprintKey)
+    return json({ removed: [...SYNC_FILES] })
+  }
 
   if (req.method === 'GET') {
     // Read known files by key. store.list({ prefix }) can return an empty
@@ -57,7 +82,9 @@ export async function handleSync(req, { store, secret, licenseStore } = {}) {
       }
       if (data?.name) files.push(data)
     }
-    return json({ files })
+    const meta = await readJson(store, fingerprintKey)
+    const keyFingerprint = typeof meta?.fingerprint === 'string' ? meta.fingerprint : null
+    return json({ files, keyFingerprint })
   }
 
   let body
@@ -66,6 +93,14 @@ export async function handleSync(req, { store, secret, licenseStore } = {}) {
   } catch {
     return json({ error: 'json' }, 400)
   }
+  const incoming = typeof body?.keyFingerprint === 'string' ? body.keyFingerprint : ''
+  if (incoming && !FINGERPRINT_RE.test(incoming)) return json({ error: 'fingerprint' }, 400)
+  const meta = await readJson(store, fingerprintKey)
+  const storedFingerprint = typeof meta?.fingerprint === 'string' ? meta.fingerprint : ''
+  if (storedFingerprint && incoming && incoming !== storedFingerprint && body?.reset !== true) {
+    return json({ error: 'key_mismatch' }, 409)
+  }
+
   const stored = []
   const kept = []
   const files = Array.isArray(body?.files) ? body.files : []
@@ -103,6 +138,9 @@ export async function handleSync(req, { store, secret, licenseStore } = {}) {
       updatedAt: file.updatedAt,
     })
     stored.push(file.name)
+  }
+  if (incoming && (body?.reset === true || !storedFingerprint || storedFingerprint === incoming)) {
+    await store.setJSON(fingerprintKey, { fingerprint: incoming })
   }
   return json({ stored, kept })
 }

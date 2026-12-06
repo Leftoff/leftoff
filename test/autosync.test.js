@@ -77,6 +77,7 @@ test('a logged-in session pulls before the notes are used, and a clean stop does
     await run(away, ['init'])
     fs.copyFileSync(path.join(home, '.handoff', 'project.json'), path.join(away, '.handoff', 'project.json'))
     fs.cpSync(path.join(home, '.handoff', 'state', 'license.json'), path.join(away, '.handoff', 'state', 'license.json'))
+    fs.cpSync(path.join(home, '.handoff', 'state', 'sync-key.json'), path.join(away, '.handoff', 'state', 'sync-key.json'))
     assert.equal(autoSyncEnabled(away), true)
     let calls = 0
     const counting = async (url, options) => {
@@ -106,18 +107,20 @@ test('login on a second machine restores the notes, and auto off stays local', a
   const fetchImpl = clientFetch(store)
   const home = tempDir()
   const away = tempDir()
-  const io = { fetchImpl, endpoint: 'https://sync.test/api/sync', log() {}, warn() {} }
+  const homeLogs = []
+  const io = { fetchImpl, endpoint: 'https://sync.test/api/sync', log: (message) => homeLogs.push(message), warn() {} }
   try {
     await run(home, ['init'])
     const key = issueDevLicense(SECRET)
     await runProCommand(home, 'login', { _: ['login', key] }, io)
+    const recovery = homeLogs.find((message) => /^[A-Z2-7]{4}(?:-[A-Z2-7]{4})+$/.test(message))
     fs.writeFileSync(path.join(home, '.handoff', 'NEXT.md'), '# Next\n\n## Now\n\n- Shared plan\n')
     await runProCommand(home, 'sync', { _: ['sync', 'push'] }, io)
 
     await run(away, ['init'])
     fs.copyFileSync(path.join(home, '.handoff', 'project.json'), path.join(away, '.handoff', 'project.json'))
     const logs = []
-    assert.equal(await runProCommand(away, 'login', { _: ['login', key] }, { ...io, log: (message) => logs.push(message) }), 0)
+    assert.equal(await runProCommand(away, 'login', { _: ['login', key], recovery }, { ...io, log: (message) => logs.push(message) }), 0)
     assert.match(fs.readFileSync(path.join(away, '.handoff', 'NEXT.md'), 'utf8'), /Shared plan/)
     assert.match(logs.join('\n'), /pulled NEXT.md/)
 
@@ -178,6 +181,7 @@ test('init downloads notes when this machine is already logged in', async () => 
     fs.mkdirSync(path.join(away, '.handoff', 'state'), { recursive: true })
     fs.copyFileSync(path.join(home, '.handoff', 'project.json'), path.join(away, '.handoff', 'project.json'))
     fs.copyFileSync(path.join(home, '.handoff', 'state', 'license.json'), path.join(away, '.handoff', 'state', 'license.json'))
+    fs.copyFileSync(path.join(home, '.handoff', 'state', 'sync-key.json'), path.join(away, '.handoff', 'state', 'sync-key.json'))
     const result = await run(away, ['init'], { fetchImpl, endpoint: io.endpoint, isTTY: false, env: {} })
     assert.equal(result.code, 0, result.err)
     assert.match(fs.readFileSync(path.join(away, '.handoff', 'BRIEF.md'), 'utf8'), /billing service/)

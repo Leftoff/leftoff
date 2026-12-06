@@ -17,13 +17,15 @@ Usage
   ${LOCAL_CMD} mcp
   ${LOCAL_CMD} handoff --did "what changed"
   ${LOCAL_CMD} tidy
-  ${LOCAL_CMD} login <license-key>
+  ${LOCAL_CMD} login <license-key> [--recovery <code>]
   ${LOCAL_CMD} logout
   ${LOCAL_CMD} sync
   ${LOCAL_CMD} sync push
   ${LOCAL_CMD} sync pull
   ${LOCAL_CMD} sync auto on
   ${LOCAL_CMD} sync auto off
+  ${LOCAL_CMD} sync key show
+  ${LOCAL_CMD} sync key reset [--yes]
   ${LOCAL_CMD} team status
   ${LOCAL_CMD} team claim
   ${LOCAL_CMD} team invite

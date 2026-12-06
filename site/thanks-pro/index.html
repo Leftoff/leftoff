@@ -41,7 +41,7 @@
         <button type="button" data-copy data-target="license-key">Copy</button>
       </div>
       <div id="key-help" hidden>
-        <p><strong>Save this key now</strong> in a password manager. It also encrypts your synced notes. Leftoff keeps a copy of the key, which includes the encryption secret, so this page can show it again. That means Leftoff could technically decrypt the notes. <a href="/privacy">Privacy Policy</a>. Keep this page's address too: it shows the same key again.</p>
+        <p><strong>Save this key now</strong> in a password manager. The first login prints a separate recovery code. Save that too. End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. <a href="/privacy">Privacy Policy</a>. Keep this page's address too: it shows the same license key again.</p>
         <p>In any project that already uses Leftoff:</p>
         <div class="install">
           <code id="login-command">node .handoff/leftoff.mjs login &lt;your-key&gt;</code>

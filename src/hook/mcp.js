@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { applySave, formatStatus, inspectMemory, isInitialized, renderContext } from './engine.js'
+import { KEY_MISMATCH_MESSAGE } from '../lib/sync-key.js'
 import { autoSyncEnabled, loadLicense, pullSync, pushSync } from './pro.js'
 
 export const AUTO_SYNC_TIMEOUT_MS = 1500
@@ -83,8 +84,10 @@ function loggedIn(root) {
   }
 }
 
+let mcpKeyWarned = false
+
 async function syncQuiet(root, mode, options = {}) {
-  if (!autoSyncEnabled(root) || !loggedIn(root)) return
+  if (!autoSyncEnabled(root) || !loggedIn(root)) return ''
   try {
     const syncOptions = {
       timeout: AUTO_SYNC_TIMEOUT_MS,
@@ -94,19 +97,26 @@ async function syncQuiet(root, mode, options = {}) {
     }
     if (mode === 'pull') await pullSync(root, syncOptions)
     else await pushSync(root, syncOptions)
-  } catch {
+  } catch (error) {
+    if (error?.code === 'KEY_MISMATCH') {
+      if (mcpKeyWarned) return ''
+      mcpKeyWarned = true
+      return KEY_MISMATCH_MESSAGE
+    }
     // Offline or slow. The tool still uses the files on disk.
   }
+  return ''
 }
 
 export async function readHandoff(root, options = {}) {
-  await syncQuiet(root, 'pull', options)
+  const warning = await syncQuiet(root, 'pull', options)
   if (!isInitialized(root)) {
     const error = new Error('No project memory here. Run `npx leftoff-ai init` first.')
     error.code = 'NOT_INIT'
     throw error
   }
-  return renderContext(root)
+  const body = renderContext(root)
+  return warning ? `${warning}\n\n${body}` : body
 }
 
 export async function saveHandoff(root, input = {}, options = {}) {
@@ -123,8 +133,9 @@ export async function saveHandoff(root, input = {}, options = {}) {
     why: typeof input.why === 'string' ? input.why.slice(0, 300) : '',
     rejected: typeof input.rejected === 'string' ? input.rejected.slice(0, 300) : '',
   })
-  await syncQuiet(root, 'push', options)
-  return result.notes.join('\n')
+  const warning = await syncQuiet(root, 'push', options)
+  const notes = result.notes.join('\n')
+  return warning ? `${warning}\n\n${notes}` : notes
 }
 
 export async function saveDecision(root, input = {}, options = {}) {
@@ -133,8 +144,9 @@ export async function saveDecision(root, input = {}, options = {}) {
     why: typeof input.why === 'string' ? input.why.slice(0, 300) : '',
     rejected: typeof input.rejected === 'string' ? input.rejected.slice(0, 300) : '',
   })
-  await syncQuiet(root, 'push', options)
-  return result.notes.join('\n')
+  const warning = await syncQuiet(root, 'push', options)
+  const notes = result.notes.join('\n')
+  return warning ? `${warning}\n\n${notes}` : notes
 }
 
 export function statusText(root) {
@@ -161,7 +173,7 @@ export async function handleMcp(root, message) {
         result: {
           protocolVersion: message.params?.protocolVersion || '2024-11-05',
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: 'leftoff', version: '0.5.0' },
+          serverInfo: { name: 'leftoff', version: '0.6.0' },
         },
       }
     }

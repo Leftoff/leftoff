@@ -97,7 +97,7 @@ These are also set on the Netlify site when those features are on:
 | `STRIPE_PRICE_TEAM_YEAR` | Recurring per-seat yearly price id. |
 | `RESEND_API_KEY` | Optional. Sends the Founding Member and Team welcome email. |
 
-Team keys for one team share an encryption seed derived from `LEFTOFF_LICENSE_SECRET` and the team id, so members can decrypt each other's synced notes. Leftoff's server can also derive that seed. The Privacy Policy discloses this.
+Team members share one sync key. The first login prints a recovery code, and the other machines pass it to `login --recovery`. `LEFTOFF_LICENSE_SECRET` signs license keys. It cannot decrypt notes. The sync function stores ciphertext and an optional fingerprint. Deploy it so DELETE and the fingerprint field are live. No new secret is required.
 
 ## Copy gated on an npm release
 

@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import readline from 'node:readline'
 import { initProject } from './commands/init.js'
 import { INIT_CMD, LOCAL_CMD, applySave, formatStatus, inspectMemory, tidyMemory } from './hook/engine.js'
 import { findProjectRoot, readSaveStdin, runMcp } from './hook/mcp.js'
@@ -24,12 +25,14 @@ Usage
   ${LOCAL_CMD} save --did "what changed" --next "what is next"
   ${LOCAL_CMD} handoff --did "what changed" --next "what is next"
   ${LOCAL_CMD} tidy
-  ${LOCAL_CMD} login <license-key>
+  ${LOCAL_CMD} login <license-key> [--recovery <code>]
   ${LOCAL_CMD} logout
   ${LOCAL_CMD} sync
   ${LOCAL_CMD} sync push
   ${LOCAL_CMD} sync pull
   ${LOCAL_CMD} sync auto on|off
+  ${LOCAL_CMD} sync key show
+  ${LOCAL_CMD} sync key reset [--yes]
   ${LOCAL_CMD} team status
   ${LOCAL_CMD} team claim
   ${LOCAL_CMD} team invite
@@ -177,7 +180,11 @@ async function restoreOnInit(cwd, options, log) {
     for (const note of result.notes) {
       if (/^(pulled|merged|kept) /.test(note)) log(note)
     }
-  } catch {
+  } catch (error) {
+    if (error.code === 'KEY_MISMATCH') {
+      log(error.message)
+      return
+    }
     log('Could not download Pro notes. They will sync the next time you open the project.')
   }
 }
@@ -200,7 +207,18 @@ export async function main(argv = [], options = {}) {
   const command = flags._[0]
   try {
     if (command === 'login' || command === 'logout' || command === 'sync') {
-      return await runProCommand(cwd, command, flags, { log, warn })
+      return await runProCommand(cwd, command, flags, {
+        log,
+        warn,
+        isTTY: Boolean(process.stdin.isTTY),
+        prompt: (question) => new Promise((resolve) => {
+          const rl = readline.createInterface({ input: process.stdin, output: process.stderr })
+          rl.question(`${question} `, (answer) => {
+            rl.close()
+            resolve(answer)
+          })
+        }),
+      })
     }
     if (command === 'team') {
       return await runTeamCommand(cwd, flags, { log, warn })
