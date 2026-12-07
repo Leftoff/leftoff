@@ -1353,3 +1353,29 @@ button[hidden],
 .seat-stepper input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .seat-stepper input::-webkit-outer-spin-button,
 .seat-stepper input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+
+/* Install + star ask on guides and /install */
+.guide .get-started {
+  margin: 2.4rem 0 0;
+  padding: 1.2rem 1.25rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(16, 20, 27, 0.55);
+  max-width: 42rem;
+}
+.guide .get-started h2 { margin-top: 0; }
+.guide .get-started .install { margin: 0.8rem 0 0.9rem; }
+.star-ask { margin-top: 0.9rem; }
+a.star-link {
+  display: inline-block;
+  margin-left: 0.35rem;
+  color: var(--lime);
+  border: 1px solid rgba(198, 242, 77, 0.45);
+  border-radius: 8px;
+  padding: 0.2rem 0.6rem;
+  text-decoration: none;
+  white-space: nowrap;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.82rem;
+}
+a.star-link:hover { background: rgba(198, 242, 77, 0.1); }

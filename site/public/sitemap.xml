@@ -20,7 +20,7 @@
   </url>
   <url>
     <loc>https://leftoffai.com/guides/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -45,6 +45,18 @@
   <url>
     <loc>https://leftoffai.com/guides/claude-code-compaction-keep-your-place/</loc>
     <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://leftoffai.com/guides/cursor-memories-removed-what-to-use-instead/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

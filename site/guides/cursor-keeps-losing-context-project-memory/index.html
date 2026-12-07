@@ -235,6 +235,17 @@ with the current next steps. Keep it under 40 lines. No history.</pre>
 <h2>What it does not do</h2>
 <p>Cursor cloud agents do not run <code>sessionStart</code>. They still get the always-on rule, which tells them to read the files. Leftoff cannot force a model to write notes after a session has ended, so for a guaranteed note run <code>/leftoff</code> or <code>save</code>. And two sessions that save together each keep their plan, because every save is its own file in <code>.handoff/next/</code>. The CLI itself is free.</p>
 
+<section class="get-started" aria-labelledby="get-started-cursor-context">
+  <h2 id="get-started-cursor-context">Try it in your repo</h2>
+  <p>Free and MIT licensed. No account, no API key. Run it from the root of your project:</p>
+  <div class="install">
+    <code id="gs-cursor-context"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init</code>
+    <button type="button" data-copy data-target="gs-cursor-context" aria-label="Copy the init command">Copy</button>
+  </div>
+  <p>Something not wired up? <code>npx leftoff-ai doctor</code> checks the setup and prints the exact fix.</p>
+  <p class="star-ask">If it saves you a recap, a star helps other developers find it. <a class="star-link" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star Leftoff on GitHub</a></p>
+</section>
+
 <section class="faq" id="questions">
   <h2>Common questions</h2>
   <details>
@@ -251,7 +262,7 @@ with the current next steps. Keep it under 40 lines. No history.</pre>
   </details>
 </section>
 
-<p class="fine">Related: <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs a handoff file</a> and <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a>.</p>
+<p class="fine">Related: <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs a handoff file</a> and <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a>. If you used Cursor Memories, see <a href="/guides/cursor-memories-removed-what-to-use-instead/">what to use now that Memories is gone</a>.</p>
 <p class="signoff">The Leftoff team</p>
 
       <p class="fine"><a href="/guides/">All guides</a> · <a href="/">Back to Leftoff</a> · <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a></p>
@@ -277,5 +288,6 @@ with the current next steps. Keep it under 40 lines. No history.</pre>
       <p>Leftoff. Local files, no account. MIT licensed.</p>
     </footer>
       <script type="module" src="/attribution.js"></script>
+      <script type="module" src="/copy.js"></script>
   </body>
 </html>

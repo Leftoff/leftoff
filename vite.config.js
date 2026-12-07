@@ -28,6 +28,8 @@ export default defineConfig({
         guide2: resolve(rootDir, 'site/guides/cursor-keeps-losing-context-project-memory/index.html'),
         guide3: resolve(rootDir, 'site/guides/claude-md-vs-cursor-rules-vs-handoff-file/index.html'),
         guide4: resolve(rootDir, 'site/guides/claude-code-compaction-keep-your-place/index.html'),
+        guide5: resolve(rootDir, 'site/guides/cursor-memories-removed-what-to-use-instead/index.html'),
+        guide6: resolve(rootDir, 'site/guides/claude-code-memory-md-200-line-limit/index.html'),
         privacy: resolve(rootDir, 'site/privacy/index.html'),
         terms: resolve(rootDir, 'site/terms/index.html'),
       },

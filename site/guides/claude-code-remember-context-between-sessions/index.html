@@ -249,6 +249,17 @@ When you finish a task or I say "hand off", replace the Now list in NEXT.md.</pr
 <p>Leftoff cannot make a model write notes after a session has already ended. The automatic update runs at the end of a turn where files changed, and before compaction. For a guaranteed note, run <code>/leftoff</code> or <code>save</code> yourself. Two sessions that save together each keep their plan, because every save is its own file in <code>.handoff/next/</code>. And the notes are plain markdown in the repo, so keep secrets out of them.</p>
 <p class="fine">The CLI is free and makes no network calls. Optional encrypted sync between machines is a Founding Member plan at $49 once (first 100, full refund within 14 days); Team is $10 per seat per month or $96 per seat per year. Details are in the <a href="/faq">FAQ</a>.</p>
 
+<section class="get-started" aria-labelledby="get-started-remember">
+  <h2 id="get-started-remember">Try it in your repo</h2>
+  <p>Free and MIT licensed. No account, no API key. Run it from the root of your project:</p>
+  <div class="install">
+    <code id="gs-remember"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init</code>
+    <button type="button" data-copy data-target="gs-remember" aria-label="Copy the init command">Copy</button>
+  </div>
+  <p>Something not wired up? <code>npx leftoff-ai doctor</code> checks the setup and prints the exact fix.</p>
+  <p class="star-ask">If it saves you a recap, a star helps other developers find it. <a class="star-link" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star Leftoff on GitHub</a></p>
+</section>
+
 <section class="faq" id="questions">
   <h2>Common questions</h2>
   <details>
@@ -265,7 +276,7 @@ When you finish a task or I say "hand off", replace the Now list in NEXT.md.</pr
   </details>
 </section>
 
-<p class="fine">Related: <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs a handoff file</a> and <a href="/guides/claude-code-compaction-keep-your-place/">what happens when Claude Code compacts</a>.</p>
+<p class="fine">Related: <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs a handoff file</a> and <a href="/guides/claude-code-compaction-keep-your-place/">what happens when Claude Code compacts</a>. Auto memory getting long? See <a href="/guides/claude-code-memory-md-200-line-limit/">the MEMORY.md 200-line limit</a>.</p>
 <p class="signoff">The Leftoff team</p>
 
       <p class="fine"><a href="/guides/">All guides</a> · <a href="/">Back to Leftoff</a> · <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a></p>
@@ -291,5 +302,6 @@ When you finish a task or I say "hand off", replace the Now list in NEXT.md.</pr
       <p>Leftoff. Local files, no account. MIT licensed.</p>
     </footer>
       <script type="module" src="/attribution.js"></script>
+      <script type="module" src="/copy.js"></script>
   </body>
 </html>
