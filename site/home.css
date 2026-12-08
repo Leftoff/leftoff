@@ -181,14 +181,15 @@ h3 { font-size: 1.1rem; line-height: 1.3; letter-spacing: -0.01em; font-weight: 
 .demo-foot[hidden] { display: none; }
 
 /* Proof */
-.proof { padding: 2.2rem 0 0; }
+.proof { padding: 1.4rem 0 0; }
 .proof-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 3.2rem; align-items: flex-start; margin: 0; padding: 0; list-style: none; }
 .stat { text-align: center; }
 .stat b { display: block; font-size: 1.6rem; letter-spacing: -0.03em; font-weight: 650; line-height: 1.1; }
 .stat span { display: block; font-size: 0.84rem; color: var(--faint); max-width: 16rem; margin-top: 0.2rem; }
-.stat a { color: inherit; text-decoration: none; display: block; }
+.stat > a { color: inherit; text-decoration: none; display: block; }
+.stat span a { color: inherit; }
 .stat a:hover b { color: var(--lime); }
-.works-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; margin-top: 2rem; }
+.works-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; margin-top: 1.4rem; }
 .works-line > span { color: var(--faint); font-size: 0.85rem; margin-right: 0.4rem; }
 .chip { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.95rem; border: 1px solid var(--line-2); border-radius: 999px; background: rgba(255,255,255,0.03); font-size: 0.92rem; color: var(--ink); }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
@@ -370,3 +371,14 @@ footer p { margin: 0; max-width: 60ch; }
   .final .install-box { margin-inline: auto; }
   .final .cta-row { justify-content: center; }
 }
+
+/* Pricing now sits directly under the proof strip: tighter gap so the cards follow the downloads count. */
+@media (min-width: 701px) {
+  .proof + .sec { padding-top: 1.25rem; }
+  .proof + .sec .sec-head { margin-bottom: 1.75rem; }
+}
+@media (min-width: 1000px) {
+  #pricing .sec-head h2 { max-width: none; }
+  #pricing .sec-head .lede { margin-top: 0.7rem; max-width: none; }
+}
+@media (min-width: 701px) { .stat span { max-width: 22rem; } }

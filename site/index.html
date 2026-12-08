@@ -366,9 +366,9 @@
           leftoff <small>AI</small>
         </a>
         <nav aria-label="Primary">
+          <a href="#pricing">Pricing</a>
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
-          <a href="#pricing">Pricing</a>
           <a href="/guides/">Guides</a>
           <a href="#faq">FAQ</a>
           <a href="#team" data-team-nav hidden>Team</a>
@@ -464,6 +464,178 @@ updated .handoff/NEXT.md</span>
             <span class="chip">Codex</span>
             <span class="chip">any tool that reads AGENTS.md</span>
           </div>
+        </div>
+      </section>
+
+      <section class="sec" id="pricing" aria-labelledby="pricing-heading">
+        <div class="wrap">
+          <div class="sec-head center reveal">
+            <p class="eyebrow">Pricing</p>
+            <h2 id="pricing-heading">Free to use. Pay only for sync.</h2>
+            <p class="lede">The CLI, the hooks and the MCP server are free and MIT licensed, and stay that way.</p>
+          </div>
+          <div class="reveal">
+<ul class="pricing-grid">
+          <li class="price-card">
+            <p class="price-name">Free</p>
+            <p class="price-amount">$0</p>
+            <p class="price-sub">forever, MIT</p>
+            <p class="price-what">The CLI, hooks for Claude Code, Cursor, and Codex, the MCP server, search, and import and export.</p>
+            <p class="price-cta"><code>npx leftoff-ai init</code></p>
+          </li>
+          <li class="price-card price-card-pro">
+            <p class="price-name">Pro <span class="price-tag">Founding Member</span></p>
+            <p class="price-amount">$49</p>
+            <p class="price-sub">once, lifetime. First 100 members.</p>
+            <p class="price-what">Everything in Free, plus automatic sync between your computers, end-to-end encrypted.</p>
+            <p class="price-cta"><a class="buy" href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a></p>
+            <p class="price-more"><a href="#pro">Pro details</a><!--PROMONTH:ON--> · <a href="__PRO_MONTH_URL__">or $6 a month</a><!--PROMONTH:END--></p>
+          </li>
+          <li class="price-card price-card-team" data-team-widget>
+            <p class="price-name">Team</p>
+            <p class="price-amount" data-team-price>$10</p>
+            <p class="price-sub" data-team-note>per seat / month</p>
+            <p class="price-what">Shared, end-to-end encrypted sync for the team's projects, plus automatic weekly digest delivery to your own Slack.</p>
+            <div class="team-toggle" role="group" aria-label="Billing period">
+              <button type="button" data-team-interval="month" aria-pressed="true">Monthly</button>
+              <button type="button" data-team-interval="year" aria-pressed="false">Yearly</button>
+            </div>
+            <div class="seat-stepper">
+              <span class="seat-label" id="strip-seats-label">Seats</span>
+              <button type="button" data-team-step="-1" aria-label="Fewer seats">−</button>
+              <input id="strip-seats" data-team-seats type="number" min="1" max="500" value="3" inputmode="numeric" aria-labelledby="strip-seats-label" />
+              <button type="button" data-team-step="1" aria-label="More seats">+</button>
+            </div>
+            <p class="price-total" data-team-total>3 seats: $30/month</p>
+            <p class="price-cta"><button type="button" class="buy" data-team-start hidden>Start a team</button></p>
+            <p class="price-more"><a href="#team" data-team-reveal hidden>See Team details</a></p>
+            <p class="form-note" data-team-checkout-note hidden role="status"></p>
+          </li>
+        </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec pro" id="pro">
+        <div class="wrap two">
+          <div class="reveal">
+            <p class="eyebrow">Founding Member</p>
+            <h2>Leftoff Pro, $49 once, lifetime.</h2>
+            <p class="lede">Founding Member price for the first 100 members. Pro syncs your notes between your computers automatically. The CLI, the hooks, and the MCP server stay free and open source.</p>
+            <div style="margin-top:1.6rem">
+<ul class="pro-features">
+            <li>Automatic sync across your computers: pull before a session, push after it, silent when offline, with an off switch.</li>
+            <li>End-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them. Each project has its own key and a recovery code. Add a computer with <code>login &lt;license&gt; --recovery &lt;code&gt;</code>, and print the code again with <code>sync key show</code>. If you lose the key everywhere, <code>sync key reset</code> starts fresh from local notes and we reissue your license for free. <a href="/privacy">Privacy Policy</a>.</li>
+            <li>Your license key appears right after checkout.</li>
+            <li>More Pro features are planned, and Founding Members get them at no extra charge.</li>
+          </ul>
+            </div>
+          </div>
+        <div class="pro-buy">
+<!--PROMONTH:ON-->          <div class="buy-card buy-card-monthly">
+            <p class="eyebrow">Pro</p>
+            <p class="price">$6</p>
+            <p class="price-note">per month, or $60 per year</p>
+            <p>The same Pro sync as lifetime, billed monthly or yearly. Cancel any time.</p>
+            <a class="buy" href="__PRO_MONTH_URL__">Get Pro monthly</a>
+            <p class="fine"><a href="__PRO_YEAR_URL__">Or pay $60 per year</a>.</p>
+          </div>
+<!--PROMONTH:END-->          <div class="buy-card">
+            <p class="price">$49</p>
+            <p class="price-note">once, lifetime access</p>
+            <p id="founding-spots">Founding Member is limited to 100 spots.</p>
+            <p id="founding-closed" hidden>Founding Member is closed. <span id="founding-closed-team" hidden>See <a href="#team">Team</a> for seats.</span></p>
+            <a class="buy" href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a>
+            <p class="fine">Full refund within 14 days, no questions asked.</p>
+            <p class="fine">Questions: email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>.</p>
+          </div>
+          <form
+            id="waitlist"
+            name="waitlist"
+            method="POST"
+            action="/thanks.html"
+            data-netlify="true"
+            data-attribution
+            netlify-honeypot="bot-field"
+          >
+            <input type="hidden" name="form-name" value="waitlist" />
+            <input type="hidden" name="utm_source" value="" />
+            <input type="hidden" name="utm_medium" value="" />
+            <input type="hidden" name="utm_campaign" value="" />
+            <input type="hidden" name="referrer" value="" />
+            <input type="hidden" name="landing_page" value="" />
+            <p class="honeypot">
+              <label>Don’t fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+            </p>
+            <label for="email">Want a note when new Pro features ship?</label>
+            <div class="row">
+              <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com" />
+              <button type="submit">Join the list</button>
+            </div>
+            <p data-note class="form-note" role="status"></p>
+          </form>
+        </div>
+        </div>
+      </section>
+
+      <section class="sec sync" id="sync">
+        <div class="wrap two">
+          <div class="reveal">
+            <p class="eyebrow">Pro sync</p>
+            <h2>The same notes on every computer, without committing them.</h2>
+            <div style="margin-top:1.8rem">
+<ul class="sync-list">
+          <li><strong>Automatic.</strong> Once you are logged in, hooks pull your notes before a session and push after it. MCP saves sync too.</li>
+          <li><strong>Quiet offline.</strong> If you have no connection, nothing errors and nothing blocks. The notes stay on disk and sync next time.</li>
+          <li><strong>Fast.</strong> In our live test, a pull took about 280 ms and a push about 170 ms.</li>
+          <li><strong>Off when you want.</strong> <code>npx leftoff-ai sync auto off</code> turns it off.</li>
+        </ul>
+            </div>
+            <p class="sync-cta"><a class="buy" href="#pro">See Founding Member</a></p>
+          </div>
+          <div class="reveal" style="--d:.1s">
+<div class="private-block" id="private">
+          <p class="eyebrow">End-to-end encrypted</p>
+          <h3>Only you hold the key.</h3>
+          <p>Your notes are encrypted on your machine before they are uploaded, with a key only you hold. Leftoff stores the encrypted files and cannot read them. Neither could anyone who broke into our servers.</p>
+          <p><strong>How the key works.</strong> Each project has its own key, created on your first login and kept on your machine. It is never uploaded. Login prints a recovery code, which is that key written so you can save it in a password manager.</p>
+          <ul class="key-steps">
+            <li><strong>New computer:</strong> <code>npx leftoff-ai login &lt;license&gt; --recovery &lt;code&gt;</code></li>
+            <li><strong>See the code again</strong> on any machine that has the key: <code>npx leftoff-ai sync key show</code></li>
+            <li><strong>Lost it everywhere:</strong> <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes.</li>
+          </ul>
+          <p>The trade-off is real: if you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and we reissue your license for free. <a href="/privacy">Privacy Policy</a>.</p>
+        </div>
+
+
+          </div>
+        </div>
+      </section>
+
+      <section class="sec team" id="team" hidden>
+        <div class="wrap two">
+          <div>
+            <p class="eyebrow">Team</p>
+            <h2>Shared sync for a team.</h2>
+            <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Invite a teammate with one command: <code>npx leftoff-ai team invite</code> prints a code, and they run <code>npx leftoff-ai team join &lt;code&gt;</code> in their clone. They are syncing the same project notes right away, with no recovery code to pass around. Notes stay end-to-end encrypted: the project key travels inside the invite, wrapped so Leftoff's server cannot read it. Invites work once, expire after 7 days, and can be revoked. See who is on the team with <code>team members</code> and remove someone with <code>team remove</code>. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
+        
+          </div>
+        <div class="team-card" data-team-widget>
+          <div class="team-toggle" role="group" aria-label="Billing period">
+            <button type="button" data-team-interval="month" aria-pressed="true">Monthly</button>
+            <button type="button" data-team-interval="year" aria-pressed="false">Yearly</button>
+          </div>
+          <p class="price" data-team-price>$10</p>
+          <p class="price-note" data-team-note>per seat / month</p>
+          <p data-team-checkout-note>Team checkout is not open yet.</p>
+          <div class="team-actions">
+            <label for="team-seats">Seats
+              <input id="team-seats" data-team-seats type="number" min="1" max="500" value="3" inputmode="numeric" />
+            </label>
+            <button type="button" class="buy" data-team-start hidden>Start a team</button>
+          </div>
+          <p class="fine"><a href="/terms">Terms</a>.</p>
+        </div>
         </div>
       </section>
 
@@ -660,178 +832,6 @@ NEXT · BRIEF · DECISIONS
               <li>Leftoff keeps a handful of notes, plus a short record of files, commits, and test results. It does not log every step an agent took or summarize sessions with a model. If you want a full replay, a capture tool does that.</li>
             </ul>
           </div>
-        </div>
-        </div>
-      </section>
-
-      <section class="sec" id="pricing" aria-labelledby="pricing-heading">
-        <div class="wrap">
-          <div class="sec-head center reveal">
-            <p class="eyebrow">Pricing</p>
-            <h2 id="pricing-heading">Free to use. Pay only for sync.</h2>
-            <p class="lede">The CLI, the hooks and the MCP server are free and MIT licensed, and stay that way.</p>
-          </div>
-          <div class="reveal">
-<ul class="pricing-grid">
-          <li class="price-card">
-            <p class="price-name">Free</p>
-            <p class="price-amount">$0</p>
-            <p class="price-sub">forever, MIT</p>
-            <p class="price-what">The CLI, hooks for Claude Code, Cursor, and Codex, the MCP server, search, and import and export.</p>
-            <p class="price-cta"><code>npx leftoff-ai init</code></p>
-          </li>
-          <li class="price-card price-card-pro">
-            <p class="price-name">Pro <span class="price-tag">Founding Member</span></p>
-            <p class="price-amount">$49</p>
-            <p class="price-sub">once, lifetime. First 100 members.</p>
-            <p class="price-what">Everything in Free, plus automatic sync between your computers, end-to-end encrypted.</p>
-            <p class="price-cta"><a class="buy" href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a></p>
-            <p class="price-more"><a href="#pro">Pro details</a><!--PROMONTH:ON--> · <a href="__PRO_MONTH_URL__">or $6 a month</a><!--PROMONTH:END--></p>
-          </li>
-          <li class="price-card price-card-team" data-team-widget>
-            <p class="price-name">Team</p>
-            <p class="price-amount" data-team-price>$10</p>
-            <p class="price-sub" data-team-note>per seat / month</p>
-            <p class="price-what">Shared, end-to-end encrypted sync for the team's projects, plus automatic weekly digest delivery to your own Slack.</p>
-            <div class="team-toggle" role="group" aria-label="Billing period">
-              <button type="button" data-team-interval="month" aria-pressed="true">Monthly</button>
-              <button type="button" data-team-interval="year" aria-pressed="false">Yearly</button>
-            </div>
-            <div class="seat-stepper">
-              <span class="seat-label" id="strip-seats-label">Seats</span>
-              <button type="button" data-team-step="-1" aria-label="Fewer seats">−</button>
-              <input id="strip-seats" data-team-seats type="number" min="1" max="500" value="3" inputmode="numeric" aria-labelledby="strip-seats-label" />
-              <button type="button" data-team-step="1" aria-label="More seats">+</button>
-            </div>
-            <p class="price-total" data-team-total>3 seats: $30/month</p>
-            <p class="price-cta"><button type="button" class="buy" data-team-start hidden>Start a team</button></p>
-            <p class="price-more"><a href="#team" data-team-reveal hidden>See Team details</a></p>
-            <p class="form-note" data-team-checkout-note hidden role="status"></p>
-          </li>
-        </ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec pro" id="pro">
-        <div class="wrap two">
-          <div class="reveal">
-            <p class="eyebrow">Founding Member</p>
-            <h2>Leftoff Pro, $49 once, lifetime.</h2>
-            <p class="lede">Founding Member price for the first 100 members. Pro syncs your notes between your computers automatically. The CLI, the hooks, and the MCP server stay free and open source.</p>
-            <div style="margin-top:1.6rem">
-<ul class="pro-features">
-            <li>Automatic sync across your computers: pull before a session, push after it, silent when offline, with an off switch.</li>
-            <li>End-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them. Each project has its own key and a recovery code. Add a computer with <code>login &lt;license&gt; --recovery &lt;code&gt;</code>, and print the code again with <code>sync key show</code>. If you lose the key everywhere, <code>sync key reset</code> starts fresh from local notes and we reissue your license for free. <a href="/privacy">Privacy Policy</a>.</li>
-            <li>Your license key appears right after checkout.</li>
-            <li>More Pro features are planned, and Founding Members get them at no extra charge.</li>
-          </ul>
-            </div>
-          </div>
-        <div class="pro-buy">
-<!--PROMONTH:ON-->          <div class="buy-card buy-card-monthly">
-            <p class="eyebrow">Pro</p>
-            <p class="price">$6</p>
-            <p class="price-note">per month, or $60 per year</p>
-            <p>The same Pro sync as lifetime, billed monthly or yearly. Cancel any time.</p>
-            <a class="buy" href="__PRO_MONTH_URL__">Get Pro monthly</a>
-            <p class="fine"><a href="__PRO_YEAR_URL__">Or pay $60 per year</a>.</p>
-          </div>
-<!--PROMONTH:END-->          <div class="buy-card">
-            <p class="price">$49</p>
-            <p class="price-note">once, lifetime access</p>
-            <p id="founding-spots">Founding Member is limited to 100 spots.</p>
-            <p id="founding-closed" hidden>Founding Member is closed. <span id="founding-closed-team" hidden>See <a href="#team">Team</a> for seats.</span></p>
-            <a class="buy" href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a>
-            <p class="fine">Full refund within 14 days, no questions asked.</p>
-            <p class="fine">Questions: email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>.</p>
-          </div>
-          <form
-            id="waitlist"
-            name="waitlist"
-            method="POST"
-            action="/thanks.html"
-            data-netlify="true"
-            data-attribution
-            netlify-honeypot="bot-field"
-          >
-            <input type="hidden" name="form-name" value="waitlist" />
-            <input type="hidden" name="utm_source" value="" />
-            <input type="hidden" name="utm_medium" value="" />
-            <input type="hidden" name="utm_campaign" value="" />
-            <input type="hidden" name="referrer" value="" />
-            <input type="hidden" name="landing_page" value="" />
-            <p class="honeypot">
-              <label>Don’t fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
-            </p>
-            <label for="email">Want a note when new Pro features ship?</label>
-            <div class="row">
-              <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com" />
-              <button type="submit">Join the list</button>
-            </div>
-            <p data-note class="form-note" role="status"></p>
-          </form>
-        </div>
-        </div>
-      </section>
-
-      <section class="sec sync" id="sync">
-        <div class="wrap two">
-          <div class="reveal">
-            <p class="eyebrow">Pro sync</p>
-            <h2>The same notes on every computer, without committing them.</h2>
-            <div style="margin-top:1.8rem">
-<ul class="sync-list">
-          <li><strong>Automatic.</strong> Once you are logged in, hooks pull your notes before a session and push after it. MCP saves sync too.</li>
-          <li><strong>Quiet offline.</strong> If you have no connection, nothing errors and nothing blocks. The notes stay on disk and sync next time.</li>
-          <li><strong>Fast.</strong> In our live test, a pull took about 280 ms and a push about 170 ms.</li>
-          <li><strong>Off when you want.</strong> <code>npx leftoff-ai sync auto off</code> turns it off.</li>
-        </ul>
-            </div>
-            <p class="sync-cta"><a class="buy" href="#pro">See Founding Member</a></p>
-          </div>
-          <div class="reveal" style="--d:.1s">
-<div class="private-block" id="private">
-          <p class="eyebrow">End-to-end encrypted</p>
-          <h3>Only you hold the key.</h3>
-          <p>Your notes are encrypted on your machine before they are uploaded, with a key only you hold. Leftoff stores the encrypted files and cannot read them. Neither could anyone who broke into our servers.</p>
-          <p><strong>How the key works.</strong> Each project has its own key, created on your first login and kept on your machine. It is never uploaded. Login prints a recovery code, which is that key written so you can save it in a password manager.</p>
-          <ul class="key-steps">
-            <li><strong>New computer:</strong> <code>npx leftoff-ai login &lt;license&gt; --recovery &lt;code&gt;</code></li>
-            <li><strong>See the code again</strong> on any machine that has the key: <code>npx leftoff-ai sync key show</code></li>
-            <li><strong>Lost it everywhere:</strong> <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes.</li>
-          </ul>
-          <p>The trade-off is real: if you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and we reissue your license for free. <a href="/privacy">Privacy Policy</a>.</p>
-        </div>
-
-
-          </div>
-        </div>
-      </section>
-
-      <section class="sec team" id="team" hidden>
-        <div class="wrap two">
-          <div>
-            <p class="eyebrow">Team</p>
-            <h2>Shared sync for a team.</h2>
-            <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Invite a teammate with one command: <code>npx leftoff-ai team invite</code> prints a code, and they run <code>npx leftoff-ai team join &lt;code&gt;</code> in their clone. They are syncing the same project notes right away, with no recovery code to pass around. Notes stay end-to-end encrypted: the project key travels inside the invite, wrapped so Leftoff's server cannot read it. Invites work once, expire after 7 days, and can be revoked. See who is on the team with <code>team members</code> and remove someone with <code>team remove</code>. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
-        
-          </div>
-        <div class="team-card" data-team-widget>
-          <div class="team-toggle" role="group" aria-label="Billing period">
-            <button type="button" data-team-interval="month" aria-pressed="true">Monthly</button>
-            <button type="button" data-team-interval="year" aria-pressed="false">Yearly</button>
-          </div>
-          <p class="price" data-team-price>$10</p>
-          <p class="price-note" data-team-note>per seat / month</p>
-          <p data-team-checkout-note>Team checkout is not open yet.</p>
-          <div class="team-actions">
-            <label for="team-seats">Seats
-              <input id="team-seats" data-team-seats type="number" min="1" max="500" value="3" inputmode="numeric" />
-            </label>
-            <button type="button" class="buy" data-team-start hidden>Start a team</button>
-          </div>
-          <p class="fine"><a href="/terms">Terms</a>.</p>
         </div>
         </div>
       </section>
