@@ -271,7 +271,7 @@ async function join(root, flags, { base, fetchImpl, log, warn }) {
     const synced = await pullSync(root, { fetchImpl, endpoint: syncEndpoint(base), pushMerges: true })
     const useful = synced.notes.filter((note) => /^(pulled|merged|kept) /.test(note))
     if (useful.length) for (const note of useful) log(note)
-    else log('No team notes synced yet. Yours upload on the next sync.')
+    else log('Already up to date with the team\'s synced notes.')
     log('This machine now syncs the shared project notes.')
   } catch (error) {
     log(`Joined, but the first sync did not finish: ${error.message} Run \`npx leftoff-ai sync\` to retry.`)
