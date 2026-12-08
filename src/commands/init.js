@@ -15,6 +15,15 @@ import { DEFAULT_CONFIG, TEMPLATES } from '../hook/engine.js'
 
 const HOOK_SOURCE = fileURLToPath(new URL('../hook/', import.meta.url))
 
+function packageVersion() {
+  try {
+    const version = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version
+    return /^[0-9A-Za-z.+-]+$/.test(String(version)) ? String(version) : '0.0.0-dev'
+  } catch {
+    return '0.0.0-dev'
+  }
+}
+
 function ensureNewline(text) {
   return text.endsWith('\n') ? text : `${text}\n`
 }
@@ -79,6 +88,7 @@ function installHooks(root, actions, warnings) {
     .replaceAll("from './engine.js'", "from './engine.mjs'")
     .replaceAll("from './pro.js'", "from './pro.mjs'")
     .replaceAll("from '../lib/sync-key.js'", "from './sync-key.mjs'")
+    .replace("const BUNDLED_VERSION = '0.0.0-dev'", `const BUNDLED_VERSION = '${packageVersion()}'`)
   actions.push({ file: path.join(destDir, 'mcp.mjs'), action: writeManaged(path.join(destDir, 'mcp.mjs'), mcpSrc) })
   const guideSrc = fs.readFileSync(path.join(HOOK_SOURCE, '..', 'lib', 'guide.js'), 'utf8')
   actions.push({ file: path.join(destDir, 'guide.mjs'), action: writeManaged(path.join(destDir, 'guide.mjs'), guideSrc) })

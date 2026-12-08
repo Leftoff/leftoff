@@ -3,6 +3,7 @@ import { MAX_CIPHERTEXT, SYNC_FILES, verifyLicense } from '../../src/lib/pro-cor
 import { isLicenseRevoked } from '../../src/lib/stripe-license.js'
 import { assertTeamAccess, syncScopeForLicense } from '../../src/lib/team-core.js'
 import { capUpdatedAt, effectiveTimeMs, saveSnapshot } from '../../src/lib/sync-history.js'
+import { limitSyncIp, limitSyncLicense } from '../../src/lib/sync-rate.js'
 
 export const config = { path: '/api/sync' }
 
@@ -35,14 +36,20 @@ async function removeKey(store, key) {
   if (typeof store.setJSON === 'function') await store.setJSON(key, null)
 }
 
-export async function handleSync(req, { store, secret, licenseStore, now = Date.now() } = {}) {
+export async function handleSync(req, { store, secret, licenseStore, rateStore, ip, rateLimits, now = Date.now() } = {}) {
   if (req.method !== 'GET' && req.method !== 'PUT' && req.method !== 'DELETE') return json({ error: 'method' }, 405)
   const licenseSecret = secret ?? process.env.LEFTOFF_LICENSE_SECRET
   if (!licenseSecret) return json({ error: 'server_unconfigured' }, 500)
+  // Rate limits run before any sync work. The counters live in the licenses store.
+  const limiter = rateStore === undefined ? licenseStore : rateStore
+  const ipLimited = await limitSyncIp(req, limiter, { ip, now, limits: rateLimits })
+  if (ipLimited) return ipLimited
   const header = req.headers.get('authorization') || ''
   const token = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : ''
   const license = verifyLicense(token, licenseSecret)
   if (!license) return json({ error: 'unauthorized' }, 401)
+  const licenseLimited = await limitSyncLicense(limiter, license.id, { now, limits: rateLimits })
+  if (licenseLimited) return licenseLimited
 
   // Refunded or disputed licenses are cut off. Strongly consistent, and fail closed.
   if (licenseStore) {
@@ -198,10 +205,11 @@ export async function handleSync(req, { store, secret, licenseStore, now = Date.
   return json({ stored, kept })
 }
 
-export default async function sync(req) {
+export default async function sync(req, context) {
   return handleSync(req, {
     store: getStore({ name: 'leftoff-sync', consistency: 'strong' }),
     licenseStore: getStore({ name: 'leftoff-licenses', consistency: 'strong' }),
     secret: process.env.LEFTOFF_LICENSE_SECRET,
+    ip: context?.ip,
   })
 }

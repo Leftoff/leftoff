@@ -95,6 +95,7 @@ test('stdio MCP initialize, tools/list, and tools/call', async () => {
     const init = await call({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } })
     assert.equal(init.framing, 'header')
     assert.equal(init.message.result.serverInfo.name, 'leftoff')
+    assert.equal(init.message.result.serverInfo.version, JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version)
     child.stdin.write(encodeMcp({ jsonrpc: '2.0', method: 'notifications/initialized' }, 'header'))
     const list = await call({ jsonrpc: '2.0', id: 2, method: 'tools/list' })
     const names = list.message.result.tools.map((tool) => tool.name)

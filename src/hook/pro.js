@@ -158,6 +158,120 @@ export function setAutoSync(root, enabled) {
   fs.writeFileSync(configPath(root), `${JSON.stringify(parsed, null, 2)}\n`)
 }
 
+// The sync server answers 429 when a license or network sends too many requests.
+// Leftoff then waits as long as the server asks (Retry-After) before it sends
+// another sync request from this project, so a busy hook or MCP loop cannot keep
+// hammering the server. Notes on disk are never touched by a 429.
+const MAX_BACKOFF_SECONDS = 24 * 60 * 60
+
+function backoffPath(root) {
+  return path.join(root, '.handoff', 'state', 'sync-backoff.json')
+}
+
+export function describeWait(seconds) {
+  const s = Math.max(1, Math.ceil(Number(seconds) || 1))
+  if (s < 90) return `${s} second${s === 1 ? '' : 's'}`
+  const minutes = Math.ceil(s / 60)
+  if (minutes < 90) return `${minutes} minutes`
+  const hours = Math.ceil(minutes / 60)
+  return `about ${hours} hour${hours === 1 ? '' : 's'}`
+}
+
+function retryAfterFrom(response, payload) {
+  const header = response.headers?.get?.('retry-after')
+  const fromHeader = Number(header)
+  if (Number.isFinite(fromHeader) && fromHeader > 0) return Math.ceil(fromHeader)
+  if (header) {
+    const at = Date.parse(header)
+    if (Number.isFinite(at)) return Math.max(1, Math.ceil((at - Date.now()) / 1000))
+  }
+  const fromBody = Number(payload?.retryAfter)
+  if (Number.isFinite(fromBody) && fromBody > 0) return Math.ceil(fromBody)
+  return 0
+}
+
+function rateLimitError(seconds, message) {
+  const wait = describeWait(seconds)
+  const error = new Error(message || `Leftoff sync is busy right now. Your notes are safe on this machine. Sync will try again in ${wait}.`)
+  error.code = 'SYNC'
+  error.rateLimited = true
+  error.retryAfter = seconds
+  return error
+}
+
+function rateLimited(response, payload) {
+  const seconds = retryAfterFrom(response, payload)
+  const error = rateLimitError(seconds || 0, typeof payload?.message === 'string' && payload.message.length < 300 ? payload.message : '')
+  error.serverRetryAfter = seconds
+  return error
+}
+
+export function readSyncBackoff(root, now = Date.now()) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(backoffPath(root), 'utf8'))
+    const until = Number(parsed?.until)
+    if (!Number.isFinite(until) || until <= now) return null
+    return { until, strikes: Number(parsed.strikes) || 1, remaining: Math.ceil((until - now) / 1000) }
+  } catch {
+    return null
+  }
+}
+
+function previousStrikes(root) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(backoffPath(root), 'utf8'))
+    // Strikes reset when the last backoff ended more than an hour ago.
+    if (Number(parsed?.until) < Date.now() - 3_600_000) return 0
+    return Number(parsed?.strikes) || 0
+  } catch {
+    return 0
+  }
+}
+
+function recordSyncBackoff(root, serverSeconds, now = Date.now()) {
+  const strikes = previousStrikes(root) + 1
+  // Use the server's Retry-After when it sends one. Otherwise back off 60s, 120s, 240s ... up to 15 minutes.
+  const fallback = Math.min(900, 60 * 2 ** (strikes - 1))
+  const seconds = Math.min(MAX_BACKOFF_SECONDS, serverSeconds > 0 ? serverSeconds : fallback)
+  try {
+    fs.mkdirSync(path.dirname(backoffPath(root)), { recursive: true })
+    fs.writeFileSync(backoffPath(root), `${JSON.stringify({ until: now + seconds * 1000, strikes })}\n`)
+  } catch {
+    // A read-only checkout still gets the friendly message, just no saved backoff.
+  }
+  return seconds
+}
+
+function clearSyncBackoff(root) {
+  try {
+    fs.rmSync(backoffPath(root), { force: true })
+  } catch {
+    // Nothing to clear.
+  }
+}
+
+async function syncRequest(root, url, options) {
+  const active = root ? readSyncBackoff(root) : null
+  if (active) {
+    throw rateLimitError(active.remaining, `Sync is paused for ${describeWait(active.remaining)} because the Leftoff server asked this machine to slow down. Your notes are safe on this machine, and sync picks up again by itself.`)
+  }
+  try {
+    const payload = await request(url, options)
+    if (root && fs.existsSync(backoffPath(root))) clearSyncBackoff(root)
+    return payload
+  } catch (error) {
+    if (error?.rateLimited && root) {
+      const seconds = recordSyncBackoff(root, error.serverRetryAfter || 0)
+      if (!error.serverRetryAfter) {
+        const replaced = rateLimitError(seconds)
+        throw replaced
+      }
+      error.retryAfter = seconds
+    }
+    throw error
+  }
+}
+
 async function request(url, { method, credential, body, timeout, fetchImpl }) {
   const fetcher = fetchImpl || globalThis.fetch
   if (typeof fetcher !== 'function') {
@@ -183,6 +297,7 @@ async function request(url, { method, credential, body, timeout, fetchImpl }) {
       payload = {}
     }
   }
+  if (response.status === 429) throw rateLimited(response, payload)
   if (response.status === 401) {
     const error = new Error('The license key was rejected. Log in with a current Pro key.')
     error.code = 'LICENSE'
@@ -278,7 +393,7 @@ async function uploadFiles(root, license, project, files, options) {
     }
     return { name: file.name, updatedAt: file.updatedAt, ...sealed }
   })
-  return request(`${endpointFor(root, options.endpoint)}?project=${encodeURIComponent(project.id)}`, {
+  return syncRequest(root, `${endpointFor(root, options.endpoint)}?project=${encodeURIComponent(project.id)}`, {
     method: 'PUT',
     credential: license.credential,
     body: { files: body, keyFingerprint: material.fingerprint },
@@ -296,7 +411,7 @@ export async function pullSync(root, options = {}) {
   }
   const project = ensureProjectId(root)
   const endpoint = endpointFor(root, options.endpoint)
-  const payload = await request(`${endpoint}?project=${encodeURIComponent(project.id)}`, {
+  const payload = await syncRequest(root, `${endpoint}?project=${encodeURIComponent(project.id)}`, {
     method: 'GET',
     credential: license.credential,
     timeout: options.timeout,
@@ -345,7 +460,7 @@ export async function pushSync(root, options = {}) {
   }
   const project = ensureProjectId(root)
   const endpoint = endpointFor(root, options.endpoint)
-  const payload = await request(`${endpoint}?project=${encodeURIComponent(project.id)}`, {
+  const payload = await syncRequest(root, `${endpoint}?project=${encodeURIComponent(project.id)}`, {
     method: 'GET',
     credential: license.credential,
     timeout: options.timeout,
@@ -414,14 +529,14 @@ async function adoptSyncKey(root, license, options, log) {
   const project = ensureProjectId(root)
   let payload
   try {
-    payload = await request(`${endpointFor(root, options.endpoint)}?project=${encodeURIComponent(project.id)}`, {
+    payload = await syncRequest(root, `${endpointFor(root, options.endpoint)}?project=${encodeURIComponent(project.id)}`, {
       method: 'GET',
       credential: license.credential,
       timeout: options.timeout,
       fetchImpl: options.fetchImpl,
     })
   } catch (error) {
-    if (error.code === 'LICENSE') throw error
+    if (error.code === 'LICENSE' || error.rateLimited) throw error
     const offline = new Error('Could not check for synced notes. Try login again when you are online, or pass --recovery.')
     offline.code = 'SYNC'
     throw offline
@@ -453,7 +568,7 @@ export async function resetSyncKey(root, options = {}) {
     throw error
   }
   const project = ensureProjectId(root)
-  await request(`${endpointFor(root, options.endpoint)}?project=${encodeURIComponent(project.id)}`, {
+  await syncRequest(root, `${endpointFor(root, options.endpoint)}?project=${encodeURIComponent(project.id)}`, {
     method: 'DELETE',
     credential: license.credential,
     timeout: options.timeout,
@@ -501,7 +616,7 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
         else log('No saved notes for this project yet.')
       } catch (error) {
         if (error.code !== 'LICENSE' && error.code !== 'SYNC' && error.name !== 'TimeoutError' && error.name !== 'AbortError' && error.name !== 'TypeError') throw error
-        log('Logged in. Saved notes will download when the network is available.')
+        log(error.rateLimited ? `Logged in. ${error.message}` : 'Logged in. Saved notes will download when the network is available.')
       }
       log(autoSyncEnabled(root)
         ? 'Auto-sync is on. Turn it off with `sync auto off`.'

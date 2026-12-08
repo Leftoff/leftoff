@@ -9,6 +9,22 @@ import { KEY_MISMATCH_MESSAGE } from '../lib/sync-key.js'
 import { autoSyncEnabled, loadLicense, pullSync, pushSync } from './pro.js'
 
 export const AUTO_SYNC_TIMEOUT_MS = 1500
+
+// `npx leftoff-ai init` writes the package version here when it copies this file into .handoff/hooks.
+const BUNDLED_VERSION = '0.0.0-dev'
+
+function resolveServerVersion() {
+  // Run from the npm package, read the version from its package.json.
+  try {
+    const pkg = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
+    if (pkg?.name === 'leftoff-ai' && typeof pkg.version === 'string' && pkg.version) return pkg.version
+  } catch {
+    // Copied into a project: fall back to the version stamped at init.
+  }
+  return BUNDLED_VERSION
+}
+
+export const SERVER_VERSION = resolveServerVersion()
 export const PRO_STATUS_NOTE = 'Pro syncs these notes across machines. https://leftoffai.com/#pro'
 
 const TOOLS = [
@@ -188,7 +204,7 @@ export async function handleMcp(root, message) {
         result: {
           protocolVersion: message.params?.protocolVersion || '2024-11-05',
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: 'leftoff', version: '0.8.0' },
+          serverInfo: { name: 'leftoff', version: SERVER_VERSION },
         },
       }
     }
