@@ -6,7 +6,6 @@ import { handleSync } from '../netlify/functions/sync.js'
 import { autoSyncEnabled, maybeAutoSync, runProCommand, setAutoSync } from '../src/hook/pro.js'
 import { planSync } from '../src/lib/pro-core.js'
 import { issueDevLicense } from '../src/lib/pro-core.js'
-import { FREE_TIP_TEXT, takeFreeTip } from '../src/hook/tips.js'
 import { remove, run, tempDir } from '../test-support/helpers.js'
 
 const SECRET = 'autosync-secret'
@@ -189,23 +188,6 @@ test('init downloads notes when this machine is already logged in', async () => 
   } finally {
     remove(home)
     remove(away)
-  }
-})
-
-test('the free tip is one line, once, and only while the handoff is empty', async () => {
-  const dir = tempDir()
-  try {
-    assert.equal(FREE_TIP_TEXT.includes('\n'), false)
-    assert.match(FREE_TIP_TEXT, /https:\/\/leftoffai\.com\/#pro$/)
-    assert.equal(takeFreeTip(dir, { env: {}, isTTY: true, now: Date.UTC(2026, 11, 6) }), FREE_TIP_TEXT)
-    assert.equal(takeFreeTip(dir, { env: {}, isTTY: true, now: Date.UTC(2026, 11, 6) }), null)
-    const filled = tempDir()
-    await run(filled, ['init'], { isTTY: false, env: {} })
-    fs.writeFileSync(path.join(filled, '.handoff', 'NEXT.md'), '# Next\n\n## Now\n\n- Real work\n')
-    assert.equal(takeFreeTip(filled, { env: {}, isTTY: true }), null)
-    remove(filled)
-  } finally {
-    remove(dir)
   }
 })
 

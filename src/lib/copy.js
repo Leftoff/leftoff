@@ -69,7 +69,7 @@ export function agentsSection(mcp = false) {
   if (!mcp) return AGENTS_SECTION
   return `${AGENTS_SECTION}
 
-Leftoff MCP tools are installed: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, and leftoff_status. Read with leftoff_read before exploring. Save with leftoff_save when the task is done. leftoff_brief is the short handoff for another tool.`
+Leftoff MCP tools are installed: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, leftoff_search, and leftoff_status. Read with leftoff_read before exploring. Save with leftoff_save when the task is done. leftoff_brief is the short handoff for another tool. leftoff_search finds older notes, archived entries, and commits that touched .handoff.`
 }
 
 export const CLAUDE_COMMAND = `---

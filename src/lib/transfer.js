@@ -54,12 +54,55 @@ function listMarkdown(dir) {
     .map((name) => path.join(dir, name))
 }
 
+export const IMPORT_CHUNK = 4000
+export const BIG_IMPORT = 100_000
+
+// Splits text into pieces of at most `limit` characters, at a blank line if it can, else at a
+// line break, else anywhere. Nothing is dropped.
+export function splitText(text, limit = IMPORT_CHUNK) {
+  const pieces = []
+  let rest = String(text || '').trim()
+  while (rest.length > limit) {
+    const window = rest.slice(0, limit)
+    let cut = window.lastIndexOf('\n\n')
+    if (cut < limit * 0.3) cut = window.lastIndexOf('\n')
+    if (cut < limit * 0.3) cut = limit
+    pieces.push(rest.slice(0, cut).trim())
+    rest = rest.slice(cut).trim()
+  }
+  if (rest) pieces.push(rest)
+  return pieces.filter(Boolean)
+}
+
+// Packs rows into chunks of at most `limit` characters. A row longer than that is split.
+function packRows(rows, limit = IMPORT_CHUNK) {
+  const chunks = []
+  let current = ''
+  for (const row of rows) {
+    for (const piece of splitText(row, limit)) {
+      if (current && current.length + 2 + piece.length > limit) {
+        chunks.push(current)
+        current = ''
+      }
+      current = current ? `${current}\n\n${piece}` : piece
+    }
+  }
+  if (current) chunks.push(current)
+  return chunks
+}
+
 export function findImportSources(root, options = {}) {
   const home = options.home || process.env.HOME || ''
   const sources = []
+  const warnings = options.warnings || []
+  const push = (kind, file, chunks) => {
+    chunks.forEach((text, index) => {
+      sources.push({ kind, file, text, ...(chunks.length > 1 ? { part: index + 1, parts: chunks.length } : {}) })
+    })
+  }
   const add = (kind, file, text) => {
     const body = stripFrontmatter(text).trim()
-    if (body) sources.push({ kind, file, text: body.slice(0, 4000) })
+    if (body) push(kind, file, splitText(body))
   }
 
   const claudeMd = path.join(root, 'CLAUDE.md')
@@ -98,16 +141,22 @@ export function findImportSources(root, options = {}) {
     try {
       const parsed = JSON.parse(fs.readFileSync(memFile, 'utf8'))
       const rows = []
+      let seen = 0
+      let empty = 0
       for (const key of ['observations', 'summaries', 'sessions']) {
-        if (!Array.isArray(parsed[key])) continue
+        if (!Array.isArray(parsed?.[key])) continue
         for (const row of parsed[key]) {
-          const text = [row.title, row.narrative, row.summary, row.text].filter((part) => typeof part === 'string').join('\n')
+          seen += 1
+          const text = [row?.title, row?.narrative, row?.summary, row?.text].filter((part) => typeof part === 'string').join('\n')
           if (text.trim()) rows.push(text.trim())
+          else empty += 1
         }
       }
-      if (rows.length) add('claude-mem', memFile, rows.slice(0, 30).join('\n\n'))
+      if (rows.length) push('claude-mem', memFile, packRows(rows))
+      if (empty) warnings.push(`${path.basename(memFile)}: ${empty} of ${seen} rows had no title, narrative, summary or text, so there was nothing to import from them.`)
+      if (!seen) warnings.push(`${path.basename(memFile)} has no observations, summaries or sessions arrays, so nothing was imported from it. Export again from claude-mem as JSON.`)
     } catch {
-      // Not the documented JSON export. Leave it.
+      warnings.push(`${path.basename(memFile)} is not valid JSON, so nothing was imported from it. Export it again from claude-mem as JSON, or pass the file with --claude-mem <path>.`)
     }
   }
   return sources
@@ -116,7 +165,8 @@ export function findImportSources(root, options = {}) {
 function importBlock(sources) {
   const parts = sources.map((source) => {
     const name = path.basename(source.file)
-    return `### ${source.kind}: ${name}\n\n${source.text.trim()}`
+    const part = source.parts ? ` (part ${source.part} of ${source.parts})` : ''
+    return `### ${source.kind}: ${name}${part}\n\n${source.text.trim()}`
   })
   return `${IMPORT_START}\n## Brought in\n\n${parts.join('\n\n')}\n${IMPORT_END}\n`
 }
@@ -130,8 +180,14 @@ function placeBlock(existing, start, end, block) {
 }
 
 export function planImport(root, options = {}) {
-  const sources = findImportSources(root, options)
-  return { sources, block: sources.length ? importBlock(sources) : '' }
+  const warnings = []
+  const sources = findImportSources(root, { ...options, warnings })
+  const block = sources.length ? importBlock(sources) : ''
+  const count = new Set(sources.map((source) => `${source.kind}\u0000${source.file}`)).size
+  if (block.length > BIG_IMPORT) {
+    warnings.push(`This import is ${block.length.toLocaleString('en-US')} characters. Agents read BRIEF.md at the start of a session, and Pro sync skips a file over about 150,000 characters. Trim .handoff/BRIEF.md after you import, or import a smaller export.`)
+  }
+  return { sources, block, count, warnings }
 }
 
 export function applyImport(root, plan) {

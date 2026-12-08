@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://leftoffai.com",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "leftoff-ai",
-      "version": "0.9.3",
+      "version": "0.9.4",
       "runtimeHint": "npx",
       "runtimeArguments": [{ "type": "positional", "value": "-y" }],
       "packageArguments": [{ "type": "positional", "value": "mcp" }],

@@ -141,7 +141,7 @@ The section tells the agent to read `.handoff/NEXT.md` first, then the other mem
 
 ## MCP tools
 
-`npx leftoff-ai mcp` speaks MCP on stdin and stdout. It uses the repo you launch it from, or the git root of that directory. The tools are `leftoff_read`, `leftoff_save`, `leftoff_decision`, `leftoff_status`, and `leftoff_brief`. Descriptions are one line each. `leftoff_brief` prints the same short handoff as `leftoff brief`.
+`npx leftoff-ai mcp` speaks MCP on stdin and stdout. It uses the repo you launch it from, or the git root of that directory. There are six tools: `leftoff_read`, `leftoff_save`, `leftoff_decision`, `leftoff_status`, `leftoff_brief`, and `leftoff_search`. Descriptions are one line each. `leftoff_brief` prints the same short handoff as `leftoff brief`, and `leftoff_search` does what `leftoff search` does: it looks through the notes, the archive, and the commits that touched `.handoff`.
 
 The server is a small JSON-RPC loop in this package. It does not depend on `@modelcontextprotocol/sdk`, so `npm install` stays the same size. It accepts both `Content-Length` frames and one JSON object per line, and it answers in the same framing.
 
@@ -219,7 +219,7 @@ node .handoff/leftoff.mjs tidy                            # rotate logs past the
 
 `search` looks through `.handoff`, the archive, and commit subjects that touched `.handoff`. Every word has to appear. A quoted query is one phrase. `--json` prints the hits. There is no index.
 
-`import` reads memory that is already on this machine: a Memory heading in `CLAUDE.md`, Claude Code auto memory under `~/.claude/projects/<path>/memory/` (or `autoMemoryDirectory` in `.claude/settings.json`), a Cline `memory-bank/` folder, Cursor rules in `.cursor/rules` and `.cursorrules`, and a claude-mem JSON export named `claude-mem-export.json` or passed with `--claude-mem`. It prints a dry run unless you pass `--write`. Running it again replaces the same marked block.
+`import` reads memory that is already on this machine: a Memory heading in `CLAUDE.md`, Claude Code auto memory under `~/.claude/projects/<path>/memory/` (or `autoMemoryDirectory` in `.claude/settings.json`), a Cline `memory-bank/` folder, Cursor rules in `.cursor/rules` and `.cursorrules`, and a claude-mem JSON export named `claude-mem-export.json` or passed with `--claude-mem`. It prints a dry run unless you pass `--write`. Running it again replaces the same marked block. Nothing is cut off: long notes and every claude-mem row are brought in, split into parts of at most 4,000 characters, and `import` prints a warning if a file cannot be read, rows had no text, or the result is very large.
 
 `export` prints a short notes block for `AGENTS.md` and `CLAUDE.md`. It writes only with `--write`, and only inside `<!-- leftoff:notes -->` markers, so text outside that block stays put. A second write with the same notes changes nothing.
 
@@ -304,12 +304,19 @@ Turn the automatic nudge off in `.handoff/config.json` if you only want the expl
 
 The free CLI stays free: `init`, `status`, `save`, `tidy`, and the hooks make no network calls and have no telemetry. Pro and Team add sync between machines.
 
+- **Pro:** $6 per month or $60 per year for encrypted sync between your machines.
 - **Founding Member:** $49 once, for lifetime encrypted sync. Limited to the first 100. Full refund within 14 days.
 - **Team:** $10 per seat per month, or $96 per seat per year. Shared project memory for everyone on the team.
 
 End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. See the [privacy policy](https://leftoffai.com/privacy). Details and checkout: https://leftoffai.com
 
-The CLI prints one short hint about this, at most once every 7 days, only to a terminal, and never from hooks or in `--json` output. Set `LEFTOFF_NO_TIPS=1` to turn it off. It is already off when you are logged in.
+The CLI can print one short hint about this, at most once a day, only to a person at a terminal. It never appears from hooks, from the installed `.handoff/leftoff.mjs`, in `--json` output, in CI, or inside Claude Code, Cursor, Codex and other agent terminals. It shows at one of these moments:
+
+- you run `sync` without a Pro key, which shows what Pro costs and how to log in;
+- `status` or `init` notice that you probably use the project from more than one machine (several recent commits to `.handoff` by your git email that were not made in this clone), which suggests Pro;
+- `status` or `init` see three or more people (bots left out) who committed in the last 30 days, which suggests Team.
+
+The checks read your local git history only. Nothing is sent anywhere, and Leftoff has no telemetry. Turn the hints off with `npx leftoff-ai hints off` (for you, in every project; `hints on` brings them back) or set `LEFTOFF_NO_TIPS=1`. They never show when you are logged in to the plan they would suggest.
 
 ## Pro sync
 
@@ -339,6 +346,15 @@ After `login`, a session pulls at the start and pushes after `.handoff` changes.
 npx leftoff-ai sync auto off
 npx leftoff-ai sync auto on
 ```
+
+Sync will not delete or blank your notes. Before `sync pull` or `sync push` replaces a note, it checks the swap. If the other side is empty, or much smaller (less than a third of the size and at least 400 characters shorter), it stops and says so in plain words. Nothing is changed or sent, and auto-sync does the same, with one warning per session. To go ahead anyway, say which side should win:
+
+```bash
+npx leftoff-ai sync pull --force   # the server copy replaces this machine's notes
+npx leftoff-ai sync push --force   # this machine's notes replace the server copy
+```
+
+`--force` is never implied, and a bare `sync --force` is refused. Whatever gets replaced is saved first under `.handoff/state/backups/` (git-ignored), named like `NEXT-20261208T163000123Z.md`, and `-server` marks a copy taken from the server before a push. The newest 20 per file are kept. To restore one, copy it back over the file in `.handoff/`. `sync key reset` also refuses when this machine has no notes to upload, unless you pass `--force`.
 
 `sync auto off` sets `"autoSyncOff": true` in `.handoff/config.json`. An older config that only says `"autoSync": false` does not turn this off, because that used to be the default written by `init`. On a second computer, `init` (if you are already logged in) or `login` downloads the notes for this project as soon as `.handoff/project.json` matches.
 

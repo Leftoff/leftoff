@@ -54,8 +54,8 @@ Usage
   ${LOCAL_CMD} login <license-key> [--recovery <code>]
   ${LOCAL_CMD} logout
   ${LOCAL_CMD} sync
-  ${LOCAL_CMD} sync push
-  ${LOCAL_CMD} sync pull
+  ${LOCAL_CMD} sync push [--force]
+  ${LOCAL_CMD} sync pull [--force]
   ${LOCAL_CMD} sync auto on
   ${LOCAL_CMD} sync auto off
   ${LOCAL_CMD} sync key show
@@ -99,7 +99,7 @@ function parseArgs(argv) {
       const body = arg.slice(2)
       const eq = body.indexOf('=')
       if (eq !== -1) pushFlag(flags, body.slice(0, eq), body.slice(eq + 1))
-      else if (argv[i + 1] != null && !argv[i + 1].startsWith('--')) pushFlag(flags, body, argv[++i])
+      else if (body !== 'force' && argv[i + 1] != null && !argv[i + 1].startsWith('--')) pushFlag(flags, body, argv[++i])
       else flags[body] = true
     } else if (arg.startsWith('-') && arg.length === 2) flags[arg.slice(1)] = true
     else flags._.push(arg)
@@ -121,7 +121,7 @@ function asList(value) {
 const KNOWN_FLAGS = new Set([
   'help', 'h', 'json', 'yes', 'fix', 'write', 'daily', 'did', 'title', 'next', 'now',
   'blocked', 'dont', 'files', 'decision', 'why', 'rejected', 'recovery', 'agents', 'claude',
-  'email', 'claude-mem', 'no-color', 'color', 'body', 'status', 'no-license', 'network-error',
+  'email', 'claude-mem', 'no-color', 'color', 'body', 'status', 'no-license', 'network-error', 'force',
 ])
 // Team invite flags: `team invite --expires 7d`, `team remove <member> --rotate`.
 for (const flag of ['expires', 'rotate']) KNOWN_FLAGS.add(flag)
@@ -204,20 +204,21 @@ async function main() {
     }
     if (command === 'import') {
       const plan = planImport(root, { claudeMem: typeof flags['claude-mem'] === 'string' ? flags['claude-mem'] : undefined })
+      for (const line of plan.warnings) warn(line)
       if (!plan.sources.length) {
         log('No local memory found to import.')
         return 0
       }
       if (!flags.write) {
         log('Dry run. Pass --write to add these notes.')
-        for (const source of plan.sources) log(`${source.kind}  ${source.file}`)
+        for (const source of plan.sources) log(`${source.kind}  ${source.file}${source.parts ? ` (part ${source.part} of ${source.parts})` : ''}`)
         log('')
         log(plan.block.trimEnd())
         return 0
       }
       const result = applyImport(root, plan)
       log(result.changed
-        ? `Imported ${plan.sources.length} source${plan.sources.length === 1 ? '' : 's'}.`
+        ? `Imported ${plan.count} source${plan.count === 1 ? '' : 's'}.`
         : 'Nothing changed.')
       return 0
     }

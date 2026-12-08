@@ -23,7 +23,7 @@ import {
 import { findProjectRoot, readSaveStdin, runMcp } from './hook/mcp.js'
 import { loadLicense, pullSync, runProCommand } from './hook/pro.js'
 import { runTeamCommand, teamDoctorChecks } from './hook/team.js'
-import { takeFreeTip, takeMcpHint, takeTip } from './hook/tips.js'
+import { hintsEnabled, setHints, takeHint } from './hook/tips.js'
 import { CODEX_GLOBAL_NOTE, installMcp } from './mcp/install.js'
 import {
   commandHelp,
@@ -64,11 +64,12 @@ Usage
   ${LOCAL_CMD} login <license-key> [--recovery <code>]
   ${LOCAL_CMD} logout
   ${LOCAL_CMD} sync
-  ${LOCAL_CMD} sync push
-  ${LOCAL_CMD} sync pull
+  ${LOCAL_CMD} sync push [--force]
+  ${LOCAL_CMD} sync pull [--force]
   ${LOCAL_CMD} sync auto on|off
   ${LOCAL_CMD} sync key show
   ${LOCAL_CMD} sync key reset [--yes]
+  ${LOCAL_CMD} hints [on|off]
   ${LOCAL_CMD} team status
   ${LOCAL_CMD} team claim
   ${LOCAL_CMD} team invite [--email <address>] [--expires 7d]
@@ -137,7 +138,7 @@ function parseArgs(argv) {
       const body = arg.slice(2)
       const eq = body.indexOf('=')
       if (eq !== -1) pushFlag(flags, body.slice(0, eq), body.slice(eq + 1))
-      else if (argv[i + 1] != null && !argv[i + 1].startsWith('--')) pushFlag(flags, body, argv[++i])
+      else if (body !== 'force' && argv[i + 1] != null && !argv[i + 1].startsWith('--')) pushFlag(flags, body, argv[++i])
       else flags[body] = true
     } else if (arg.startsWith('-') && arg.length === 2) flags[arg.slice(1)] = true
     else flags._.push(arg)
@@ -192,15 +193,19 @@ function printInit(root, result, log, warn) {
   for (const warning of result.warnings) warn(warning)
 }
 
-// One quiet line, only for a person at a terminal. Never used by hooks or the installed script.
-function showTip(cwd, options, log) {
-  const free = takeFreeTip(cwd, { env: options.env, isTTY: options.isTTY, now: options.tipNow })
-  if (free) {
-    log(free)
-    return
+// One quiet upgrade hint, only for a person at a terminal, at most once a day. Never used by hooks
+// or the installed script. See src/hook/tips.js for the rules.
+function showHint(cwd, options, log, trigger, extra = {}) {
+  const hint = takeHint(cwd, { trigger, env: options.env, isTTY: options.isTTY, now: options.tipNow, ...extra })
+  if (hint) log(hint)
+}
+
+function hasLicense(cwd) {
+  try {
+    return Boolean(loadLicense(cwd))
+  } catch {
+    return true
   }
-  const tip = takeTip(cwd, { env: options.env, isTTY: options.isTTY, now: options.tipNow })
-  if (tip) log(tip)
 }
 
 async function restoreOnInit(cwd, options, log) {
@@ -217,10 +222,10 @@ async function restoreOnInit(cwd, options, log) {
       pushMerges: true,
     })
     for (const note of result.notes) {
-      if (/^(pulled|merged|kept) /.test(note)) log(note)
+      if (/^(pulled|merged|kept|saved) /.test(note)) log(note)
     }
   } catch (error) {
-    if (error.code === 'KEY_MISMATCH') {
+    if (error.code === 'KEY_MISMATCH' || error.guard) {
       log(error.message)
       return
     }
@@ -232,7 +237,7 @@ const KNOWN_FLAGS = new Set([
   'help', 'h', 'version', 'v', 'json', 'yes', 'fix', 'mcp', 'digest', 'write', 'daily',
   'did', 'title', 'next', 'now', 'blocked', 'dont', 'files', 'decision', 'why', 'rejected',
   'recovery', 'agents', 'claude', 'email', 'claude-mem', 'no-color', 'color',
-  'body', 'status', 'no-license', 'network-error',
+  'body', 'status', 'no-license', 'network-error', 'force',
 ])
 
 function unknownFlag(flags) {
@@ -294,8 +299,26 @@ export async function main(argv = [], options = {}) {
     return 0
   }
   try {
+    if (command === 'hints') {
+      const choice = flags._[1] || 'status'
+      if (choice === 'off' || choice === 'on') {
+        setHints(cwd, choice === 'on', { env: options.env })
+        log(choice === 'on'
+          ? 'Upgrade hints are on. They show at most once a day, only in a terminal.'
+          : 'Upgrade hints are off. Turn them back on with `npx leftoff-ai hints on`.')
+        return 0
+      }
+      if (choice !== 'status') {
+        warn('Usage: hints [on|off]')
+        return 1
+      }
+      log(hintsEnabled(cwd, options.env)
+        ? 'Upgrade hints are on. They show at most once a day, only in a terminal. Turn them off with `npx leftoff-ai hints off`, or set LEFTOFF_NO_TIPS=1.'
+        : 'Upgrade hints are off. Turn them back on with `npx leftoff-ai hints on`.')
+      return 0
+    }
     if (command === 'login' || command === 'logout' || command === 'sync') {
-      return await runProCommand(cwd, command, flags, {
+      const code = await runProCommand(cwd, command, flags, {
         log,
         warn,
         isTTY: Boolean(process.stdin.isTTY),
@@ -307,6 +330,11 @@ export async function main(argv = [], options = {}) {
           })
         }),
       })
+      // `sync` with no key: say what sync is and what it costs, once a day at most.
+      if (command === 'sync' && code === 1 && ['both', 'push', 'pull'].includes(flags._[1] || 'both') && !hasLicense(cwd)) {
+        showHint(cwd, options, log, 'sync')
+      }
+      return code
     }
     if (command === 'team') {
       return await runTeamCommand(cwd, flags, { log, warn })
@@ -318,8 +346,6 @@ export async function main(argv = [], options = {}) {
         for (const note of installMcp(cwd)) log(`${note.action.padEnd(8)} ${note.file}`)
         log(CODEX_GLOBAL_NOTE)
       } else {
-        const hint = takeMcpHint(cwd, { env: options.env, isTTY: options.isTTY })
-        if (hint) log(hint)
       }
       await restoreOnInit(cwd, options, log)
       log(found.length
@@ -342,7 +368,7 @@ export async function main(argv = [], options = {}) {
           log,
         })
       }
-      showTip(cwd, options, log)
+      showHint(cwd, options, log, 'init', { mcpHint: !flags.mcp })
       return 0
     }
     if (command === 'doctor') {
@@ -382,7 +408,7 @@ export async function main(argv = [], options = {}) {
       if (flags.json) log(JSON.stringify(report, null, 2))
       else {
         log(formatStatus(report).trimEnd())
-        if (report.initialized) showTip(cwd, options, log)
+        if (report.initialized) showHint(cwd, options, log, 'status')
       }
       return report.initialized ? 0 : 1
     }
@@ -400,20 +426,21 @@ export async function main(argv = [], options = {}) {
     }
     if (command === 'import') {
       const plan = planImport(cwd, { claudeMem: typeof flags['claude-mem'] === 'string' ? flags['claude-mem'] : undefined })
+      for (const line of plan.warnings) warn(line)
       if (!plan.sources.length) {
         log('No local memory found to import.')
         return 0
       }
       if (!flags.write) {
         log('Dry run. Pass --write to add these notes.')
-        for (const source of plan.sources) log(`${source.kind}  ${source.file}`)
+        for (const source of plan.sources) log(`${source.kind}  ${source.file}${source.parts ? ` (part ${source.part} of ${source.parts})` : ''}`)
         log('')
         log(plan.block.trimEnd())
         return 0
       }
       const result = applyImport(cwd, plan)
       log(result.changed
-        ? `Imported ${plan.sources.length} source${plan.sources.length === 1 ? '' : 's'}.`
+        ? `Imported ${plan.count} source${plan.count === 1 ? '' : 's'}.`
         : 'Nothing changed.')
       return 0
     }

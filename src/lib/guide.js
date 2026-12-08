@@ -54,9 +54,15 @@ const HELP = {
 
   npx leftoff-ai login <license-key>
   npx leftoff-ai login <license-key> --recovery <code>`,
+  hints: `Show, hide, or bring back the upgrade hints. They show at most once a day, only in a terminal.
+
+  npx leftoff-ai hints
+  npx leftoff-ai hints off
+  npx leftoff-ai hints on`,
   sync: `Push or pull Pro notes. You need a license and a sync key.
 
   npx leftoff-ai sync
+  npx leftoff-ai sync pull --force   # the server copy replaces this machine's notes
   npx leftoff-ai sync key show`,
 }
 
@@ -68,7 +74,7 @@ export function commandHelp(name) {
 
 const FLAGS = [
   'help', 'json', 'yes', 'fix', 'mcp', 'digest', 'write', 'daily', 'did', 'title',
-  'next', 'now', 'blocked', 'dont', 'files', 'decision', 'why', 'rejected', 'recovery',
+  'next', 'now', 'blocked', 'dont', 'files', 'decision', 'why', 'rejected', 'recovery', 'force',
 ]
 
 export function suggestCommand(input) {

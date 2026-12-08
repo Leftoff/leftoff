@@ -381,13 +381,166 @@ function writeConflict(root, name, content) {
   return path.relative(root, dest).split(path.sep).join('/')
 }
 
+// ---- Sync protection -------------------------------------------------------------------------
+// Sync never blanks or shrinks notes behind your back. Before it replaces a note, on this machine
+// or on the server, it checks the swap and refuses a risky one unless you pass --force. Whatever it
+// replaces is saved first under .handoff/state/backups/ (not committed, git-ignored).
+const SHRINK_RATIO = 0.3
+const SHRINK_MIN_LOSS = 400
+const BACKUP_KEEP = 20
+
+function hasRealContent(name, content) {
+  const text = String(content ?? '')
+  if (!text.trim()) return false
+  const template = TEMPLATE_BY_NAME[name]
+  return !(template && isUntouched(text, template))
+}
+
+// Why replacing `before` with `after` could lose notes, or null when it is a normal edit.
+function lossReason(name, before, after) {
+  if (!hasRealContent(name, before)) return null
+  if (!hasRealContent(name, after)) return 'empty'
+  const was = String(before).trim().length
+  const now = String(after).trim().length
+  if (was - now >= SHRINK_MIN_LOSS && now < was * SHRINK_RATIO) return 'smaller'
+  return null
+}
+
+function chars(count) {
+  return `${count.toLocaleString('en-US')} character${count === 1 ? '' : 's'}`
+}
+
+function backupDir(root) {
+  return path.join(root, '.handoff', 'state', 'backups')
+}
+
+function pruneBackups(root, base) {
+  try {
+    const dir = backupDir(root)
+    const mine = fs.readdirSync(dir).filter((file) => file.startsWith(`${base}-`)).sort()
+    for (const file of mine.slice(0, Math.max(0, mine.length - BACKUP_KEEP))) fs.rmSync(path.join(dir, file), { force: true })
+  } catch {
+    // Pruning is housekeeping. A backup that stays is harmless.
+  }
+}
+
+// Saves `content` as .handoff/state/backups/<NAME>-<timestamp>[-server].md. Returns the relative
+// path, or null when there was nothing worth saving. Throws if the backup cannot be written, so
+// the caller stops before it replaces the only copy.
+function saveBackup(root, name, content, from = 'local') {
+  if (!hasRealContent(name, content)) return null
+  const dir = backupDir(root)
+  fs.mkdirSync(dir, { recursive: true })
+  const base = name.replace(/\.md$/, '')
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('.', '')
+  let dest = path.join(dir, `${base}-${stamp}${from === 'server' ? '-server' : ''}.md`)
+  for (let n = 2; fs.existsSync(dest); n += 1) dest = path.join(dir, `${base}-${stamp}-${n}${from === 'server' ? '-server' : ''}.md`)
+  fs.writeFileSync(dest, String(content).endsWith('\n') ? String(content) : `${content}\n`)
+  pruneBackups(root, base)
+  return path.relative(root, dest).split(path.sep).join('/')
+}
+
+function guardError(message) {
+  const error = new Error(message)
+  error.code = 'SYNC'
+  error.guard = true
+  return error
+}
+
+function guardLine(name, reason, before, after, side) {
+  if (reason === 'empty') return `${name}: ${side.from} has ${chars(String(before).trim().length)} of notes, ${side.to} would be left empty`
+  return `${name}: ${side.from} has ${chars(String(before).trim().length)}, ${side.to} would shrink to ${chars(String(after).trim().length)}`
+}
+
+// pull: the server copy replaces this machine's file
+function guardPull(plan, localFiles) {
+  const localByName = new Map(localFiles.map((file) => [file.name, file]))
+  const lines = []
+  for (const file of plan.pull) {
+    const local = localByName.get(file.name)
+    const reason = lossReason(file.name, local?.content, file.content)
+    if (reason) lines.push(guardLine(file.name, reason, local.content, file.content, { from: 'this machine', to: 'the server copy' }))
+  }
+  if (!lines.length) return
+  throw guardError([
+    'Sync pull stopped to protect your notes. Nothing on this machine was changed.',
+    ...lines.map((line) => `  ${line}.`),
+    'If the server copy is the right one, run `npx leftoff-ai sync pull --force`. This machine\'s files are saved to .handoff/state/backups/ first.',
+    'If this machine\'s notes are the right ones, run `npx leftoff-ai sync push`.',
+  ].join('\n'))
+}
+
+// push: this machine's file replaces the server copy
+function guardPush(plan, remoteFiles) {
+  const remoteByName = new Map(remoteFiles.map((file) => [file.name, file]))
+  const lines = []
+  for (const file of plan.push) {
+    const remote = remoteByName.get(file.name)
+    const reason = lossReason(file.name, remote?.content, file.content)
+    if (reason) lines.push(guardLine(file.name, reason, remote.content, file.content, { from: 'the server', to: 'its copy' }))
+  }
+  if (!lines.length) return
+  throw guardError([
+    'Sync push stopped to protect your notes. Nothing was sent.',
+    ...lines.map((line) => `  ${line}.`),
+    'If you meant to replace the server copy, run `npx leftoff-ai sync push --force`. The server copy is saved to .handoff/state/backups/ first, and the server also keeps recent snapshots.',
+    'To bring the server notes onto this machine instead, run `npx leftoff-ai sync pull --force`.',
+  ].join('\n'))
+}
+
+// --force makes one side win outright. pull --force: the server's files replace this machine's.
+// push --force: this machine's files replace the server's. Either way the replaced copy is saved first.
+function forcePullPlan(localFiles, remote) {
+  const localByName = new Map(localFiles.map((file) => [file.name, file]))
+  const plan = { pull: [], push: [], conflicts: [], merges: [], skip: [] }
+  for (const file of remote) {
+    if (!SYNC_FILES.includes(file.name)) continue
+    const local = localByName.get(file.name)
+    if (local && hashContent(local.content) === hashContent(file.content)) plan.skip.push({ name: file.name, reason: 'in-sync' })
+    else plan.pull.push({ name: file.name, content: file.content, updatedAt: file.updatedAt })
+  }
+  return plan
+}
+
+function forcePushPlan(root, localFiles, remote) {
+  const remoteByName = new Map(remote.map((file) => [file.name, file]))
+  const plan = { pull: [], push: [], conflicts: [], merges: [], skip: [] }
+  const now = new Date().toISOString()
+  for (const file of localFiles) {
+    if (!fs.existsSync(memoryPaths(root)[file.name.replace(/\.md$/, '').toLowerCase()])) continue
+    const other = remoteByName.get(file.name)
+    if (other && hashContent(other.content) === hashContent(file.content)) plan.skip.push({ name: file.name, reason: 'in-sync' })
+    else plan.push.push({ name: file.name, content: file.content, updatedAt: now })
+  }
+  return plan
+}
+
+function backupRemoteCopies(root, files, remoteFiles, notes) {
+  const remoteByName = new Map(remoteFiles.map((file) => [file.name, file]))
+  for (const file of files) {
+    const remote = remoteByName.get(file.name)
+    if (!remote || remote.content === file.content) continue
+    const saved = saveBackup(root, file.name, remote.content, 'server')
+    if (saved) notes.push(`saved the server copy of ${file.name} at ${saved}`)
+  }
+}
+
+// Replaces a local note. If a different, non-empty note is there, it is saved to
+// .handoff/state/backups/ first. Returns the backup path (or null).
 function writeMemoryFile(root, name, content, updatedAt) {
   const key = name.replace(/\.md$/, '').toLowerCase()
   const dest = memoryPaths(root)[key]
+  const next = content.endsWith('\n') ? content : `${content}\n`
+  let backup = null
+  if (fs.existsSync(dest)) {
+    const current = fs.readFileSync(dest, 'utf8')
+    if (current !== next) backup = saveBackup(root, name, current, 'local')
+  }
   fs.mkdirSync(path.dirname(dest), { recursive: true })
-  fs.writeFileSync(dest, content.endsWith('\n') ? content : `${content}\n`)
+  fs.writeFileSync(dest, next)
   const when = new Date(updatedAt)
   if (!Number.isNaN(when.getTime())) fs.utimesSync(dest, when, when)
+  return backup
 }
 
 function applyPull(root, plan) {
@@ -397,12 +550,14 @@ function applyPull(root, plan) {
     notes.push(`kept the other copy at ${saved}`)
   }
   for (const file of plan.pull) {
-    writeMemoryFile(root, file.name, file.content, file.updatedAt)
+    const backup = writeMemoryFile(root, file.name, file.content, file.updatedAt)
     notes.push(`pulled ${file.name}`)
+    if (backup) notes.push(`saved your previous ${file.name} at ${backup}`)
   }
   for (const file of plan.merges || []) {
-    writeMemoryFile(root, file.name, file.content, file.updatedAt)
+    const backup = writeMemoryFile(root, file.name, file.content, file.updatedAt)
     notes.push(`merged ${file.name}`)
+    if (backup) notes.push(`saved your previous ${file.name} at ${backup}`)
   }
   return notes
 }
@@ -469,11 +624,13 @@ async function pullSyncOnce(root, options = {}) {
     return { notes: ['already up to date'], project }
   }
   const remote = openRemote(payload, material)
-  const plan = planSync({
-    localFiles: readLocalFiles(root),
-    remoteFiles: remote,
-    synced: readSyncState(root),
-  })
+  const localFiles = readLocalFiles(root)
+  let plan
+  if (options.force) plan = forcePullPlan(localFiles, remote)
+  else {
+    plan = planSync({ localFiles, remoteFiles: remote, synced: readSyncState(root) })
+    guardPull(plan, localFiles)
+  }
   const notes = applyPull(root, plan)
   const state = readSyncState(root)
   const remoteByName = new Map(remote.map((file) => [file.name, file]))
@@ -521,7 +678,12 @@ async function pushSyncOnce(root, options = {}) {
   }
   const remote = openRemote(payload, material)
   const localFiles = readLocalFiles(root)
-  const plan = planSync({ localFiles, remoteFiles: remote, synced: readSyncState(root) })
+  let plan
+  if (options.force) plan = forcePushPlan(root, localFiles, remote)
+  else {
+    plan = planSync({ localFiles, remoteFiles: remote, synced: readSyncState(root) })
+    guardPush(plan, remote)
+  }
   const notes = []
   for (const conflict of plan.conflicts) {
     if (!plan.push.some((file) => file.name === conflict.name)) continue
@@ -529,10 +691,12 @@ async function pushSyncOnce(root, options = {}) {
     notes.push(`kept the other copy at ${saved}`)
   }
   for (const file of plan.merges || []) {
-    writeMemoryFile(root, file.name, file.content, file.updatedAt)
+    const backup = writeMemoryFile(root, file.name, file.content, file.updatedAt)
     notes.push(`merged ${file.name}`)
+    if (backup) notes.push(`saved your previous ${file.name} at ${backup}`)
   }
   const upload = [...plan.push, ...(plan.merges || [])]
+  backupRemoteCopies(root, upload, remote, notes)
   if (upload.length) {
     const result = await uploadFiles(root, license, project, upload, options)
     const state = readSyncState(root)
@@ -685,9 +849,9 @@ export async function resetSyncKey(root, options = {}) {
   return { code: formatRecoveryCode(bytes), notes: result.notes }
 }
 
-function warnKeyOnce(root, sessionId, warn) {
+function warnKeyOnce(root, sessionId, warn, message = KEY_MISMATCH_MESSAGE, prefix = 'keywarn') {
   const clean = String(sessionId || 'unknown').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) || 'unknown'
-  const file = path.join(root, '.handoff', 'state', `keywarn-${clean}`)
+  const file = path.join(root, '.handoff', 'state', `${prefix}-${clean}`)
   fs.mkdirSync(path.dirname(file), { recursive: true })
   try {
     fs.writeFileSync(file, '1', { flag: 'wx' })
@@ -695,7 +859,7 @@ function warnKeyOnce(root, sessionId, warn) {
     return
   }
   const write = warn || ((message) => process.stderr.write(`${message}\n`))
-  write(KEY_MISMATCH_MESSAGE)
+  write(message)
 }
 
 export async function runProCommand(root, command, flags = {}, io = {}) {
@@ -728,7 +892,8 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
         else log('No saved notes for this project yet.')
       } catch (error) {
         if (error.code !== 'LICENSE' && error.code !== 'SYNC' && error.name !== 'TimeoutError' && error.name !== 'AbortError' && error.name !== 'TypeError') throw error
-        log(error.rateLimited ? `Logged in. ${error.message}` : 'Logged in. Saved notes will download when the network is available.')
+        if (error.guard) log(`Logged in. ${error.message}`)
+        else log(error.rateLimited ? `Logged in. ${error.message}` : 'Logged in. Saved notes will download when the network is available.')
       }
       log(autoSyncEnabled(root)
         ? 'Auto-sync is on. Turn it off with `sync auto off`.'
@@ -767,6 +932,10 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
           return 0
         }
         if (sub === 'reset') {
+          if (!flags.force && !readLocalFiles(root).some((file) => hasRealContent(file.name, file.content))) {
+            warn('Refusing to reset the sync key: this machine has no notes to upload, and a reset deletes the synced copy on the server. Nothing was changed. Run `sync pull` first, or add `--force` if you really want to start from empty.')
+            return 1
+          }
           if (!flags.yes) {
             if (!io.isTTY || typeof io.prompt !== 'function') {
               warn('Refusing to reset the sync key without --yes. This deletes the synced copy and uploads this machine\'s notes.')
@@ -792,17 +961,21 @@ export async function runProCommand(root, command, flags = {}, io = {}) {
         return 1
       }
       if (action === 'pull') {
-        const result = await pullSync(root, options)
+        const result = await pullSync(root, { ...options, force: Boolean(flags.force) })
         for (const note of result.notes) log(note)
         return 0
       }
       if (action === 'push') {
-        const result = await pushSync(root, options)
+        const result = await pushSync(root, { ...options, force: Boolean(flags.force) })
         for (const note of result.notes) log(note)
         return 0
       }
       if (action !== 'both') {
-        warn('Usage: sync [push|pull|key]')
+        warn('Usage: sync [push|pull|key] [--force]')
+        return 1
+      }
+      if (flags.force) {
+        warn('--force needs to know which side wins. Run `sync pull --force` to replace this machine\'s notes with the server copy, or `sync push --force` to replace the server copy with this machine\'s notes. Nothing was changed.')
         return 1
       }
       const pulled = await pullSync(root, options)
@@ -869,6 +1042,10 @@ export async function maybeAutoSync(root, mode, input = {}, options = {}) {
   } catch (error) {
     if (error?.code === 'KEY_MISMATCH') {
       warnKeyOnce(root, sessionId, options.warn)
+      return
+    }
+    if (error?.guard) {
+      warnKeyOnce(root, sessionId, options.warn, error.message, 'guardwarn')
       return
     }
     // Offline, slow, or rejected. The session keeps the notes already on disk.

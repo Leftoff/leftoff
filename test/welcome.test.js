@@ -218,7 +218,7 @@ test('welcome copy is signed by the team, makes only true claims, and never name
 test('the CLI hint is never wired into hooks or the installed script', () => {
   for (const file of ['src/hook/project-cli.js', 'src/hook/leftoff-hook.js', 'src/hook/engine.js', 'src/hook/pro.js', 'src/hook/team.js']) {
     const source = fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
-    assert.doesNotMatch(source, /tips\.js|tips\.mjs|takeTip|TIP_TEXT/, file)
+    assert.doesNotMatch(source, /tips\.js|tips\.mjs|takeTip|takeHint|TIP_TEXT/, file)
   }
 })
 

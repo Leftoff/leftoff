@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.4
+
+- Sync no longer deletes or blanks notes. `sync pull` and `sync push` stop, change nothing, and explain in plain words when the other side is empty or much smaller (under a third of the size and at least 400 characters shorter). Auto-sync does the same and warns once per session. `sync pull --force` and `sync push --force` say which side wins. Whatever is replaced is first saved under `.handoff/state/backups/` (git-ignored, newest 20 per file kept), including a copy of the server note before a push. A bare `sync --force` is refused, and `sync key reset` refuses when this machine has no notes unless `--force`.
+- Upgrade hints are smarter and quieter. They show only to a person at a terminal (never in Claude Code, Cursor, Codex and other agents, CI, hooks, `--json`, or the installed script), at most once a day, at three moments: `sync` without a key (Pro, $6/month, $60/year or $49 Founding), a repo that looks used from a second machine (Pro), and a repo with three or more recent committers (Team, $10 per seat per month). They use local git history only. `npx leftoff-ai hints off` turns them off for good in every project, `hints on` brings them back, and `LEFTOFF_NO_TIPS=1` still works. The weekly generic hint is gone.
+- The MCP docs and the AGENTS.md section that `init --mcp` writes now list all six tools, including `leftoff_search`.
+- `import` no longer drops claude-mem rows past 30 or notes past 4,000 characters. Everything comes in, split into parts of at most 4,000 characters, and `import` warns when a file is not valid JSON, rows had no text, or the import is very large.
+
+
 ## 0.9.3
 
 - Team invites in one command. `team invite` prints `npx leftoff-ai team join <code>` for a teammate. Run in their clone, that one command joins the team, gets the project key and syncs, with no recovery code to pass around. The project key travels inside the invite, encrypted with a secret only the code holds, so the server never sees it. Invites work once, expire after 7 days by default (`--expires 1h` to `30d`), count against your seats while pending, and can be revoked with `team revoke <invite-id>`. `--email` ties an invite to an address.
