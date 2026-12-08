@@ -522,7 +522,7 @@ updated .handoff/NEXT.md</span>
             <p class="eyebrow">Founding Member</p>
             <h2>Leftoff Pro, $49 once, lifetime.</h2>
             <p class="lede">Founding Member price for the first 100 members. Pro syncs your notes between your computers automatically. The CLI, the hooks, and the MCP server stay free and open source.</p>
-            <div style="margin-top:1.6rem">
+            <div class="mt-16">
 <ul class="pro-features">
             <li>Automatic sync across your computers: pull before a session, push after it, silent when offline, with an off switch.</li>
             <li>End-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them. Each project has its own key and a recovery code. Add a computer with <code>login &lt;license&gt; --recovery &lt;code&gt;</code>, and print the code again with <code>sync key show</code>. If you lose the key everywhere, <code>sync key reset</code> starts fresh from local notes and we reissue your license for free. <a href="/privacy">Privacy Policy</a>.</li>
@@ -583,7 +583,7 @@ updated .handoff/NEXT.md</span>
           <div class="reveal">
             <p class="eyebrow">Pro sync</p>
             <h2>The same notes on every computer, without committing them.</h2>
-            <div style="margin-top:1.8rem">
+            <div class="mt-18">
 <ul class="sync-list">
           <li><strong>Automatic.</strong> Once you are logged in, hooks pull your notes before a session and push after it. MCP saves sync too.</li>
           <li><strong>Quiet offline.</strong> If you have no connection, nothing errors and nothing blocks. The notes stay on disk and sync next time.</li>
@@ -593,7 +593,7 @@ updated .handoff/NEXT.md</span>
             </div>
             <p class="sync-cta"><a class="buy" href="#pro">See Founding Member</a></p>
           </div>
-          <div class="reveal" style="--d:.1s">
+          <div class="reveal d-3">
 <div class="private-block" id="private">
           <p class="eyebrow">End-to-end encrypted</p>
           <h3>Only you hold the key.</h3>
@@ -646,18 +646,18 @@ updated .handoff/NEXT.md</span>
             <h2>Every new session starts from zero.</h2>
             <p class="lede">You spend an hour settling the plan, the decision and the bug. Then the session ends, the context compacts, you jump from Claude Code to Cursor, or you sit down at your other laptop. The next session knows none of it.</p>
           </div>
-          <ul class="grid grid-3" style="list-style:none;padding:0;margin:0">
+          <ul class="grid grid-3">
             <li class="card reveal">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
               <h3>New session or compaction</h3>
               <p>Hooks load the notes when a session starts and after compaction, and remind the agent to save before it.</p>
             </li>
-            <li class="card reveal" style="--d:.08s">
+            <li class="card reveal d-2">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-4-4"/><path d="M17 17H4l4 4"/></svg></span>
               <h3>New tool</h3>
               <p>Claude Code, Cursor and Codex read the same <code>.handoff</code> files. Start in one and continue in another.</p>
             </li>
-            <li class="card reveal" style="--d:.16s">
+            <li class="card reveal d-5">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
               <h3>New machine</h3>
               <p>Commit <code>.handoff</code> and pull. Or let Pro sync the notes between your computers for you.</p>
@@ -680,14 +680,14 @@ updated .handoff/NEXT.md</span>
               <pre class="mini"><span class="dim">$</span> leftoff init
 <span class="dim">Created .handoff/…</span></pre>
             </li>
-            <li class="reveal" style="--d:.08s">
+            <li class="reveal d-2">
               <h3>Start</h3>
               <p>A new session reads what to do next, what the project is, which decisions are settled and the last few sessions. It does not get the archive, and it does not get a novel.</p>
               <pre class="mini"><span class="dim">session start hook →</span>
 NEXT · BRIEF · DECISIONS
 · recent SESSIONS</pre>
             </li>
-            <li class="reveal" style="--d:.16s">
+            <li class="reveal d-5">
               <h3>Leave</h3>
               <p>When the task is done, or before the context is compacted, the agent writes the memory back through the hooks or the MCP tools. You can also save it yourself.</p>
               <pre class="mini"><span class="dim">$</span> leftoff save --did "…" \
@@ -710,7 +710,7 @@ NEXT · BRIEF · DECISIONS
               <li><code>SESSIONS.md</code><span>The last few sessions, a handful of lines each.</span><em>8 entries</em></li>
             </ul>
           </div>
-          <div class="doc reveal" style="--d:.1s" aria-label="Example of .handoff/NEXT.md and DECISIONS.md">
+          <div class="doc reveal d-3" aria-label="Example of .handoff/NEXT.md and DECISIONS.md">
             <div class="doc-bar"><span>.handoff/NEXT.md</span><span>plain markdown</span></div>
 <pre><span class="h">## Now</span>
 
@@ -743,18 +743,18 @@ NEXT · BRIEF · DECISIONS
             <h2>Everything runs on plain files and local git.</h2>
             <p class="lede">The free CLI needs no account, no model and no network connection. Only Pro sync talks to a server.</p>
           </div>
-          <ul class="grid grid-3" style="list-style:none;padding:0;margin:0">
+          <ul class="grid grid-3">
             <li class="card reveal">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
               <h3>Saves where you left off</h3>
               <p>Four short markdown files in <code>.handoff</code>: what is next, what the repo is, what you decided, and the last few sessions. Commit them with the code.</p>
             </li>
-            <li class="card reveal" style="--d:.06s">
+            <li class="card reveal d-1">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>
               <h3>Hooks for three tools</h3>
               <p>Claude Code, Cursor and Codex load the notes when a session starts and after compaction, and ask for a note when the code changed but the notes did not. Codex runs its hooks after you trust the project and review them with <code>/hooks</code>.</p>
             </li>
-            <li class="card reveal" style="--d:.12s">
+            <li class="card reveal d-4">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg></span>
               <h3>MCP server</h3>
               <p>Six local tools: <code>leftoff_read</code>, <code>leftoff_save</code>, <code>leftoff_decision</code>, <code>leftoff_status</code>, <code>leftoff_brief</code> and <code>leftoff_search</code>. Free and opt-in. <a href="/guides/mcp-memory-server/">Read the guide</a>.</p>
@@ -764,12 +764,12 @@ NEXT · BRIEF · DECISIONS
               <h3>Switch brief</h3>
               <p><code>leftoff brief</code> prints the goal, recent decisions, what you ruled out and the next step in under about 2,500 characters. Paste it into the next tool when you hit a usage limit.</p>
             </li>
-            <li class="card reveal" style="--d:.06s">
+            <li class="card reveal d-1">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5h.01"/></svg></span>
               <h3>Freshness check</h3>
               <p><code>leftoff check</code> warns when NEXT.md is commits behind, a path in the notes is missing, a named branch is gone, or the notes are old. It warns. It never blocks.</p>
             </li>
-            <li class="card reveal" style="--d:.12s">
+            <li class="card reveal d-4">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
               <h3>Auto-capture, no model</h3>
               <p>At the end of a session, Leftoff records the files changed, the commit subjects and a test result when it can see one. The agent still writes the why. <code>"autoCapture": false</code> turns it off.</p>
@@ -779,12 +779,12 @@ NEXT · BRIEF · DECISIONS
               <h3>Conflict-safe notes</h3>
               <p>Each plan save is its own file in <code>.handoff/next/</code>, and NEXT.md is the combined view. Two sessions saving at once both keep their plan, and a conflicted NEXT.md is rebuilt for you.</p>
             </li>
-            <li class="card reveal" style="--d:.06s">
+            <li class="card reveal d-1">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
               <h3>Search</h3>
               <p><code>leftoff search</code> looks through your notes, the archive and the commits that touched them. Words, or a quoted phrase. No index, nothing uploaded.</p>
             </li>
-            <li class="card reveal" style="--d:.12s">
+            <li class="card reveal d-4">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>
               <h3>Import and export</h3>
               <p><code>leftoff import</code> brings in memory from Claude Code, Cline, Cursor rules or a claude-mem export, as a preview first. <code>leftoff export</code> writes a short block into AGENTS.md or CLAUDE.md. <a href="/guides/claude-mem-import/">Moving from claude-mem</a>.</p>
@@ -944,7 +944,7 @@ NEXT · BRIEF · DECISIONS
       <section class="sec final" id="start">
         <div class="wrap">
           <h2 class="reveal">Start in your repo.</h2>
-          <p class="lede reveal" style="margin-inline:auto">It takes about 30 seconds, and the free version is everything above except sync.</p>
+          <p class="lede reveal mx-auto">It takes about 30 seconds, and the free version is everything above except sync.</p>
           <div class="install-box reveal" data-install-tabs>
             <div class="install">
               <code id="install-command-3"><span class="prompt" aria-hidden="true">$ </span>npm i -g leftoff-ai</code>
@@ -956,7 +956,7 @@ NEXT · BRIEF · DECISIONS
             <a class="btn btn-primary" href="/install">Get started free</a>
             <a class="btn btn-ghost" href="https://github.com/Leftoff/leftoff" rel="noopener">Star on GitHub</a>
           </div>
-          <p class="hero-note" style="margin-top:1.2rem">Want your notes on every computer? <a href="#pro">Become a Founding Member</a> for $49, once.</p>
+          <p class="hero-note mt-12">Want your notes on every computer? <a href="#pro">Become a Founding Member</a> for $49, once.</p>
         </div>
       </section>
     </main>

@@ -382,3 +382,15 @@ footer p { margin: 0; max-width: 60ch; }
   #pricing .sec-head .lede { margin-top: 0.7rem; max-width: none; }
 }
 @media (min-width: 701px) { .stat span { max-width: 22rem; } }
+
+/* Replaces the inline style attributes (blocked by the CSP style-src 'self'). Same values as before. */
+.mt-16 { margin-top: 1.6rem; }
+.mt-18 { margin-top: 1.8rem; }
+ul.grid { list-style: none; padding: 0; margin: 0; }
+.mx-auto { margin-inline: auto; }
+.hero-note.mt-12 { margin-top: 1.2rem; }
+.d-1 { --d: .06s; }
+.d-2 { --d: .08s; }
+.d-3 { --d: .1s; }
+.d-4 { --d: .12s; }
+.d-5 { --d: .16s; }
