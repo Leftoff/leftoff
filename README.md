@@ -4,6 +4,8 @@
 
 [Website](https://leftoffai.com) · [GitHub](https://github.com/Leftoff/leftoff) · [npm](https://www.npmjs.com/package/leftoff-ai) · [FAQ](https://leftoffai.com/faq) · MIT licensed
 
+[![Leftoff/leftoff MCP server](https://glama.ai/mcp/servers/Leftoff/leftoff/badges/score.svg)](https://glama.ai/mcp/servers/Leftoff/leftoff)
+
 ```bash
 npx leftoff-ai init
 ```

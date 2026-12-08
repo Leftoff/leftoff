@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- The package declares its MCP registry name (`io.github.Leftoff/leftoff`) so the MCP server can be listed in the official MCP registry. No behavior change.
+
 ## 0.9.0
 
 - `npx leftoff-ai` with no arguments shows the one next step: set up, or status plus a save example. A command run from a subfolder uses the git root.
