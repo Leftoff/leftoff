@@ -11,7 +11,7 @@
     <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
     <meta name="application-name" content="Leftoff" />
     <meta name="author" content="The Leftoff team" />
-    <meta name="keywords" content="Cursor loses context, Cursor memory between chats, .cursor/rules, AGENTS.md, memory bank, Cursor project memory, Grok Build, handoff file, leftoff-ai" />
+    <meta name="keywords" content="Cursor loses context, Cursor memory between chats, .cursor/rules, AGENTS.md, memory bank, Cursor project memory, handoff file, leftoff-ai" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Leftoff" />
     <meta property="og:locale" content="en_US" />
@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta property="article:published_time" content="2026-12-04" />
-    <meta property="article:modified_time" content="2026-12-04" />
+    <meta property="article:modified_time" content="2026-12-08" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Cursor keeps losing context: how to keep project memory | Leftoff" />
@@ -75,7 +75,7 @@
       "url": "https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/",
       "mainEntityOfPage": "https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/",
       "datePublished": "2026-12-04",
-      "dateModified": "2026-12-04",
+      "dateModified": "2026-12-08",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 967,
@@ -176,7 +176,7 @@
       <p class="eyebrow">Guide</p>
       <h1>Cursor keeps losing context: how to keep project memory</h1>
       <p class="deck">Cursor forgetting things is really two problems: losing context between chats, and drifting inside a long one. Here is what actually helps for each, with and without Leftoff.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-04">December 4, 2026</time> · 5 min read</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-08">December 8, 2026</time> · 5 min read</p>
 
 <p>You tell Cursor in one chat that the billing folder is off limits until a refactor lands. In the next chat it edits the billing folder. "Cursor keeps losing context" covers two different problems, and they have different fixes: the agent forgetting things <em>between</em> chats, and the agent drifting <em>inside</em> a long one.</p>
 
@@ -219,7 +219,7 @@ with the current next steps. Keep it under 40 lines. No history.</pre>
 <h2>The same thing with Leftoff</h2>
 <p>Leftoff sets up that pattern and adds the part that is easy to forget, the nudge to write it back. From the repo root:</p>
 <pre><span class="prompt">$</span> npx leftoff-ai init</pre>
-<p>Grok Build is Cursor's new name, and the same files and hooks apply there. For Cursor it creates:</p>
+<p>For Cursor it creates:</p>
 <ul>
   <li><code>.handoff/NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code> and <code>SESSIONS.md</code>, the shared notes.</li>
   <li><code>.cursor/rules/leftoff.mdc</code>, an <code>alwaysApply: true</code> rule that tells every chat to read those four files first and update them when a task finishes.</li>
@@ -231,6 +231,8 @@ with the current next steps. Keep it under 40 lines. No history.</pre>
 <pre><span class="prompt">$</span> node .handoff/leftoff.mjs save --did "Billing refactor" --next "Move invoices to the new service"
 <span class="prompt">$</span> node .handoff/leftoff.mjs status</pre>
 <p>Files stay small on purpose: 40 lines for <code>NEXT.md</code>, 100 for <code>BRIEF.md</code>, 15 decisions and 8 sessions, with older entries folded into <code>.handoff/archive/</code>, which is never loaded. Commit <code>.handoff/</code> and the rest of the team gets the same notes. Init is safe to re-run, and a file of yours without a leftoff marker is left alone.</p>
+
+<p>If you would rather the agent read and save through tools, <code>npx leftoff-ai init --mcp</code> adds a free local MCP server with six tools to Cursor's MCP config. When you switch to another tool or a fresh chat, <code>npx leftoff-ai brief</code> prints a short handoff to paste in.</p>
 
 <h2>What it does not do</h2>
 <p>Cursor cloud agents do not run <code>sessionStart</code>. They still get the always-on rule, which tells them to read the files. Leftoff cannot force a model to write notes after a session has ended, so for a guaranteed note run <code>/leftoff</code> or <code>save</code>. And two sessions that save together each keep their plan, because every save is its own file in <code>.handoff/next/</code>. The CLI itself is free.</p>

@@ -42,7 +42,7 @@
     <main id="content" class="faq-page">
       <p class="eyebrow">Privacy</p>
       <h1>Privacy Policy</h1>
-      <p class="deck">Leftoff is the operator of this site and of Leftoff Pro. Effective December 4, 2026, updated December 6, 2026. This page describes what the software does with data. It is not a promise about tools we do not run, such as Claude Code, Cursor, Grok Build, or Stripe, beyond the fields our code actually stores.</p>
+      <p class="deck">Leftoff is the operator of this site and of Leftoff Pro. Effective December 4, 2026, updated December 8, 2026. This page describes what the software does with data. It is not a promise about tools we do not run, such as Claude Code, Cursor, or Stripe, beyond the fields our code actually stores.</p>
 
       <h2>Free CLI and local hooks</h2>
       <p>The free commands <code>init</code>, <code>status</code>, <code>save</code>, and <code>tidy</code> read and write files on your computer, inside the repository. They do not contact Leftoff. They do not include telemetry.</p>
@@ -76,7 +76,7 @@
       <p>The site and functions are hosted on Netlify. Leftoff's application code does not write IP addresses into its own records. Netlify and Stripe keep their own connection and payment logs under their policies.</p>
 
       <h2>Team</h2>
-      <p>A Team subscription stores the team id, seat count, billing interval, Stripe customer id, Stripe subscription id, status, and the member ids. An invite can store an email address if the admin supplies one. Member keys are signed the same way as a Pro key. Leftoff keeps a copy of each license key so it can be shown again. That copy is not the sync encryption key. Teammates use the recovery code from the first login. Shared notes use the same encryption as Pro sync, under the team id instead of one person's license id. Canceling or a failed payment keeps sync for 7 days, then stops it.</p>
+      <p>A Team subscription stores the team id, seat count, billing interval, Stripe customer id, Stripe subscription id, status, and the member ids. An invite can store an email address if the admin supplies one. Member keys are signed the same way as a Pro key. Leftoff keeps a copy of each license key so it can be shown again. That copy is not the sync encryption key. An invite stores the project key encrypted with a secret that only the invite code holds, and a hash used to check the join, never the code itself. The encrypted key is cleared once the invite is used. Each member's machine registers a public key so the admin can re-encrypt the project key for them when rotating it. Leftoff stores only those encrypted copies and cannot read the key or the notes. Shared notes use the same encryption as Pro sync, under the team id instead of one person's license id. Canceling or a failed payment keeps sync for 7 days, then stops it.</p>
 
       <h2>How long it is kept, and deletion</h2>
       <p>The software has no expiry timer. License records, revocation records, and synced files remain until they are deleted. <code>logout</code> removes the license file on that machine only. It does not delete the server copy.</p>

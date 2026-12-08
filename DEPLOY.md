@@ -72,8 +72,10 @@ The same webhook also handles `charge.refunded` and `charge.dispute.created`. Ad
 
 `/api/sync` and `/api/team` have two layers (the Personal plan allows two native rules per site; `/api/pro/key` moved to the app limiter only in 0.9.2 so `/api/sync` could have one):
 
-- A native Netlify code-based rule (`/api/team`: 10 requests / 60 seconds per IP + domain; `/api/sync`: 600). Netlify counts this asynchronously so that it adds no latency, and enforcement can take up to 10 seconds. Counts may also be applied per edge node. This rule is a backup. It does not reliably set `x-ratelimit-remaining`; those headers come from the app limiter.
+- A native Netlify code-based rule (`/api/team`: 120 requests / 60 seconds per IP + domain, a flood guard; `/api/sync`: 600). Netlify counts this asynchronously so that it adds no latency, and enforcement can take up to 10 seconds. Counts may also be applied per edge node. This rule is a backup. It does not reliably set `x-ratelimit-remaining`; those headers come from the app limiter.
 - An app-level fixed-window limiter in `src/lib/rate-limit.js`, stored in the `leftoff-licenses` Blobs store under `ratelimit/<bucket>/<hashed-ip>/<window>`. It uses `context.ip`, or the `x-nf-client-connection-ip` header, never `X-Forwarded-For`. Reads use strong consistency. Increments use If-Match / If-None-Match so a stale read cannot reset the counter. A Blobs outage fails open.
+
+`/api/team` app limits, in `src/lib/team-http.js`: calls without a valid Leftoff key (config, key polling, checkout, join) get 10 a minute per IP. Calls signed with a valid key (invite, members, remove, revoke, transfer, rotate, status, portal) get 60 a minute per license plus 120 a minute per IP, so setting up a team never trips the anonymous cap.
 
 `/api/pro/key` and `/api/pro/spots` use only the app limiter.
 

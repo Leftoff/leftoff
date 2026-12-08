@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta property="article:published_time" content="2026-12-07" />
-    <meta property="article:modified_time" content="2026-12-07" />
+    <meta property="article:modified_time" content="2026-12-08" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Claude Code MEMORY.md 200-line limit: what loads and what to do | Leftoff" />
@@ -75,7 +75,7 @@
       "url": "https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/",
       "mainEntityOfPage": "https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/",
       "datePublished": "2026-12-07",
-      "dateModified": "2026-12-07",
+      "dateModified": "2026-12-08",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 1214,
@@ -184,7 +184,7 @@
       <p class="eyebrow">Guide</p>
       <h1>Claude Code MEMORY.md 200-line limit: what loads and what to do</h1>
       <p class="deck">Claude Code only loads the first 200 lines or 25KB of MEMORY.md. Here is how to tell if you are past it, what to do about it, and how to keep project memory small enough that it never gets cut.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-07">December 7, 2026</time> · 6 min read</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-08">December 8, 2026</time> · 6 min read</p>
 
 <p>You told Claude Code something weeks ago, it said it would remember, and now it acts like it never heard. If your auto memory has grown, there is a simple reason: Claude Code only loads the start of <code>MEMORY.md</code>. Everything after the cutoff stays on disk, but it is not in the session.</p>
 
@@ -232,7 +232,7 @@
   <li><strong>Small on purpose.</strong> Older entries move to <code>.handoff/archive/</code>, which is never loaded into a session but stays searchable with <code>npx leftoff-ai search</code>.</li>
   <li><strong>In the repo.</strong> Commit <code>.handoff/</code> and teammates, other machines, Cursor and Codex all read the same notes. Since 0.8.0, each save writes its own plan file, so two sessions saving at once do not overwrite each other.</li>
   <li><strong>Loaded by hooks.</strong> In Claude Code, a <code>SessionStart</code> hook loads the notes at the start of a session and again after compaction, and a stop hook nudges Claude if the code changed but the notes did not.</li>
-  <li><strong>Bring your memory with you.</strong> <code>npx leftoff-ai import</code> previews what it would copy from your Claude Code memory folder into <code>BRIEF.md</code>. Add <code>--write</code> to do it, then trim it to what the project needs.</li>
+  <li><strong>Bring your memory with you.</strong> <code>npx leftoff-ai import</code> previews what it would copy from your Claude Code memory folder into <code>BRIEF.md</code>. It also reads a Cline <code>memory-bank/</code> folder and a claude-mem JSON export (<code>claude-mem-export.json</code>, or pass <code>--claude-mem &lt;file&gt;</code>). Add <code>--write</code> to do it, then trim it to what the project needs.</li>
 </ul>
 <p>Leftoff does not replace auto memory, and you can keep both. A good split is personal preferences in auto memory, rules in <code>CLAUDE.md</code>, and the project's current state in <code>.handoff/</code>.</p>
 

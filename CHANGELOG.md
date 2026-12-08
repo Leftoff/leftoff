@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.3
+
+- Team invites in one command. `team invite` prints `npx leftoff-ai team join <code>` for a teammate. Run in their clone, that one command joins the team, gets the project key and syncs, with no recovery code to pass around. The project key travels inside the invite, encrypted with a secret only the code holds, so the server never sees it. Invites work once, expire after 7 days by default (`--expires 1h` to `30d`), count against your seats while pending, and can be revoked with `team revoke <invite-id>`. `--email` ties an invite to an address.
+- `team members` lists the team and pending invites. `team remove <member>` stops that member's sync at once (they keep the notes already on their machines). `team rotate-key`, or `remove --rotate`, re-encrypts the synced notes under a new key that every remaining member picks up on their next sync. `team transfer <member>` makes someone else the admin. `doctor` checks team membership.
+- Invites need 0.9.3 on both machines and the matching server. An older CLI that runs `team join` or `team invite` is told to update with `npx leftoff-ai@latest`.
+- Server (leftoffai.com): signed `/api/team` calls (invite, members, remove, rotate) get 60 requests a minute per license, with a 120-a-minute per-IP guard. Anonymous calls keep 10 a minute per IP.
+
 ## 0.9.2
 
 - When the sync server says too many requests (HTTP 429), a typed `sync`, `sync push`, `sync pull`, or `login` waits as long as the server asks and retries quietly, up to three times. Only if that runs out does it print one plain note, and it never shows a stack trace. Hooks and the MCP server skip that sync silently and pick up after the wait. Notes on disk are never touched.
@@ -88,4 +95,4 @@
 ## 0.1.0
 
 - `init`, `status`, `save`, and `tidy` for a short project memory in `.handoff/`.
-- Claude Code `CLAUDE.md`, SessionStart, Stop, PreCompact, and `/leftoff`. Cursor / Grok Build rules, hooks, and `/leftoff`.
+- Claude Code `CLAUDE.md`, SessionStart, Stop, PreCompact, and `/leftoff`. Cursor rules, hooks, and `/leftoff`.

@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta property="article:published_time" content="2026-12-04" />
-    <meta property="article:modified_time" content="2026-12-04" />
+    <meta property="article:modified_time" content="2026-12-08" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="How to make Claude Code remember context between sessions | Leftoff" />
@@ -75,7 +75,7 @@
       "url": "https://leftoffai.com/guides/claude-code-remember-context-between-sessions/",
       "mainEntityOfPage": "https://leftoffai.com/guides/claude-code-remember-context-between-sessions/",
       "datePublished": "2026-12-04",
-      "dateModified": "2026-12-04",
+      "dateModified": "2026-12-08",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 1084,
@@ -176,7 +176,7 @@
       <p class="eyebrow">Guide</p>
       <h1>How to make Claude Code remember context between sessions</h1>
       <p class="deck">Each Claude Code session starts with a fresh context window. This guide covers what carries over, four fixes that work without any extra tool, and how Leftoff automates the same setup.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-04">December 4, 2026</time> · 5 min read</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-08">December 8, 2026</time> · 5 min read</p>
 
 <p>You close Claude Code at the end of the day, open it again in the morning, and it has no idea what you were doing. It suggests the library you already ruled out. It asks which test runner you use. That is not a bug. Each Claude Code session starts with a fresh context window, and only a few things carry over.</p>
 
@@ -244,6 +244,8 @@ When you finish a task or I say "hand off", replace the Now list in NEXT.md.</pr
 <pre><span class="prompt">$</span> node .handoff/leftoff.mjs save --did "Auth middleware" --next "Add refresh tokens"
 <span class="prompt">$</span> node .handoff/leftoff.mjs status</pre>
 <p><code>status</code> reports each file as untouched, fresh, aging or stale, and flags a file that is over its cap (40 lines for <code>NEXT.md</code>, 100 for <code>BRIEF.md</code>, 15 decisions, 8 sessions). Older entries move into <code>.handoff/archive/</code> as one line each, and that folder is not loaded. Commit <code>.handoff/</code> with the code and a teammate, or you on another machine, gets the same notes after a <code>git pull</code>.</p>
+
+<p>Two free extras help when you move between tools. <code>npx leftoff-ai brief</code> prints a short handoff (goal, recent decisions, next step, recently touched files) to paste into another tool or a fresh chat. <code>npx leftoff-ai init --mcp</code> adds a local MCP server with six tools for reading, saving and searching the notes, for Claude Code, Cursor and Codex. It runs on your machine over stdio.</p>
 
 <h2>What it does not do</h2>
 <p>Leftoff cannot make a model write notes after a session has already ended. The automatic update runs at the end of a turn where files changed, and before compaction. For a guaranteed note, run <code>/leftoff</code> or <code>save</code> yourself. Two sessions that save together each keep their plan, because every save is its own file in <code>.handoff/next/</code>. And the notes are plain markdown in the repo, so keep secrets out of them.</p>

@@ -1,10 +1,10 @@
 # Leftoff
 
-> Your AI forgets where you left off when you switch tools, machines, or sessions. Leftoff keeps shared project memory in your repo as plain markdown, for Claude Code, Cursor / Grok Build, and Codex.
+> Your AI forgets where you left off when you switch tools, machines, or sessions. Leftoff keeps shared project memory in your repo as plain markdown, for Claude Code, Cursor, and Codex.
 
 Leftoff writes a short handoff into the repo as markdown (`.handoff`: where you left off, decisions, notes). You commit it with the project, so the team and every AI tool share the same notes. It is free and open source (MIT), with no account, no background service, no model calls, and no telemetry in the free CLI. It lives in the repo, so you can read it and review it in a pull request.
 
-How each tool connects: Claude Code, Cursor / Grok Build, and Codex use hooks (SessionStart, PreCompact, Stop). Notes load at session start and after compaction, there is a reminder before compaction, and a nudge at the end of a turn if the code changed but the notes did not. Codex runs its hooks from .codex/hooks.json after you trust the project and review them with /hooks. Other tools that read AGENTS.md get a short Leftoff section in that file, which is instructions rather than hooks.
+How each tool connects: Claude Code, Cursor, and Codex use hooks (SessionStart, PreCompact, Stop). Notes load at session start and after compaction, there is a reminder before compaction, and a nudge at the end of a turn if the code changed but the notes did not. Codex runs its hooks from .codex/hooks.json after you trust the project and review them with /hooks. Other tools that read AGENTS.md get a short Leftoff section in that file, which is instructions rather than hooks.
 
 Also free and local: `leftoff brief` prints a short handoff (goal, decisions, what you ruled out, next step, recent files, git status) to paste into the next tool; `leftoff check` warns when the notes have drifted from the repo; at the end of a session Leftoff records files changed, commit subjects, and a test result with no model (`"autoCapture": false` turns it off); a GitHub Action updates the notes when a pull request merges. Pro sync is end-to-end encrypted with a recovery code.
 
@@ -19,8 +19,8 @@ Install with `npx leftoff-ai init`. The npm package is `leftoff-ai` (MIT license
 ## Docs
 
 - [Home](https://leftoffai.com/): Product overview and install
-- [Install](https://leftoffai.com/install): Copy-paste install steps for Claude Code, Cursor / Grok Build, Codex, and any MCP client, plus Pro login and adding a second machine
-- [FAQ](https://leftoffai.com/faq): How it works, files created, Claude Code and Cursor / Grok Build setup, privacy, commands, caps, and pricing
+- [Install](https://leftoffai.com/install): Copy-paste install steps for Claude Code, Cursor, Codex, and any MCP client, plus Pro login and adding a second machine
+- [FAQ](https://leftoffai.com/faq): How it works, files created, Claude Code and Cursor setup, privacy, commands, caps, and pricing
 - [npm package](https://www.npmjs.com/package/leftoff-ai): Install the CLI
 - [Full documentation for language models](https://leftoffai.com/llms-full.txt)
 
@@ -36,7 +36,7 @@ Install with `npx leftoff-ai init`. The npm package is `leftoff-ai` (MIT license
 
 ## Team
 
-Team is $10 per seat per month, or $96 per seat per year ($8 per seat per month). Seats share synced notes for the team's projects, end-to-end encrypted: each project has one key, shared by the recovery code from the first login, and Leftoff cannot read the notes. To add a teammate, the admin sends them an invite code from `team invite` and the recovery code by hand; the teammate runs `team join <invite-code>`, then `login <member-key> --recovery <code>`. Founding Member is $49 lifetime Pro for the first 100 members, with a full refund within 14 days. https://leftoffai.com/#team
+Team is $10 per seat per month, or $96 per seat per year ($8 per seat per month). Seats share synced notes for the team's projects, end-to-end encrypted, and Leftoff cannot read the notes. The admin runs `npx leftoff-ai team invite`; the teammate runs the printed `npx leftoff-ai team join <code>` in their clone and is syncing right away, with no recovery code to share. Invites work once, expire after 7 days by default, and can be revoked. Founding Member is $49 lifetime Pro for the first 100 members, with a full refund within 14 days. https://leftoffai.com/#team
 
 ## Optional
 

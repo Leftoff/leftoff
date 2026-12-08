@@ -1,7 +1,7 @@
 {
   "name": "Leftoff",
   "short_name": "Leftoff",
-  "description": "Shared project memory in the repo for Claude Code, Cursor / Grok Build, and other agent tools.",
+  "description": "Shared project memory in the repo for Claude Code, Cursor, and other agent tools.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#e7e1d6",

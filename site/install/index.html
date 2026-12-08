@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Install Leftoff: Claude Code, Cursor, Codex and MCP</title>
-    <meta name="description" content="Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor / Grok Build, Codex and any MCP client, plus Pro login and adding a second machine." />
+    <meta name="description" content="Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor, Codex and any MCP client, plus Pro login and adding a second machine." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/install" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
@@ -16,7 +16,7 @@
     <meta property="og:site_name" content="Leftoff" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Install Leftoff: Claude Code, Cursor, Codex and MCP" />
-    <meta property="og:description" content="Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor / Grok Build, Codex and any MCP client, plus Pro login and adding a second machine." />
+    <meta property="og:description" content="Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor, Codex and any MCP client, plus Pro login and adding a second machine." />
     <meta property="og:url" content="https://leftoffai.com/install" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -25,7 +25,7 @@
     <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Install Leftoff: Claude Code, Cursor, Codex and MCP" />
-    <meta name="twitter:description" content="Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor / Grok Build, Codex and any MCP client, plus Pro login and adding a second machine." />
+    <meta name="twitter:description" content="Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor, Codex and any MCP client, plus Pro login and adding a second machine." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta name="theme-color" content="#e7e1d6" />
@@ -46,7 +46,7 @@
       "@id": "https://leftoffai.com/install#webpage",
       "url": "https://leftoffai.com/install",
       "name": "Install Leftoff: Claude Code, Cursor, Codex and MCP",
-      "description": "Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor / Grok Build, Codex and any MCP client, plus Pro login and adding a second machine.",
+      "description": "Install Leftoff with one npx command. Copy-paste steps for Claude Code, Cursor, Codex and any MCP client, plus Pro login and adding a second machine.",
       "isPartOf": {
         "@id": "https://leftoffai.com/#website"
       },
@@ -172,7 +172,7 @@
         <button type="button" data-copy data-target="ic1" aria-label="Copy the init command">Copy</button>
       </div>
       <p class="star-ask">Worked? A star on GitHub helps other developers find Leftoff. <a class="star-link" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star Leftoff on GitHub</a></p>
-      <p>Init creates the <code>.handoff</code> folder with <code>NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code>, and <code>SESSIONS.md</code>. It also wires Claude Code, Cursor / Grok Build, and Codex hooks and adds a short Leftoff section to <code>AGENTS.md</code> for Codex. It is safe to re-run, and it never overwrites notes you already edited.</p>
+      <p>Init creates the <code>.handoff</code> folder with <code>NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code>, and <code>SESSIONS.md</code>. It also wires Claude Code, Cursor, and Codex hooks and adds a short Leftoff section to <code>AGENTS.md</code> for Codex. It is safe to re-run, and it never overwrites notes you already edited.</p>
       <p>Not sure what to run? <code>npx leftoff-ai</code> with no arguments tells you the one next step. In a new folder that is init. After that it prints status and a save example. A command typed in a subfolder uses the git root. <code>npx leftoff-ai doctor</code> checks Node, git, the hooks, MCP config, Codex trust, and the license, and prints the exact fix. <code>doctor --fix</code> updates scripts that an upgrade left behind. A mistyped command gets a suggestion, and <code>NO_COLOR</code> turns color off.</p>
       <p>Then commit the <code>.handoff</code> folder so your team and every tool share it. To check the setup:</p>
       <div class="install">
@@ -216,8 +216,8 @@
         <button type="button" data-copy data-target="ic3" aria-label="Copy the plugin commands">Copy</button>
       </div>
 
-      <h2>Cursor / Grok Build</h2>
-      <p>The same <code>npx leftoff-ai init</code> adds a Cursor rule, hooks, and a <code>/leftoff</code> command. A new chat is told to read the <code>.handoff</code> files first, and the hooks remind you when the notes are stale. Grok Build uses the same <code>.cursor</code> files.</p>
+      <h2>Cursor</h2>
+      <p>The same <code>npx leftoff-ai init</code> adds a Cursor rule, hooks, and a <code>/leftoff</code> command. A new chat is told to read the <code>.handoff</code> files first, and the hooks remind you when the notes are stale.</p>
 
       <h2>Codex</h2>
       <p>Init adds a Leftoff section to <code>AGENTS.md</code>, which Codex reads at the start of a session. It tells the agent to read the notes first and update them when a task finishes. Init also writes <code>.codex/hooks.json</code> with SessionStart, PreCompact, and Stop, the same hooks Claude Code gets.</p>
@@ -286,7 +286,7 @@ args = [".handoff/leftoff.mjs", "mcp"]</code>
       <p>After login, a session pulls your notes at the start and pushes when they change. Turn that off with <code>npx leftoff-ai sync auto off</code>. If you lose the key on every machine, <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes. More in the <a href="/faq">FAQ</a>.</p>
 
       <h2>Teams</h2>
-      <p>Everyone on a team installs the same way. Share the recovery code from the first login, and each person runs <code>login &lt;their-license-key&gt; --recovery &lt;code&gt;</code>. See <a href="/#team">Team plans</a>.</p>
+      <p>Everyone on a team installs the same way. The team admin runs <code>npx leftoff-ai team invite</code> and sends the teammate the command it prints. The teammate runs <code>npx leftoff-ai team join &lt;code&gt;</code> in their clone, and that one command joins the team and syncs, with no recovery code to share. See <a href="/#team">Team plans</a>.</p>
 
       <h3>Weekly digest in your own Slack</h3>
       <p>The <code>digest</code> command is free. It prints what moved, what was decided, what is open, and what is next, straight from the repo, and you can run it any time with <code>npx leftoff-ai digest</code> or <code>digest --daily</code>. <strong>Automatic delivery to Slack or email needs an active Team license.</strong> Without one, the scheduled workflow prints the digest in the job log and sends nothing. To set up the scheduled workflow:</p>

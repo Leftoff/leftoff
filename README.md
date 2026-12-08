@@ -1,6 +1,6 @@
 # leftoff
 
-**Shared project memory in the repo — where we left off, for the whole team.** Works with Claude Code, Cursor / Grok Build, Codex, and any agent tool that reads `AGENTS.md`.
+**Shared project memory in the repo — where we left off, for the whole team.** Works with Claude Code, Cursor, Codex, and any agent tool that reads `AGENTS.md`.
 
 [Website](https://leftoffai.com) · [GitHub](https://github.com/Leftoff/leftoff) · [npm](https://www.npmjs.com/package/leftoff-ai) · [FAQ](https://leftoffai.com/faq) · MIT licensed
 
@@ -10,9 +10,9 @@
 npx leftoff-ai init
 ```
 
-Leftoff is shared project memory that lives in the repo. You commit the handoff with the code, so the whole team has the same notes. The same files work in Claude Code, Cursor / Grok Build, Codex, and other tools that read `AGENTS.md`. It is a clear record of where you left off.
+Leftoff is shared project memory that lives in the repo. You commit the handoff with the code, so the whole team has the same notes. The same files work in Claude Code, Cursor, Codex, and other tools that read `AGENTS.md`. It is a clear record of where you left off.
 
-Claude Code's auto memory is private to your machine and to Claude. Leftoff's handoff lives in the repo, is shared through git, and works across tools. They can be used together. Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and `/leftoff` command work the same as in Cursor.
+Claude Code's auto memory is private to your machine and to Claude. Leftoff's handoff lives in the repo, is shared through git, and works across tools. They can be used together.
 
 No account. No API key. No network. After `init`, it works offline on macOS, Linux, and Windows.
 
@@ -32,7 +32,7 @@ From a checkout, before or instead of the registry copy:
 node bin/leftoff.js init
 ```
 
-Commit the `.handoff` markdown. Open the repo in Claude Code or Cursor / Grok Build. The next session reads `NEXT.md` first.
+Commit the `.handoff` markdown. Open the repo in Claude Code or Cursor. The next session reads `NEXT.md` first.
 
 When you are done, either tell the agent to hand off, run `/leftoff`, or save it yourself:
 
@@ -52,7 +52,7 @@ created   .handoff/DECISIONS.md
 created   .handoff/SESSIONS.md
 created   .handoff/NEXT.md
 wired     CLAUDE.md, SessionStart, Stop, PreCompact, and /leftoff
-wired     Cursor / Grok Build rule, hooks, and /leftoff
+wired     Cursor rule, hooks, and /leftoff
 
 $ npx leftoff-ai save --did "Auth middleware" --next "Add refresh tokens"
 saved     .handoff/SESSIONS.md
@@ -65,7 +65,7 @@ SESSIONS.md    1 entry      fresh · just now
 Overall  fresh
 ```
 
-Open the repo in Claude Code, Cursor / Grok Build, or another agent. It should know the next step is refresh tokens, from the notes in the repo.
+Open the repo in Claude Code, Cursor, or another agent. It should know the next step is refresh tokens, from the notes in the repo.
 
 ## What init creates
 
@@ -111,11 +111,9 @@ AGENTS.md             a marked section for Codex and similar tools
 
 The hook scripts are `.mjs` files under `.handoff/hooks`, so they run with `node` even when the repo itself is CommonJS. They do not import the package and do not need a network.
 
-Cursor / Grok Build can also load `.claude/settings.json` when third-party config import is on. The hooks claim a per-session lock, so a double fire does not inject the memory twice or nag twice.
+Cursor can also load `.claude/settings.json` when third-party config import is on. The hooks claim a per-session lock, so a double fire does not inject the memory twice or nag twice.
 
-## How Cursor / Grok Build picks it up
-
-Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and `/leftoff` command work the same as in Cursor.
+## How Cursor picks it up
 
 `.cursor/rules/leftoff.mdc` is `alwaysApply: true`, so every chat is told to read the four memory files before exploring the repo, and to update them when a task finishes or you say to hand off.
 
@@ -298,7 +296,7 @@ Turn the automatic nudge off in `.handoff/config.json` if you only want the expl
 ## What this does not do
 
 - Neither tool can make the model write files after the session has already ended. The automatic update runs at the end of a turn where files changed, and again before compaction. If you want a guaranteed note, run `/leftoff` or `node .handoff/leftoff.mjs save`.
-- Cursor / Grok Build's `sessionStart` hook does not run for cloud agents, and on some desktop surfaces its `additional_context` is dropped. The always-on rule and the snapshot cover those cases.
+- Cursor's `sessionStart` hook does not run for cloud agents, and on some desktop surfaces its `additional_context` is dropped. The always-on rule and the snapshot cover those cases.
 - Two sessions that save a plan each get their own file in `.handoff/next/`. The NEXT view is the union of those files, newest first, with duplicate lines dropped. A git merge can take both new files. If `NEXT.md` itself conflicts, the next `brief`, `status`, or session start rebuilds it from those files. Pro sync still keeps the newer copy of a whole file when two machines edit the same bytes, and saves the other under `.handoff/conflicts/`. Session and decision entries that do not overlap are combined.
 - Memory is plain markdown in the repo. Do not put secrets in it. Anything you commit, the next clone gets.
 
@@ -346,7 +344,20 @@ npx leftoff-ai sync auto on
 
 A license key is a payload and an HMAC signature. Older keys have a third part. That part is ignored for encryption. The server checks the signature and never receives the sync key. Production keys are issued by a signed Stripe webhook after checkout and shown on the thanks page. For a local key, set `LEFTOFF_LICENSE_SECRET` and run `node scripts/dev-license.mjs`. Point the CLI at a dev API with `LEFTOFF_SYNC_URL` or `"syncUrl"` in `.handoff/config.json`. The default API is `https://leftoffai.com/api/sync`.
 
-A team shares one recovery code. To add a teammate, the admin runs `team invite` for an invite code and `sync key show` for the recovery code, and sends both to the teammate by hand. The teammate runs `team join <invite-code>`, which prints their member key, then `login <member-key> --recovery <recovery-code>`. Two members who each create their own key do not overwrite each other's notes.
+### Team
+
+```bash
+npx leftoff-ai team invite --email dev@example.com   # prints: npx leftoff-ai team join lo1.…
+npx leftoff-ai team join <code>                        # teammate, inside their clone
+npx leftoff-ai team members
+npx leftoff-ai team remove dev@example.com --rotate
+```
+
+An invite code carries a one-time secret. The admin's machine uses it to encrypt the project key and uploads only that encrypted blob and a hash of a join proof. The teammate's machine decrypts the key locally, so the server never sees the key. Invites are single use, expire after 7 days by default (`--expires 1h` to `30d`), count against the Stripe seat quantity while pending, and can be revoked with `team revoke <invite-id>`. `--email` binds an invite to an address. That is a check on the join, not identity proof: the code is the secret.
+
+`team remove` stops that member's sync at once. They keep the notes already on their machines. `team rotate-key` (or `remove --rotate`) makes a new project key, seals it to each remaining member's X25519 public key, and re-uploads the notes under it. Members pick it up on their next sync. `team transfer <member>` makes someone else the admin. `doctor` checks team membership when a team key is saved. A recovery code still adds your own other machines.
+
+Invites need Leftoff 0.9.3 or later on both machines. An older CLI is told to update with `npx leftoff-ai@latest`.
 
 Deploying the API means deploying this repository to the Netlify site, not the npm package. The static zip of the landing page does not include the functions. Set `LEFTOFF_LICENSE_SECRET` and `STRIPE_WEBHOOK_SECRET` in the Netlify UI. Leave `LEFTOFF_DEV_KEYS` unset on that site. The webhook secret is the `whsec_...` value for `https://leftoffai.com/api/stripe/webhook`.
 

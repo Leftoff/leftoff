@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta property="article:published_time" content="2026-12-04" />
-    <meta property="article:modified_time" content="2026-12-04" />
+    <meta property="article:modified_time" content="2026-12-08" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="What happens when Claude Code compacts, and how to keep your place | Leftoff" />
@@ -75,7 +75,7 @@
       "url": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/",
       "mainEntityOfPage": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/",
       "datePublished": "2026-12-04",
-      "dateModified": "2026-12-04",
+      "dateModified": "2026-12-08",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 923,
@@ -176,7 +176,7 @@
       <p class="eyebrow">Guide</p>
       <h1>What happens when Claude Code compacts, and how to keep your place</h1>
       <p class="deck">Compaction replaces a long conversation with a summary. Everything on disk comes back; anything that lived only in the chat may not. Here is what survives, and how to keep your plan through it.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-04">December 4, 2026</time> · 5 min read</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-08">December 8, 2026</time> · 5 min read</p>
 
 <p>You are two hours into a refactor when Claude Code compacts the conversation. The next reply is a little off. It re-reads a file it already understood, or proposes something you rejected an hour ago. Compaction is working as designed, but it is lossy. Knowing exactly what comes through it lets you keep your place.</p>
 
@@ -243,7 +243,7 @@
 <pre><span class="prompt">$</span> node .handoff/leftoff.mjs status
 <span class="prompt">$</span> node .handoff/leftoff.mjs save --did "Auth middleware" --next "Add refresh tokens"</pre>
 <p>If you do not want the automatic nudge, set <code>"compactNudge": false</code> in <code>.handoff/config.json</code>. Leftoff will not overwrite that file once it exists.</p>
-<p>Cursor / Grok Build has compaction too. Its <code>preCompact</code> hook cannot block it, so Leftoff only tells you when the notes are stale, and you ask the agent to update <code>NEXT.md</code>.</p>
+<p>Cursor has compaction too. Its <code>preCompact</code> hook cannot block it, so Leftoff only tells you when the notes are stale, and you ask the agent to update <code>NEXT.md</code>.</p>
 
 <h2>What it does not do</h2>
 <p>The update is only as good as the model's summary of its own work, and Leftoff cannot write notes after a session is over. For a guaranteed note before a risky compaction, run <code>/leftoff</code> or <code>save</code> yourself. The CLI is free.</p>

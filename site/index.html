@@ -11,7 +11,7 @@
     <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
     <meta name="application-name" content="Leftoff" />
     <meta name="author" content="Leftoff" />
-    <meta name="keywords" content="shared project memory, Claude Code memory, Cursor memory, Codex memory, AGENTS.md, MCP server, Grok Build, in-repo handoff, AI coding context handoff, leftoff-ai" />
+    <meta name="keywords" content="shared project memory, Claude Code memory, Cursor memory, Codex memory, AGENTS.md, MCP server, in-repo handoff, AI coding context handoff, leftoff-ai" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Leftoff" />
     <meta property="og:locale" content="en_US" />
@@ -46,7 +46,7 @@
       "@type": "VideoObject",
       "@id": "https://leftoffai.com/#demo-video",
       "name": "Leftoff in 28 seconds",
-      "description": "A short walkthrough of Leftoff. Init writes a handoff into the repo, a session ends with the plan in NEXT.md, and Claude Code, Cursor / Grok Build, and other agents pick up where the team left off.",
+      "description": "A short walkthrough of Leftoff. Init writes a handoff into the repo, a session ends with the plan in NEXT.md, and Claude Code, Cursor, and other agents pick up where the team left off.",
       "thumbnailUrl": [
         "https://leftoffai.com/media/leftoff-demo-poster.jpg",
         "https://leftoffai.com/media/leftoff-demo-poster.webp"
@@ -106,7 +106,7 @@
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "0.9.0",
+      "softwareVersion": "0.9.3",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -140,8 +140,8 @@
       ],
       "featureList": [
         "Shared project memory as plain markdown in the repo (.handoff: NEXT, BRIEF, DECISIONS, SESSIONS)",
-        "One memory for Claude Code, Cursor / Grok Build and Codex",
-        "Hooks for Claude Code, Cursor / Grok Build and Codex (SessionStart, PreCompact, Stop) load the notes at session start and after compaction, and nudge when code changed but the notes did not",
+        "One memory for Claude Code, Cursor and Codex",
+        "Hooks for Claude Code, Cursor and Codex (SessionStart, PreCompact, Stop) load the notes at session start and after compaction, and nudge when code changed but the notes did not",
         "AGENTS.md section for Codex and other tools",
         "Local MCP server (leftoff_read, leftoff_save, leftoff_decision, leftoff_status, leftoff_brief, leftoff_search), free",
         "Switch brief: leftoff brief prints a short handoff to paste into the next tool",
@@ -188,7 +188,7 @@
           "name": "What is Leftoff?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Leftoff is shared project memory that lives in your repository as plain markdown. You commit it with the code, so the whole team has the same notes: where you left off, what you decided, and what is next. Claude Code, Cursor / Grok Build, and Codex read and update those files, so switching tools, machines, or sessions does not reset the context."
+            "text": "Leftoff is shared project memory that lives in your repository as plain markdown. You commit it with the code, so the whole team has the same notes: where you left off, what you decided, and what is next. Claude Code, Cursor, and Codex read and update those files, so switching tools, machines, or sessions does not reset the context."
           }
         },
         {
@@ -212,15 +212,7 @@
           "name": "How does Cursor memory work?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "npx leftoff-ai init adds a Cursor rule and hooks. A new chat is told to read the .handoff files before exploring the repo. When the work finishes, or when you run /leftoff, the agent writes the notes back so the next session keeps your context. Cursor / Grok Build uses those same .cursor files."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Does it work with Grok Build?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and /leftoff command work the same as in Cursor."
+            "text": "npx leftoff-ai init adds a Cursor rule and hooks. A new chat is told to read the .handoff files before exploring the repo. When the work finishes, or when you run /leftoff, the agent writes the notes back so the next session keeps your context."
           }
         },
         {
@@ -357,7 +349,15 @@
           "name": "What does the Team plan cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login. To add a teammate, the admin sends them an invite code from team invite and the recovery code by hand. The teammate runs team join with the invite code, then login with their member key and --recovery <code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest."
+            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. The admin runs npx leftoff-ai team invite and sends the teammate the command it prints. The teammate runs npx leftoff-ai team join <code> inside their clone of the repo, and that one command joins the team, gets the project key and syncs. The key is inside the invite, encrypted with a secret that only the invite code holds, so Leftoff cannot read the key or the notes. Each invite works once, expires after 7 days (or what the admin sets, up to 30 days), counts against your seats until it is used, and can be revoked with team revoke. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens when I remove someone from Team?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run npx leftoff-ai team remove <their email or ID>. Their machines are refused by sync right away. They keep the notes that were already on their computers. Leftoff can't delete files on someone else's machine, and the notes are also in your git history. Add --rotate (or run npx leftoff-ai team rotate-key later) to re-encrypt the synced notes under a new key. Everyone still on the team picks up the new key automatically on their next sync. The removed person never gets it, so notes written from then on are unreadable to them. Lower your seat count in team portal if you want to pay for fewer seats."
           }
         },
         {
@@ -583,11 +583,11 @@
         <h2 id="works-heading">One memory for Claude Code, Cursor, and Codex.</h2>
         <ul class="badges">
           <li>Claude Code</li>
-          <li>Cursor / Grok Build</li>
+          <li>Cursor</li>
           <li>Codex</li>
           <li>any tool that reads AGENTS.md</li>
         </ul>
-        <p class="works-note"><strong>Claude Code, Cursor / Grok Build, and Codex</strong> all use hooks. Notes load at the start of a session and after compaction. There is a reminder before compaction, and a nudge at the end of a turn if the code changed but the notes did not.</p>
+        <p class="works-note"><strong>Claude Code, Cursor, and Codex</strong> all use hooks. Notes load at the start of a session and after compaction. There is a reminder before compaction, and a nudge at the end of a turn if the code changed but the notes did not.</p>
         <p class="works-note"><strong>Codex</strong> gets the same three hooks in <code>.codex/hooks.json</code>. Codex runs them after you trust the project and review them with <code>/hooks</code>. <strong>Other AGENTS.md tools</strong> get a short Leftoff section in <code>AGENTS.md</code> that tells the agent to read and update the notes. That is instructions, not hooks.</p>
         <p class="works-note"><strong>Any of the three</strong> can also use the <a href="#mcp">MCP server</a> to read and save the notes through tools.</p>
       </section>
@@ -641,11 +641,11 @@
             </button>
           </div>
           <figcaption id="demo-caption">
-            28 seconds: <code>npx leftoff-ai init</code> writes a short handoff into the repo. A session ends with the plan in NEXT.md. Claude Code, Cursor / Grok Build, and other agents pick up where the team left off.
+            28 seconds: <code>npx leftoff-ai init</code> writes a short handoff into the repo. A session ends with the plan in NEXT.md. Claude Code, Cursor, and other agents pick up where the team left off.
           </figcaption>
         </figure>
         <p class="demo-transcript" id="demo-transcript">
-          Transcript: <code>npx leftoff-ai init</code> writes a short handoff into the repo. Plain markdown: BRIEF, DECISIONS, SESSIONS, NEXT. A session ends with the plan in NEXT.md. Claude Code, Cursor / Grok Build, and other agents read the same files.
+          Transcript: <code>npx leftoff-ai init</code> writes a short handoff into the repo. Plain markdown: BRIEF, DECISIONS, SESSIONS, NEXT. A session ends with the plan in NEXT.md. Claude Code, Cursor, and other agents read the same files.
         </p>
         </div>
 
@@ -699,7 +699,7 @@
           </li>
           <li>
             <h3>Hooks for three tools</h3>
-            <p>Claude Code, Cursor / Grok Build, and Codex load the notes when a session starts and after compaction, and ask for a note when the code changed but the notes did not. Codex runs its hooks after you trust the project and review them with <code>/hooks</code>.</p>
+            <p>Claude Code, Cursor, and Codex load the notes when a session starts and after compaction, and ask for a note when the code changed but the notes did not. Codex runs its hooks after you trust the project and review them with <code>/hooks</code>.</p>
           </li>
           <li>
             <h3>MCP server</h3>
@@ -834,7 +834,9 @@
 
       <section class="why" id="whats-new">
         <p class="eyebrow">What's new</p>
-        <h2>What's new in 0.9.0</h2>
+        <h2>What's new in 0.9.3</h2>
+        <p class="why-intro">Team invites take one command. <code>npx leftoff-ai team invite</code> prints a code, and your teammate runs <code>npx leftoff-ai team join &lt;code&gt;</code> in their clone. They are syncing the same notes right away, with no recovery code to pass around. <code>team members</code> shows who is on the team and <code>team remove</code> takes someone off. Invites work once, expire after 7 days, and can be revoked.</p>
+        <h3>What's new in 0.9.0</h3>
         <p class="why-intro">Not sure what to run? <code>npx leftoff-ai</code> with no arguments tells you the one next step. <code>npx leftoff-ai doctor</code> checks Node, git, hooks, MCP config, Codex trust, and your license, and prints the exact fix. <code>doctor --fix</code> repairs scripts an upgrade left behind. Typos get a suggestion, and errors say how to fix them. <code>init --digest</code> prints the exact <code>gh secret set</code> commands, and can store your Slack webhook and send a test.</p>
         <h3>What's new in 0.8.0</h3>
         <p class="why-intro">Leftoff 0.8.0 keeps two sessions from erasing each other's plan. Search looks through your notes and the commits that touched them. You can bring in memory you already have from Claude Code, Cline, or Cursor, and write a short block back into AGENTS.md or CLAUDE.md. Teams can print a weekly digest in the repo and post it to their own Slack. The notes stay in the repo. Leftoff's servers only see the license key, not the digest.</p>
@@ -861,7 +863,7 @@
         <p class="faq-intro">Short answers below. The <a href="/faq">FAQ</a> has setup detail, every file init creates, and the caps.</p>
         <details>
           <summary>What is Leftoff?</summary>
-          <p>Leftoff is shared project memory that lives in your repository as plain markdown. You commit it with the code, so the whole team has the same notes: where you left off, what you decided, and what is next. Claude Code, Cursor / Grok Build, and Codex read and update those files, so switching tools, machines, or sessions does not reset the context.</p>
+          <p>Leftoff is shared project memory that lives in your repository as plain markdown. You commit it with the code, so the whole team has the same notes: where you left off, what you decided, and what is next. Claude Code, Cursor, and Codex read and update those files, so switching tools, machines, or sessions does not reset the context.</p>
         </details>
         <details>
           <summary>Claude Code, Cursor, and Codex already have memory. Why use Leftoff?</summary>
@@ -873,11 +875,7 @@
         </details>
         <details>
           <summary>How does Cursor memory work?</summary>
-          <p><code>npx leftoff-ai init</code> adds a Cursor rule and hooks. A new chat is told to read the .handoff files before exploring the repo. When the work finishes, or when you run <code>/leftoff</code>, the agent writes the notes back so the next session keeps your context. Cursor / Grok Build uses those same .cursor files.</p>
-        </details>
-        <details>
-          <summary>Does it work with Grok Build?</summary>
-          <p>Grok Build is Cursor's new name after the SpaceX merger. Leftoff's Cursor rules, hooks, and <code>/leftoff</code> command work the same as in Cursor.</p>
+          <p><code>npx leftoff-ai init</code> adds a Cursor rule and hooks. A new chat is told to read the .handoff files before exploring the repo. When the work finishes, or when you run <code>/leftoff</code>, the agent writes the notes back so the next session keeps your context.</p>
         </details>
         <details>
           <summary>Does it work with Codex?</summary>
@@ -946,7 +944,11 @@
         </details>
         <details>
           <summary>What does the Team plan cost?</summary>
-          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login. To add a teammate, the admin sends them an invite code from <code>team invite</code> and the recovery code by hand. The teammate runs <code>team join &lt;invite-code&gt;</code>, then <code>login</code> with their member key and <code>--recovery &lt;code&gt;</code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest.</p>
+          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. The admin runs <code>npx leftoff-ai team invite</code> and sends the teammate the command it prints. The teammate runs <code>npx leftoff-ai team join &lt;code&gt;</code> inside their clone of the repo, and that one command joins the team, gets the project key and syncs. The key is inside the invite, encrypted with a secret that only the invite code holds, so Leftoff cannot read the key or the notes. Each invite works once, expires after 7 days (or what the admin sets, up to 30 days), counts against your seats until it is used, and can be revoked with <code>team revoke</code>. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest.</p>
+        </details>
+        <details>
+          <summary>What happens when I remove someone from Team?</summary>
+          <p>Run <code>npx leftoff-ai team remove &lt;their email or ID&gt;</code>. Their machines are refused by sync right away. They keep the notes that were already on their computers. Leftoff can't delete files on someone else's machine, and the notes are also in your git history. Add <code>--rotate</code> (or run <code>npx leftoff-ai team rotate-key</code> later) to re-encrypt the synced notes under a new key. Everyone still on the team picks up the new key automatically on their next sync. The removed person never gets it, so notes written from then on are unreadable to them. Lower your seat count in <code>team portal</code> if you want to pay for fewer seats.</p>
         </details>
         <details>
           <summary>Can I get a refund on Leftoff Pro?</summary>
@@ -1018,7 +1020,7 @@
         <div>
           <p class="eyebrow">Team</p>
           <h2>Shared sync for a team.</h2>
-          <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Every seat syncs the same project notes, end-to-end encrypted: each project has one key, shared with teammates by the recovery code from the first login, and Leftoff cannot read the notes. To add a teammate, you send them an invite code and the recovery code by hand. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
+          <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Invite a teammate with one command: <code>npx leftoff-ai team invite</code> prints a code, and they run <code>npx leftoff-ai team join &lt;code&gt;</code> in their clone. They are syncing the same project notes right away, with no recovery code to pass around. Notes stay end-to-end encrypted: the project key travels inside the invite, wrapped so Leftoff's server cannot read it. Invites work once, expire after 7 days, and can be revoked. See who is on the team with <code>team members</code> and remove someone with <code>team remove</code>. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
         </div>
         <div class="team-card" data-team-widget>
           <div class="team-toggle" role="group" aria-label="Billing period">

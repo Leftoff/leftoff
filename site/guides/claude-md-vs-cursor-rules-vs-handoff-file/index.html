@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta property="article:published_time" content="2026-12-04" />
-    <meta property="article:modified_time" content="2026-12-04" />
+    <meta property="article:modified_time" content="2026-12-08" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="CLAUDE.md vs .cursor/rules vs AGENTS.md vs a handoff file | Leftoff" />
@@ -75,7 +75,7 @@
       "url": "https://leftoffai.com/guides/claude-md-vs-cursor-rules-vs-handoff-file/",
       "mainEntityOfPage": "https://leftoffai.com/guides/claude-md-vs-cursor-rules-vs-handoff-file/",
       "datePublished": "2026-12-04",
-      "dateModified": "2026-12-04",
+      "dateModified": "2026-12-08",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 941,
@@ -176,7 +176,7 @@
       <p class="eyebrow">Guide</p>
       <h1>CLAUDE.md vs .cursor/rules vs AGENTS.md vs a handoff file</h1>
       <p class="deck">Instruction files tell an agent how your project works. A handoff file tells it where you left off. Here is how to tell them apart and how to lay them out for a team that uses more than one tool.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-04">December 4, 2026</time> · 5 min read</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-08">December 8, 2026</time> · 5 min read</p>
 
 <p>A repo that uses both Claude Code and Cursor tends to collect instruction files: <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>.cursor/rules/</code>, sometimes a <code>NOTES.md</code> or <code>HANDOFF.md</code> too. Each has a different reader and a different lifespan. Put the wrong thing in the wrong file and it either goes stale or never gets loaded.</p>
 
@@ -233,7 +233,7 @@
 
 <h2>Where Leftoff fits</h2>
 <p>Leftoff covers the last row and the wiring for it. <code>npx leftoff-ai init</code> creates <code>.handoff/NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code> and <code>SESSIONS.md</code>. It then connects them to both tools: a marked section appended to <code>CLAUDE.md</code>, an always-on <code>.cursor/rules/leftoff.mdc</code>, hooks in <code>.claude/settings.json</code> and <code>.cursor/hooks.json</code>, and a <code>/leftoff</code> command for each.</p>
-<p>It does not take over your instruction files. Only the blocks between <code>leftoff</code> markers are Leftoff's; everything outside them is kept, and re-running <code>init</code> refreshes just those blocks. If a file it would have created already exists without a marker, it leaves that file alone and says so. It does not create an <code>AGENTS.md</code>, so keep yours as it is.</p>
+<p>It does not take over your instruction files. Only the blocks between <code>leftoff</code> markers are Leftoff's; everything outside them is kept, and re-running <code>init</code> refreshes just those blocks. If a file it would have created already exists without a marker, it leaves that file alone and says so. <code>init</code> also adds a marked Leftoff section to <code>AGENTS.md</code>, creating the file if it doesn't exist, so Codex and other tools that read <code>AGENTS.md</code> get the same instructions. Your own text outside the markers is kept.</p>
 <p>With the notes in the repo, a teammate in Cursor and a teammate in Claude Code read the same <code>NEXT.md</code>. Check how current it is with:</p>
 <pre><span class="prompt">$</span> node .handoff/leftoff.mjs status</pre>
 <p class="fine">The CLI is free. If a team wants shared encrypted sync, Team is $10 per seat per month or $96 per seat per year; the <a href="/faq">FAQ</a> has the details.</p>

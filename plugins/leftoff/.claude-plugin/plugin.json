@@ -17,8 +17,7 @@
     "handoff",
     "shared-memory",
     "claude-code",
-    "cursor",
-    "grok-build"
+    "cursor"
   ],
   "supportUrl": "https://leftoffai.com/faq",
   "documentationUrl": "https://leftoffai.com/faq",

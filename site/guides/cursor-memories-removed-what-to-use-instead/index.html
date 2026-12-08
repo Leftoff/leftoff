@@ -11,7 +11,7 @@
     <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
     <meta name="application-name" content="Leftoff" />
     <meta name="author" content="The Leftoff team" />
-    <meta name="keywords" content="Cursor Memories removed, Cursor memories gone, Export memories, Cursor 2.1 memories, .cursor/rules, AGENTS.md, Cursor project memory, Grok Build, leftoff-ai" />
+    <meta name="keywords" content="Cursor Memories removed, Cursor memories gone, Export memories, Cursor 2.1 memories, .cursor/rules, AGENTS.md, Cursor project memory, leftoff-ai" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Leftoff" />
     <meta property="og:locale" content="en_US" />
@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta property="article:published_time" content="2026-12-07" />
-    <meta property="article:modified_time" content="2026-12-07" />
+    <meta property="article:modified_time" content="2026-12-08" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Cursor removed Memories: what to use instead | Leftoff" />
@@ -75,7 +75,7 @@
       "url": "https://leftoffai.com/guides/cursor-memories-removed-what-to-use-instead/",
       "mainEntityOfPage": "https://leftoffai.com/guides/cursor-memories-removed-what-to-use-instead/",
       "datePublished": "2026-12-07",
-      "dateModified": "2026-12-07",
+      "dateModified": "2026-12-08",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 1226,
@@ -184,7 +184,7 @@
       <p class="eyebrow">Guide</p>
       <h1>Cursor removed Memories: what to use instead</h1>
       <p class="deck">Cursor Memories saved facts from your chats. It was removed starting with version 2.1. Here is how to export what you had, what still carries context between chats, and where a small file in the repo fits.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-07">December 7, 2026</time> · 5 min read</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-08">December 8, 2026</time> · 5 min read</p>
 
 <p>You open Cursor, start a new chat, and the agent has no idea about the thing you corrected it on last week. If you used to rely on Cursor Memories for that, you are not imagining it: the feature is gone from the editor. Here is what happened, what still carries context from one chat to the next, and how to keep the part rules were never good at.</p>
 
@@ -235,10 +235,10 @@ alwaysApply: true
 <ul>
   <li><code>.handoff/NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code> and <code>SESSIONS.md</code>: the current plan, a short project brief, decisions with their reasons, and recent sessions.</li>
   <li><code>.cursor/rules/leftoff.mdc</code>, an always-on rule that tells every chat to read those files first and update them when a task finishes.</li>
-  <li>Cursor hooks that load the notes when a chat starts and remind the agent at the end of a turn if the code changed but the notes did not. Grok Build, Cursor's new name, uses the same files.</li>
+  <li>Cursor hooks that load the notes when a chat starts and remind the agent at the end of a turn if the code changed but the notes did not.</li>
   <li>The same notes wired into Claude Code and Codex, so switching tools does not mean starting over.</li>
 </ul>
-<p>The files are capped on purpose (40 lines for <code>NEXT.md</code>, 100 for <code>BRIEF.md</code>, 15 decisions and 8 sessions), and older entries move to <code>.handoff/archive/</code>, which is never loaded. Since 0.8.0 each save writes its own plan file, so two chats or two teammates saving at the same time do not overwrite each other. If you already have Cursor rules, <code>npx leftoff-ai import</code> shows a preview of what it would bring into <code>BRIEF.md</code>, and only writes with <code>--write</code>.</p>
+<p>The files are capped on purpose (40 lines for <code>NEXT.md</code>, 100 for <code>BRIEF.md</code>, 15 decisions and 8 sessions), and older entries move to <code>.handoff/archive/</code>, which is never loaded. Since 0.8.0 each save writes its own plan file, so two chats or two teammates saving at the same time do not overwrite each other. If you already have Cursor rules, a Cline <code>memory-bank/</code> folder or a claude-mem JSON export, <code>npx leftoff-ai import</code> shows a preview of what it would bring into <code>BRIEF.md</code>, and only writes with <code>--write</code>. There is also a free local MCP server (<code>npx leftoff-ai init --mcp</code>) with six tools for reading and saving the notes.</p>
 
 <h2>What it does not do</h2>
 <p>Leftoff is not a replacement for automatic Memories. It does not watch your chats and decide what to remember, and there is no model running in the background. The agent writes the notes when the rule or a hook asks it to, or you run <code>/leftoff</code> or <code>save</code> yourself. In return, nothing leaves your machine, there is no account, and the free CLI has no bill.</p>

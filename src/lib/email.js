@@ -183,10 +183,9 @@ export function teamWelcomeEmail({ seats = 1, interval = 'month', welcomeUrl = n
     p(keyLineHtml),
     p('In a project that already uses Leftoff, log in and check the team:'),
     pre('npx leftoff-ai@latest login <team-key>\nnpx leftoff-ai@latest team status'),
-    p('To add a teammate, get an invite code and the project recovery code, and send both to them yourself:'),
-    pre('npx leftoff-ai@latest team invite\nnpx leftoff-ai@latest sync key show'),
-    p('They run these two commands on their machine. The first one prints their member key:'),
-    pre('npx leftoff-ai@latest team join <invite-code>\nnpx leftoff-ai@latest login <member-key> --recovery <recovery-code>'),
+    p('Invite each teammate with this command. It prints one command for them to run in their clone. That command joins the team and syncs, with no recovery code to share:'),
+    pre('npx leftoff-ai@latest team invite'),
+    p('See who is on the team with <code>team members</code>, and take someone off with <code>team remove</code>.'),
     p('To change seats, update the card, see invoices, or cancel at the end of the period, open the Stripe billing portal:'),
     pre('npx leftoff-ai@latest team portal'),
     p(`End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. ${link(privacy, 'Privacy Policy')}.`),
@@ -203,15 +202,11 @@ In a project that already uses Leftoff, log in and check the team:
     npx leftoff-ai@latest login <team-key>
     npx leftoff-ai@latest team status
 
-To add a teammate, get an invite code and the project recovery code, and send both to them yourself:
+Invite each teammate with this command. It prints one command for them to run in their clone. That command joins the team and syncs, with no recovery code to share:
 
     npx leftoff-ai@latest team invite
-    npx leftoff-ai@latest sync key show
 
-They run these two commands on their machine. The first one prints their member key:
-
-    npx leftoff-ai@latest team join <invite-code>
-    npx leftoff-ai@latest login <member-key> --recovery <recovery-code>
+See who is on the team with \`team members\`, and take someone off with \`team remove\`.
 
 To change seats, update the card, see invoices, or cancel at the end of the period, open the Stripe billing portal:
 
