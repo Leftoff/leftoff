@@ -2,6 +2,7 @@ import { getStore } from '@netlify/blobs'
 import { MAX_CIPHERTEXT, SYNC_FILES, verifyLicense } from '../../src/lib/pro-core.js'
 import { isLicenseRevoked } from '../../src/lib/stripe-license.js'
 import { assertTeamAccess, syncScopeForLicense } from '../../src/lib/team-core.js'
+import { capUpdatedAt, effectiveTimeMs, saveSnapshot } from '../../src/lib/sync-history.js'
 
 export const config = { path: '/api/sync' }
 
@@ -34,7 +35,7 @@ async function removeKey(store, key) {
   if (typeof store.setJSON === 'function') await store.setJSON(key, null)
 }
 
-export async function handleSync(req, { store, secret, licenseStore } = {}) {
+export async function handleSync(req, { store, secret, licenseStore, now = Date.now() } = {}) {
   if (req.method !== 'GET' && req.method !== 'PUT' && req.method !== 'DELETE') return json({ error: 'method' }, 405)
   const licenseSecret = secret ?? process.env.LEFTOFF_LICENSE_SECRET
   if (!licenseSecret) return json({ error: 'server_unconfigured' }, 500)
@@ -63,15 +64,10 @@ export async function handleSync(req, { store, secret, licenseStore } = {}) {
   const prefix = `${syncScopeForLicense(license)}/${projectId}/`
   const fingerprintKey = `${prefix}fingerprint`
 
-  if (req.method === 'DELETE') {
-    for (const name of SYNC_FILES) await removeKey(store, `${prefix}${name}`)
-    await removeKey(store, fingerprintKey)
-    return json({ removed: [...SYNC_FILES] })
-  }
+  const scope = syncScopeForLicense(license)
 
-  if (req.method === 'GET') {
-    // Read known files by key. store.list({ prefix }) can return an empty
-    // set in the production function runtime even after a successful PUT.
+  // Reads the live copy (files + fingerprint) by known keys, never via store.list.
+  async function readLive() {
     const files = []
     for (const name of SYNC_FILES) {
       let data = null
@@ -84,6 +80,40 @@ export async function handleSync(req, { store, secret, licenseStore } = {}) {
     }
     const meta = await readJson(store, fingerprintKey)
     const keyFingerprint = typeof meta?.fingerprint === 'string' ? meta.fingerprint : null
+    return { files, keyFingerprint }
+  }
+
+  // Copies the live state to history before a delete or overwrite. Returns false if history
+  // could not be saved; the caller then refuses the destructive change.
+  async function snapshotLive(live, reason) {
+    if (!live.files.length && !live.keyFingerprint) return true
+    try {
+      await saveSnapshot(store, {
+        scope,
+        projectId,
+        files: live.files,
+        keyFingerprint: live.keyFingerprint,
+        reason,
+        nowMs: now,
+      })
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  if (req.method === 'DELETE') {
+    const live = await readLive()
+    if (!(await snapshotLive(live, 'delete'))) return json({ error: 'history_unavailable' }, 503)
+    for (const name of SYNC_FILES) await removeKey(store, `${prefix}${name}`)
+    await removeKey(store, fingerprintKey)
+    return json({ removed: [...SYNC_FILES] })
+  }
+
+  if (req.method === 'GET') {
+    // Read known files by key. store.list({ prefix }) can return an empty
+    // set in the production function runtime even after a successful PUT.
+    const { files, keyFingerprint } = await readLive()
     return json({ files, keyFingerprint })
   }
 
@@ -99,16 +129,18 @@ export async function handleSync(req, { store, secret, licenseStore } = {}) {
   const storedFingerprint = typeof meta?.fingerprint === 'string' ? meta.fingerprint : ''
   // Once a project has a key fingerprint, every write must prove which key it used. A write with
   // no fingerprint (an older client) would put ciphertext under another key into the project.
-  if (storedFingerprint && body?.reset !== true && incoming !== storedFingerprint) {
+  // body.reset is ignored: no shipped client sends it, and it let a stolen license swap the
+  // project's key fingerprint and overwrite the synced copy.
+  if (storedFingerprint && incoming !== storedFingerprint) {
     return json({ error: 'key_mismatch' }, 409)
   }
 
-  const stored = []
-  const kept = []
   const files = Array.isArray(body?.files) ? body.files : []
   // At most one entry per synced file. This keeps one request from fanning out into many writes.
   if (files.length > SYNC_FILES.length) return json({ error: 'too_many_files' }, 400)
   const seen = new Set()
+  // Validate every file before writing anything, so a bad file later in the request cannot leave
+  // a partial write, and so history can be saved once before the first overwrite.
   for (const file of files) {
     if (!SYNC_FILES.includes(file?.name)) return json({ error: 'file' }, 400)
     if (seen.has(file.name)) return json({ error: 'duplicate_file', name: file.name }, 400)
@@ -121,27 +153,46 @@ export async function handleSync(req, { store, secret, licenseStore } = {}) {
     if (typeof file.updatedAt !== 'string' || file.updatedAt.length > 40) return json({ error: 'updatedAt', name: file.name }, 400)
     const updatedAt = Date.parse(file.updatedAt)
     if (!Number.isFinite(updatedAt)) return json({ error: 'updatedAt', name: file.name }, 400)
-    const key = `${prefix}${file.name}`
+  }
+
+  const plan = []
+  const kept = []
+  for (const file of files) {
+    const updatedAt = capUpdatedAt(file.updatedAt, now)
     let existing = null
     try {
-      existing = await store.get(key, { type: 'json', consistency: 'strong' })
+      existing = await store.get(`${prefix}${file.name}`, { type: 'json', consistency: 'strong' })
     } catch {
       existing = null
     }
-    if (existing && Date.parse(existing.updatedAt) > updatedAt) {
+    const incomingMs = effectiveTimeMs(updatedAt, now)
+    if (existing?.name && effectiveTimeMs(existing.updatedAt, now) > incomingMs) {
       kept.push(file.name)
       continue
     }
-    await store.setJSON(key, {
+    plan.push({ file, existing: existing?.name ? existing : null, updatedAt })
+  }
+
+  // Save the live copy to history once if this write replaces an existing file's contents.
+  const replaces = plan.some(({ file, existing }) => existing
+    && (existing.ciphertext !== file.ciphertext || existing.iv !== file.iv || existing.tag !== file.tag))
+  if (replaces) {
+    const live = await readLive()
+    if (!(await snapshotLive(live, 'overwrite'))) return json({ error: 'history_unavailable' }, 503)
+  }
+
+  const stored = []
+  for (const { file, updatedAt } of plan) {
+    await store.setJSON(`${prefix}${file.name}`, {
       name: file.name,
       ciphertext: file.ciphertext,
       iv: file.iv,
       tag: file.tag,
-      updatedAt: file.updatedAt,
+      updatedAt,
     })
     stored.push(file.name)
   }
-  if (incoming && (body?.reset === true || !storedFingerprint || storedFingerprint === incoming)) {
+  if (incoming && (!storedFingerprint || storedFingerprint === incoming)) {
     await store.setJSON(fingerprintKey, { fingerprint: incoming })
   }
   return json({ stored, kept })
