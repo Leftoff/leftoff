@@ -82,117 +82,6 @@ function setupWaitlist() {
 setupCopy()
 setupWaitlist()
 
-function setupDemo() {
-  const video = document.querySelector('[data-demo-video]')
-  const play = document.querySelector('[data-demo-play]')
-  if (!video) return
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const syncButton = () => {
-    if (play) play.hidden = !video.paused
-  }
-  const tryPlay = () => video.play().then(syncButton).catch(syncButton)
-
-  video.addEventListener('click', () => {
-    if (video.paused) tryPlay()
-    else {
-      video.pause()
-      syncButton()
-    }
-  })
-  if (play) {
-    play.addEventListener('click', (event) => {
-      event.stopPropagation()
-      tryPlay()
-    })
-  }
-  video.addEventListener('play', syncButton)
-  video.addEventListener('pause', syncButton)
-
-  if (reduceMotion) {
-    video.pause()
-    syncButton()
-    return
-  }
-
-  video.muted = true
-  tryPlay()
-}
-
-setupDemo()
-setupExplainer()
-setupTerminal()
-
-function setupTerminal() {
-  const root = document.querySelector('[data-session-terminal]')
-  const live = document.querySelector('[data-terminal-live]')
-  if (!root || !live) return
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-  const lines = [
-    { kind: 'cmd', text: 'npx leftoff-ai init' },
-    { kind: 'out', text: 'created  .handoff/' },
-    { kind: 'out', text: 'created  .handoff/NEXT.md' },
-    { kind: 'out', text: 'created  .handoff/BRIEF.md' },
-    { kind: 'out', text: 'created  .handoff/DECISIONS.md' },
-    { kind: 'out', text: 'created  .handoff/SESSIONS.md' },
-    { kind: 'gap' },
-    { kind: 'cmd', text: 'claude' },
-    { kind: 'ok', text: 'Loaded .handoff/NEXT.md — resuming: …' },
-  ]
-
-  root.classList.add('is-live')
-  const caret = document.createElement('span')
-  caret.className = 'caret'
-  let index = 0
-  let char = 0
-
-  const paint = (done) => {
-    live.replaceChildren()
-    for (let i = 0; i < index; i += 1) appendLine(live, lines[i], lines[i].text)
-    if (!done && lines[index] && lines[index].kind !== 'gap') {
-      appendLine(live, lines[index], lines[index].text.slice(0, char), caret)
-    } else if (!done) {
-      live.append(caret)
-    }
-  }
-
-  const step = () => {
-    if (index >= lines.length) {
-      paint(true)
-      return
-    }
-    const line = lines[index]
-    if (line.kind === 'gap') {
-      index += 1
-      char = 0
-      paint(false)
-      window.setTimeout(step, 280)
-      return
-    }
-    if (line.kind === 'cmd') {
-      char += 1
-      paint(false)
-      if (char >= line.text.length) {
-        index += 1
-        char = 0
-        window.setTimeout(step, 220)
-      } else {
-        window.setTimeout(step, 28)
-      }
-      return
-    }
-    char = line.text.length
-    paint(false)
-    index += 1
-    char = 0
-    window.setTimeout(step, 90)
-  }
-
-  paint(false)
-  window.setTimeout(step, 360)
-}
-
 setupFoundingSpots()
 setupTeam()
 
@@ -359,30 +248,6 @@ function setupTeam() {
     .catch(() => {})
 }
 
-function appendLine(parent, line, text, caret) {
-  const row = document.createElement('span')
-  row.className = 'term-line'
-  if (line.kind === 'cmd') {
-    const prompt = document.createElement('span')
-    prompt.className = 'prompt'
-    prompt.textContent = '$ '
-    row.append(prompt, text)
-  } else if (line.kind === 'ok') {
-    const mark = document.createElement('span')
-    mark.className = 'ok'
-    mark.textContent = text
-    row.append(mark)
-  } else if (line.kind !== 'gap') {
-    const mark = document.createElement('span')
-    mark.className = 'dim'
-    mark.textContent = text
-    row.append(mark)
-  }
-  if (caret) row.append(caret)
-  row.append(document.createElement('br'))
-  parent.append(row)
-}
-
 function setupInstallTabs() {
   for (const box of document.querySelectorAll('[data-install-tabs]')) {
     const tabs = [...box.querySelectorAll('[role="tab"]')]
@@ -406,92 +271,174 @@ function setupInstallTabs() {
 }
 setupInstallTabs()
 
+// ---- Home page: hero terminal demo and scroll reveals ----
+document.documentElement.classList.add('js')
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function setupExplainer() {
-  const video = document.querySelector('[data-explainer-video]')
-  const play = document.querySelector('[data-explainer-play]')
-  const replay = document.querySelector('[data-explainer-replay]')
-  const sound = document.querySelector('[data-explainer-sound]')
-  if (!video) return
+const SCENES = [
+  {
+    title: '~/api-server',
+    lines: [
+      { k: 'cmd', t: 'leftoff init' },
+      { k: 'dim', t: 'Created' },
+      { k: 'dim', t: '  .handoff/BRIEF.md' },
+      { k: 'dim', t: '  .handoff/DECISIONS.md' },
+      { k: 'dim', t: '  .handoff/SESSIONS.md' },
+      { k: 'dim', t: '  .handoff/NEXT.md' },
+      { k: 'dim', t: '  …' },
+      { k: 'gap' },
+      { k: 'ok', t: 'Commit the .handoff markdown.' },
+    ],
+  },
+  {
+    title: 'end of session',
+    lines: [
+      { k: 'cmd', t: 'leftoff save --did "Auth middleware" \\' },
+      { k: 'cmd2', t: '    --next "Add refresh tokens" \\' },
+      { k: 'cmd2', t: '    --decision "Use JWT for access tokens" \\' },
+      { k: 'cmd2', t: '    --why "Stateless, no session store"' },
+      { k: 'dim', t: 'saved .handoff/SESSIONS.md' },
+      { k: 'dim', t: 'saved .handoff/DECISIONS.md' },
+      { k: 'dim', t: 'updated .handoff/NEXT.md' },
+      { k: 'gap' },
+      { k: 'dim', t: '# the agent does this itself through hooks or MCP' },
+    ],
+  },
+  {
+    title: 'next day, new session, any tool',
+    lines: [
+      { k: 'dim', t: 'Loading project memory…' },
+      { k: 'ok', t: 'Project memory from .handoff' },
+      { k: 'gap' },
+      { k: 'cy', p: 'Now:', t: ' Add refresh tokens' },
+      { k: 'cy', p: 'Decision:', t: ' Use JWT for access tokens' },
+      { k: 'cy', p: 'Why:', t: ' Stateless, no session store' },
+    ],
+  },
+]
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const syncButton = () => {
-    if (play) play.hidden = !video.paused
-  }
-  const syncSound = () => {
-    if (!sound) return
-    const on = !video.muted
-    sound.setAttribute('aria-pressed', on ? 'true' : 'false')
-    sound.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on')
-    const label = sound.querySelector('[data-explainer-sound-label]')
-    if (label) label.textContent = on ? 'Sound on' : 'Tap for sound'
-    const mutedIcon = sound.querySelector('.icon-muted')
-    const onIcon = sound.querySelector('.icon-on')
-    if (mutedIcon) mutedIcon.hidden = on
-    if (onIcon) onIcon.hidden = !on
-  }
-  const tryPlay = () => video.play().then(syncButton).catch(syncButton)
-
-  video.addEventListener('click', () => {
-    if (video.paused) tryPlay()
-    else {
-      video.pause()
-      syncButton()
+function renderLine(parent, line, text, caret) {
+  const row = document.createElement('span')
+  if (line.k === 'cmd' || line.k === 'cmd2') {
+    if (line.k === 'cmd') {
+      const prompt = document.createElement('span')
+      prompt.className = 'prompt'
+      prompt.textContent = '$ '
+      row.append(prompt)
     }
-  })
-  if (play) {
-    play.addEventListener('click', (event) => {
-      event.stopPropagation()
-      tryPlay()
-    })
+    row.append(text)
+  } else if (line.k === 'cy') {
+    const key = document.createElement('span')
+    key.className = 'cy'
+    key.textContent = line.p
+    row.append(key, text)
+  } else if (line.k !== 'gap') {
+    const mark = document.createElement('span')
+    mark.className = line.k
+    mark.textContent = text
+    row.append(mark)
   }
-  if (replay) {
-    replay.addEventListener('click', (event) => {
-      event.stopPropagation()
-      video.currentTime = 0
-      tryPlay()
-    })
-  }
-  if (sound) {
-    sound.addEventListener('click', (event) => {
-      event.stopPropagation()
-      if (video.muted) {
-        const remaining = video.duration ? video.duration - video.currentTime : 0
-        if (remaining && remaining < 6) video.currentTime = 0
-        video.muted = false
-        tryPlay()
-      } else {
-        video.muted = true
+  if (caret) row.append(caret)
+  row.append('\n')
+  parent.append(row)
+}
+
+function setupHeroDemo() {
+  const root = document.querySelector('[data-demo]')
+  const live = document.querySelector('[data-demo-live]')
+  if (!root || !live) return
+  if (reduceMotion) return
+  const steps = [...root.querySelectorAll('[data-step]')]
+  const title = root.querySelector('[data-demo-title]')
+  const foot = root.querySelector('[data-demo-foot]')
+  const replay = root.querySelector('[data-demo-replay]')
+  const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms))
+  const caret = document.createElement('span')
+  caret.className = 'caret'
+  let run = 0
+
+  async function play() {
+    const mine = ++run
+    root.classList.add('is-live')
+    foot.hidden = true
+    for (let s = 0; s < SCENES.length; s += 1) {
+      const scene = SCENES[s]
+      if (title) title.textContent = scene.title
+      steps.forEach((el, i) => {
+        el.classList.toggle('on', i === s)
+        el.classList.toggle('done', i < s)
+      })
+      live.replaceChildren()
+      for (const line of scene.lines) {
+        if (mine !== run) return
+        if (line.k === 'gap') {
+          live.append('\n')
+          await wait(240)
+          continue
+        }
+        if (line.k === 'cmd' || line.k === 'cmd2') {
+          const row = document.createElement('span')
+          live.append(row)
+          if (line.k === 'cmd') {
+            const prompt = document.createElement('span')
+            prompt.className = 'prompt'
+            prompt.textContent = '$ '
+            row.append(prompt)
+          }
+          const textNode = document.createTextNode('')
+          row.append(textNode, caret)
+          for (let c = 1; c <= line.t.length; c += 1) {
+            if (mine !== run) return
+            textNode.data = line.t.slice(0, c)
+            await wait(line.k === 'cmd2' ? 9 : 16)
+          }
+          caret.remove()
+          row.append('\n')
+          await wait(280)
+        } else {
+          renderLine(live, line, line.t || '')
+          await wait(line.k === 'dim' ? 90 : 160)
+        }
       }
-      syncSound()
-    })
-  }
-  video.addEventListener('play', syncButton)
-  video.addEventListener('pause', syncButton)
-  video.addEventListener('volumechange', syncSound)
-  syncSound()
-
-  if (reduceMotion) {
-    video.pause()
-    syncButton()
-    return
-  }
-
-  video.muted = true
-  syncSound()
-  const maybePlay = (entry) => {
-    if (entry.isIntersecting) tryPlay()
-    else {
-      video.pause()
-      syncButton()
+      live.append(caret)
+      await wait(scene.hold || 1700)
+      caret.remove()
     }
+    if (mine !== run) return
+    steps.forEach((el) => { el.classList.remove('on'); el.classList.add('done') })
+    live.append(caret)
+    foot.hidden = false
   }
+
+  replay?.addEventListener('click', () => { play() })
+  // Start once the demo is on screen, so the first scene is seen from the beginning.
   if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(maybePlay)
-    }, { threshold: 0.35 })
-    observer.observe(video)
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); play() }
+    }, { threshold: 0.4 })
+    io.observe(root)
   } else {
-    tryPlay()
+    play()
   }
 }
+
+function setupReveal() {
+  const nodes = [...document.querySelectorAll('.reveal')]
+  if (!nodes.length) return
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    nodes.forEach((n) => n.classList.add('in'))
+    return
+  }
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in')
+        io.unobserve(entry.target)
+      }
+    }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 })
+  nodes.forEach((n) => io.observe(n))
+}
+
+setupHeroDemo()
+setupReveal()
