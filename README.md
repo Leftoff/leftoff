@@ -346,7 +346,7 @@ npx leftoff-ai sync auto on
 
 A license key is a payload and an HMAC signature. Older keys have a third part. That part is ignored for encryption. The server checks the signature and never receives the sync key. Production keys are issued by a signed Stripe webhook after checkout and shown on the thanks page. For a local key, set `LEFTOFF_LICENSE_SECRET` and run `node scripts/dev-license.mjs`. Point the CLI at a dev API with `LEFTOFF_SYNC_URL` or `"syncUrl"` in `.handoff/config.json`. The default API is `https://leftoffai.com/api/sync`.
 
-A team shares one recovery code. The admin runs `sync key show` and each member logs in with `--recovery`. Two members who each create their own key do not overwrite each other's notes.
+A team shares one recovery code. To add a teammate, the admin runs `team invite` for an invite code and `sync key show` for the recovery code, and sends both to the teammate by hand. The teammate runs `team join <invite-code>`, which prints their member key, then `login <member-key> --recovery <recovery-code>`. Two members who each create their own key do not overwrite each other's notes.
 
 Deploying the API means deploying this repository to the Netlify site, not the npm package. The static zip of the landing page does not include the functions. Set `LEFTOFF_LICENSE_SECRET` and `STRIPE_WEBHOOK_SECRET` in the Netlify UI. Leave `LEFTOFF_DEV_KEYS` unset on that site. The webhook secret is the `whsec_...` value for `https://leftoffai.com/api/stripe/webhook`.
 

@@ -135,13 +135,13 @@ export function teamWelcomeEmail({ seats = 1, interval = 'month', welcomeUrl = n
     p(keyLineHtml),
     p('In a project that already uses Leftoff, log in and check the team:'),
     pre('npx leftoff-ai@latest login <team-key>\nnpx leftoff-ai@latest team status'),
-    p('To add a teammate, create an invite code and send it to them:'),
-    pre('npx leftoff-ai@latest team invite'),
-    p('They run this on their machine:'),
-    pre('npx leftoff-ai@latest team join <invite-code>'),
+    p('To add a teammate, get an invite code and the project recovery code, and send both to them yourself:'),
+    pre('npx leftoff-ai@latest team invite\nnpx leftoff-ai@latest sync key show'),
+    p('They run these two commands on their machine. The first one prints their member key:'),
+    pre('npx leftoff-ai@latest team join <invite-code>\nnpx leftoff-ai@latest login <member-key> --recovery <recovery-code>'),
     p('To change seats, update the card, see invoices, or cancel at the end of the period, open the Stripe billing portal:'),
     pre('npx leftoff-ai@latest team portal'),
-    p(`Share the recovery code from the first login. Each person passes it to login with --recovery. End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. ${link(privacy, 'Privacy Policy')}.`),
+    p(`End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. ${link(privacy, 'Privacy Policy')}.`),
     p(`The first payment can be refunded in full within 14 days. Email ${link('mailto:support@leftoffai.com', 'support@leftoffai.com')} with the checkout email. Questions are welcome at the same address.`),
   ].join('\n'))
   const text = `Hi,
@@ -155,19 +155,21 @@ In a project that already uses Leftoff, log in and check the team:
     npx leftoff-ai@latest login <team-key>
     npx leftoff-ai@latest team status
 
-To add a teammate, create an invite code and send it to them:
+To add a teammate, get an invite code and the project recovery code, and send both to them yourself:
 
     npx leftoff-ai@latest team invite
+    npx leftoff-ai@latest sync key show
 
-They run this on their machine:
+They run these two commands on their machine. The first one prints their member key:
 
     npx leftoff-ai@latest team join <invite-code>
+    npx leftoff-ai@latest login <member-key> --recovery <recovery-code>
 
 To change seats, update the card, see invoices, or cancel at the end of the period, open the Stripe billing portal:
 
     npx leftoff-ai@latest team portal
 
-Share the recovery code from the first login. Each person passes it to login with --recovery. End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. Privacy Policy: ${privacy}
+End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. If you lose your key on every machine, your synced copy can't be recovered, but your notes still live in your repo's .handoff folder and git history, and we'll reissue your license for free. Privacy Policy: ${privacy}
 
 The first payment can be refunded in full within 14 days. Email support@leftoffai.com with the checkout email. Questions are welcome at the same address.
 

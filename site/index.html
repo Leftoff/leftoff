@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Leftoff: shared memory for Claude Code, Cursor and Codex</title>
+    <title>Leftoff: shared Claude Code and Cursor memory in your repo</title>
     <meta name="description" content="Your AI forgets where you left off. Leftoff keeps shared project memory in your repo as plain markdown for Claude Code, Cursor and Codex. Free, open source." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/" />
@@ -15,7 +15,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Leftoff" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Leftoff: shared memory for Claude Code, Cursor and Codex" />
+    <meta property="og:title" content="Leftoff: shared Claude Code and Cursor memory in your repo" />
     <meta property="og:description" content="Your AI forgets where you left off. Leftoff keeps shared project memory in your repo as plain markdown for Claude Code, Cursor and Codex. Free, open source." />
     <meta property="og:url" content="https://leftoffai.com/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff. Your AI forgets where you left off. Keep it in the repo." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Leftoff: shared memory for Claude Code, Cursor and Codex" />
+    <meta name="twitter:title" content="Leftoff: shared Claude Code and Cursor memory in your repo" />
     <meta name="twitter:site" content="@LeftoffAI" />
     <meta name="twitter:description" content="Your AI forgets where you left off. Leftoff keeps shared project memory in your repo as plain markdown for Claude Code, Cursor and Codex. Free, open source." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
@@ -168,7 +168,7 @@
       "@type": "WebPage",
       "@id": "https://leftoffai.com/#webpage",
       "url": "https://leftoffai.com/",
-      "name": "Leftoff: shared memory for Claude Code, Cursor and Codex",
+      "name": "Leftoff: shared Claude Code and Cursor memory in your repo",
       "description": "Your AI forgets where you left off. Leftoff keeps shared project memory in your repo as plain markdown for Claude Code, Cursor and Codex. Free, open source.",
       "isPartOf": {
         "@id": "https://leftoffai.com/#website"
@@ -357,7 +357,7 @@
           "name": "What does the Team plan cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and --recovery <code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest."
+            "text": "Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login. To add a teammate, the admin sends them an invite code from team invite and the recovery code by hand. The teammate runs team join with the invite code, then login with their member key and --recovery <code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest."
           }
         },
         {
@@ -785,7 +785,7 @@
             <tr><th scope="row">Free tier: account, network, telemetry, model bill</th><td data-label="Leftoff">None. It is local files and local git.</td><td data-label="Built-in memory">Part of the tool</td><td data-label="Background services">Often a daemon or a model. Check what runs and what it sends.</td></tr>
             <tr><th scope="row">Who can read synced notes</th><td data-label="Leftoff">Only you. Pro sync is end-to-end encrypted, so we cannot read it.</td><td data-label="Built-in memory">The vendor, typically</td><td data-label="Background services">Often the service</td></tr>
             <tr><th scope="row">Can a vendor remove it</th><td data-label="Leftoff">No. It lives in your repo and your git history.</td><td data-label="Built-in memory">Yes. Features come and go.</td><td data-label="Background services">If the service changes or shuts down</td></tr>
-            <tr><th scope="row">Cost of sync</th><td data-label="Leftoff">$49 once for Pro. Free and MIT without sync.</td><td data-label="Built-in memory">Comes with the tool</td><td data-label="Background services">Often $12 to $19 a month</td></tr>
+            <tr><th scope="row">Cost of sync</th><td data-label="Leftoff">$49 once for Pro. Free and MIT without sync.</td><td data-label="Built-in memory">Comes with the tool</td><td data-label="Background services">Varies by service. For example, <a href="https://cmem.ai/pricing" rel="noopener">claude-mem Cloud Sync</a> is $12 a month and <a href="https://basicmemory.com/pricing" rel="noopener">Basic Memory Cloud</a> starts at $19 a month (checked December 2026).</td></tr>
           </tbody>
         </table>
         <div class="why-cols">
@@ -946,7 +946,7 @@
         </details>
         <details>
           <summary>What does the Team plan cost?</summary>
-          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login, so each person logs in with their own license key and <code>--recovery &lt;code&gt;</code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest.</p>
+          <p>Team is $10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Seats share synced notes for the team's projects, end-to-end encrypted. Each project has one key, shared with teammates by the recovery code from the first login. To add a teammate, the admin sends them an invite code from <code>team invite</code> and the recovery code by hand. The teammate runs <code>team join &lt;invite-code&gt;</code>, then <code>login</code> with their member key and <code>--recovery &lt;code&gt;</code>. Leftoff cannot read the notes. You can cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free Team seat for 12 months. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest.</p>
         </details>
         <details>
           <summary>Can I get a refund on Leftoff Pro?</summary>
@@ -1010,7 +1010,7 @@
         <div>
           <p class="eyebrow">Team</p>
           <h2>Shared sync for a team.</h2>
-          <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Every seat syncs the same project notes, end-to-end encrypted: each project has one key, shared with teammates by the recovery code from the first login, and Leftoff cannot read the notes. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
+          <p>$10 per seat per month, or $8 per seat per month billed yearly ($96 per seat per year). Every seat syncs the same project notes, end-to-end encrypted: each project has one key, shared with teammates by the recovery code from the first login, and Leftoff cannot read the notes. To add a teammate, you send them an invite code and the recovery code by hand. Automatic weekly digest delivery to your own Slack or email is part of Team. The digest command itself is free. Leftoff's servers see only the license key, not the digest. Cancel any time. The first payment can be refunded within 14 days. A Founding Member can claim one free seat for 12 months.</p>
         </div>
         <div class="team-card" data-team-widget>
           <div class="team-toggle" role="group" aria-label="Billing period">

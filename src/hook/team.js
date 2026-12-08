@@ -89,7 +89,9 @@ export async function runTeamCommand(root, flags = {}, io = {}) {
       }
       const result = await post(`${base}/api/team?op=join`, { body: { code }, fetchImpl })
       saveLicense(root, result.key)
-      log('Joined the team. This machine now syncs the shared project notes.')
+      log('Joined the team. Your member key is saved on this machine.')
+      log('To read the shared notes, ask your team admin for the project recovery code (they get it with `sync key show`), then run:')
+      log(`npx leftoff-ai login ${result.key} --recovery <recovery-code>`)
       return 0
     }
     if (sub === 'portal') {

@@ -36,7 +36,7 @@ Install with `npx leftoff-ai init`. The npm package is `leftoff-ai` (MIT license
 
 ## Team
 
-Team is $10 per seat per month, or $96 per seat per year ($8 per seat per month). Seats share synced notes for the team's projects, end-to-end encrypted: each project has one key, shared by the recovery code from the first login, and Leftoff cannot read the notes. Founding Member is $49 lifetime Pro for the first 100 members, with a full refund within 14 days. https://leftoffai.com/#team
+Team is $10 per seat per month, or $96 per seat per year ($8 per seat per month). Seats share synced notes for the team's projects, end-to-end encrypted: each project has one key, shared by the recovery code from the first login, and Leftoff cannot read the notes. To add a teammate, the admin sends them an invite code from `team invite` and the recovery code by hand; the teammate runs `team join <invite-code>`, then `login <member-key> --recovery <code>`. Founding Member is $49 lifetime Pro for the first 100 members, with a full refund within 14 days. https://leftoffai.com/#team
 
 ## Optional
 

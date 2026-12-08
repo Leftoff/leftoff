@@ -192,14 +192,19 @@ test('team join stores the member key on this machine', async () => {
   const admin = verifyLicense(created.key, SECRET)
   const invite = await createInvite(store, admin, { now: NOW })
   try {
+    const logs = []
     const code = await runTeamCommand(root, { _: ['team', 'join', invite.code] }, {
-      log() {},
+      log: (message) => logs.push(message),
       warn() {},
       fetchImpl: async (url, options) => handleTeamHttp(new Request(url, options), { store, secret: SECRET, env: { TEAM_ENABLED: '1' }, now: NOW }),
     })
     assert.equal(code, 0)
     const saved = JSON.parse((await import('node:fs')).readFileSync(path.join(root, '.handoff', 'state', 'license.json'), 'utf8'))
     assert.equal(verifyLicense(saved.key, SECRET).role, 'member')
+    // Joining does not yet bring the project key: the output says the recovery code is still needed.
+    assert.doesNotMatch(logs.join('\n'), /now syncs the shared project notes/)
+    assert.match(logs.join('\n'), /sync key show/)
+    assert.ok(logs.some((line) => line.includes(`login ${saved.key} --recovery <recovery-code>`)))
   } finally {
     await rm(root, { recursive: true, force: true })
   }
