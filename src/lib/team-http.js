@@ -190,7 +190,7 @@ export async function handleTeamHttp(req, { store, secret, env = process.env, fe
     const body = await readBody(req)
     const email = cleanEmail(body.email)
     if (email === undefined) return json({ error: 'email' }, 400)
-    // Codes from before 0.9.2 were a bare id with no secret. They cannot carry a key, so ask for a new one.
+    // Codes from older versions were a bare id with no secret. They cannot carry a key, so ask for a new one.
     if (typeof body.code === 'string' && !body.inviteId) return json({ error: 'invite_old_format' }, 400)
     try {
       const result = await acceptInvite(store, {

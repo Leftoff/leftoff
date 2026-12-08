@@ -150,7 +150,7 @@ test('team endpoints validate input and do not echo internals', async () => {
   assert.equal((await join({ inviteId: 'abcdefghijklmnop', proof: 'x', email: 'not an email' })).status, 400)
   const unknown = await join({ inviteId: 'abcdefghijklmnop', proof: 'x' })
   assert.deepEqual(await unknown.json(), { error: 'invite_not_found' })
-  // A code from before 0.9.2 has no secret and gets a clear "ask for a new invite".
+  // An old-style code has no secret and gets a clear "ask for a new invite".
   assert.deepEqual(await (await join({ code: 'abcdefghijkl' })).json(), { error: 'invite_old_format' })
   const invite = await handleTeamHttp(teamReq('invite', adminKey, { body: { email: 'x'.repeat(300) + '@example.com' } }), base)
   assert.equal(invite.status, 400)

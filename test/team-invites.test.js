@@ -325,7 +325,7 @@ test('cli: invite, one-command join, sync both ways, remove, rotate, and rejecte
       assert.equal(expired.status, 1)
       assert.match(expired.stderr, /This invite has expired\. Ask your team admin to run `npx leftoff-ai team invite`/)
       const old = await runCli(fresh, ['team', 'join', 'abcdefghijkl'], env)
-      assert.match(old.stderr, /before Leftoff 0\.9\.2/)
+      assert.match(old.stderr, /from an older version of Leftoff/)
       const offline = await runCli(fresh, ['team', 'join', lateCode], { LEFTOFF_SYNC_URL: 'http://127.0.0.1:9/api/sync' })
       assert.equal(offline.status, 1)
       assert.match(offline.stderr, /Could not reach 127\.0\.0\.1:9\. Check your connection/)

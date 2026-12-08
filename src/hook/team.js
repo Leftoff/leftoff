@@ -51,7 +51,7 @@ export function teamMessage(code, detail = {}, { base } = {}) {
     case 'invite_not_found':
       return 'That invite code is not valid. Copy the whole code (it starts with lo1.) or ask your team admin for a new one.'
     case 'invite_old_format':
-      return `That is an invite code from before Leftoff 0.9.2. It cannot carry the team key. Ask your team admin to run \`${CMD} invite\` for a new code.`
+      return `That invite code is from an older version of Leftoff. It cannot carry the team key. Ask your team admin to run \`${CMD} invite\` for a new code.`
     case 'invite_email_required':
     case 'invite_email':
       return `This invite is for ${detail.email || 'a specific email address'}. Run the join command again with --email <that address>.`
@@ -285,7 +285,7 @@ async function members(root, { base, fetchImpl, log }) {
   const result = await call(base, 'members', { method: 'GET', credential: license.credential, fetchImpl })
   const me = result.members.find((item) => item.id === result.you)
   if (me && !me.canRotate) {
-    // Machines that joined before 0.9.2 have no key pair. Register one so rotated keys can reach them.
+    // Machines that joined with an older version have no key pair. Register one so rotated keys can reach them.
     const pair = ensureMemberKeyPair(root)
     await call(base, 'pubkey', { credential: license.credential, body: { publicKey: pair.publicKey }, fetchImpl }).catch(() => null)
   }
@@ -333,7 +333,7 @@ async function rotate(root, flags, { base, fetchImpl, log }) {
   const reset = await resetSyncKey(root, { fetchImpl, endpoint: syncEndpoint(base), bytes })
   log(`Rotated the team key for this project. Notes on the server are now encrypted with a new key.`)
   log(`${result.rotated} teammate${result.rotated === 1 ? '' : 's'} get${result.rotated === 1 ? 's' : ''} the new key automatically on their next sync. Removed members cannot get it.`)
-  for (const item of missing) log(`${item.email || shortId(item.id)} joined before Leftoff 0.9.2 and needs a new invite to get the new key.`)
+  for (const item of missing) log(`${item.email || shortId(item.id)} joined with an older version of Leftoff and needs a new invite to get the new key.`)
   if (result.revokedInvites) log(`Revoked ${result.revokedInvites} pending invite${result.revokedInvites === 1 ? '' : 's'} that carried the old key. Send new ones with \`${CMD} invite\`.`)
   log('New recovery code for your own other machines (save it in a password manager):')
   log(reset.code)
@@ -458,7 +458,7 @@ export async function teamDoctorChecks(root, io = {}) {
     ? { id: 'team-key', ok: true, title: 'This machine has the team sync key' }
     : { id: 'team-key', ok: false, title: 'This machine has a team key but no sync key', detail: 'Ask your team admin for an invite and run npx leftoff-ai team join <code>, or log in with --recovery <code>.' })
   if (!loadMemberKeyPair(root)) {
-    checks.push({ id: 'team-rotation', ok: true, level: 'info', title: 'This machine cannot receive rotated team keys yet', detail: 'It joined before Leftoff 0.9.2. Run npx leftoff-ai team members once to register it, or ask for a new invite.' })
+    checks.push({ id: 'team-rotation', ok: true, level: 'info', title: 'This machine cannot receive rotated team keys yet', detail: 'It joined with an older version of Leftoff. Run npx leftoff-ai team members once to register it, or ask for a new invite.' })
   }
   const base = endpoint(root, io.endpoint)
   try {
