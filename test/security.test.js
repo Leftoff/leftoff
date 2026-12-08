@@ -151,7 +151,11 @@ test('team endpoints validate input and do not echo internals', async () => {
   const unknown = await join({ inviteId: 'abcdefghijklmnop', proof: 'x' })
   assert.deepEqual(await unknown.json(), { error: 'invite_not_found' })
   // An old-style code has no secret and gets a clear "ask for a new invite".
-  assert.deepEqual(await (await join({ code: 'abcdefghijkl' })).json(), { error: 'invite_old_format' })
+  {
+    const old = await (await join({ code: 'abcdefghijkl' })).json()
+    assert.equal(old.code, 'invite_old_format')
+    assert.match(old.error, /npx leftoff-ai@latest team join/)
+  }
   const invite = await handleTeamHttp(teamReq('invite', adminKey, { body: { email: 'x'.repeat(300) + '@example.com' } }), base)
   assert.equal(invite.status, 400)
   const boom = { ...base, store: { ...store, get: async () => { throw new Error('blobs token abc123 exploded') } } }

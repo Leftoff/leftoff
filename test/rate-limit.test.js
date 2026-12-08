@@ -254,3 +254,48 @@ test('GET /api/pro/spots has a light per-IP limit', async () => {
   assert.equal(limited.headers.get('retry-after'), '60')
   resetSpotsCache()
 })
+
+test('/api/team: signed admin calls get 60 a minute per license, anonymous calls keep 10 per IP', async () => {
+  const { signLicense } = await import('../src/lib/pro-core.js')
+  const secret = 'team-rate-secret'
+  const env = { TEAM_ENABLED: '1' }
+  const store = memoryStore()
+  const admin = signLicense({ id: 'lic_admin_1', plan: 'team', teamId: 'team_x', role: 'admin' }, secret)
+  const other = signLicense({ id: 'lic_admin_2', plan: 'team', teamId: 'team_y', role: 'admin' }, secret)
+  const signed = (key) => handleTeamHttp(
+    req('https://leftoffai.com/api/team?op=status', { headers: { authorization: `Bearer ${key}` } }),
+    { store, secret, env, now: NOW, ip: '203.0.113.9' },
+  )
+  for (let i = 0; i < 60; i += 1) assert.notEqual((await signed(admin)).status, 429, `signed call ${i + 1}`)
+  const over = await signed(admin)
+  assert.equal(over.status, 429)
+  assert.equal(over.headers.get('x-ratelimit-limit'), '60')
+  // A second license on the same office IP is not slowed by the first.
+  assert.notEqual((await signed(other)).status, 429)
+  // Anonymous calls from the same IP still have their own tight cap.
+  for (let i = 0; i < 10; i += 1) {
+    const res = await handleTeamHttp(req('https://leftoffai.com/api/team?op=config'), { store, secret, env, now: NOW, ip: '203.0.113.9' })
+    assert.equal(res.status, 200)
+  }
+  const anon = await handleTeamHttp(req('https://leftoffai.com/api/team?op=config'), { store, secret, env, now: NOW, ip: '203.0.113.9' })
+  assert.equal(anon.status, 429)
+  // A forged key is treated as anonymous.
+  const forged = signLicense({ id: 'lic_admin_1', plan: 'team', teamId: 'team_x', role: 'admin' }, 'wrong')
+  assert.equal((await signed(forged)).status, 429)
+})
+
+test('/api/team: the per-IP guard still caps signed calls from one IP across many keys', async () => {
+  const { signLicense } = await import('../src/lib/pro-core.js')
+  const secret = 'team-rate-secret'
+  const store = memoryStore()
+  let limited = 0
+  for (let i = 0; i < 125; i += 1) {
+    const key = signLicense({ id: `lic_${i}`, plan: 'team', teamId: 't', role: 'admin' }, secret)
+    const res = await handleTeamHttp(
+      req('https://leftoffai.com/api/team?op=status', { headers: { authorization: `Bearer ${key}` } }),
+      { store, secret, env: { TEAM_ENABLED: '1' }, now: NOW, ip: '198.51.100.7' },
+    )
+    if (res.status === 429) limited += 1
+  }
+  assert.equal(limited, 5)
+})

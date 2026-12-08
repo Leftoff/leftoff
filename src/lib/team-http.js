@@ -1,7 +1,7 @@
 // HTTP for Team checkout, portal, invites, and the Founding Member comp. Stripe test keys only unless TEAM_LIVE=1.
 import { verifyLicense } from './pro-core.js'
 import { isLicenseRevoked, SESSION_ID_PATTERN } from './stripe-license.js'
-import { withRateLimit } from './rate-limit.js'
+import { attachRateHeaders, checkRateLimit, clientIp, rateLimitedResponse, withRateLimit } from './rate-limit.js'
 import {
   acceptInvite,
   assertStripeKey,
@@ -20,6 +20,10 @@ import {
   teamSessionKey,
   transferAdmin,
 } from './team-core.js'
+
+// Shown by older CLIs (0.9.1, 0.9.2), which print the server's `error` text directly.
+export const OLD_CLIENT_JOIN = 'This invite needs the latest Leftoff. Update and join with: npx leftoff-ai@latest team join <code>. If the code is from an older version, ask your team admin for a new invite.'
+export const OLD_CLIENT_INVITE = 'Team invites changed in Leftoff 0.9.3. Update and run: npx leftoff-ai@latest team invite'
 
 function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), {
@@ -131,10 +135,31 @@ function attributionFields(input) {
   return out
 }
 
+// /api/team limits. Anonymous calls (config, key polling, checkout, join) keep the tight per-IP cap.
+// Calls signed with a valid Leftoff key (invite, members, remove, rotate, ...) get a per-license cap
+// instead, plus a looser per-IP guard, so an admin setting up a team never trips the anonymous cap.
+export const TEAM_LIMITS = Object.freeze({ anonPerIpPerMinute: 10, licensePerMinute: 60, signedPerIpPerMinute: 120 })
+
+async function withTeamRateLimit(req, store, { secret, now, ip, rate = {} }, handler) {
+  const license = secret ? verifyLicense(bearer(req), secret) : null
+  if (!license) {
+    return withRateLimit(req, store, { bucket: 'team', now, ip, limit: TEAM_LIMITS.anonPerIpPerMinute, ...rate }, handler)
+  }
+  const override = Number(rate.limit) || 0
+  const ipLimit = Number(rate.signedIpLimit) || Math.max(override, TEAM_LIMITS.signedPerIpPerMinute)
+  const licenseLimit = Number(rate.licenseLimit) || Math.max(override, TEAM_LIMITS.licensePerMinute)
+  const windowMs = rate.windowMs
+  const ipResult = await checkRateLimit(store, { ip: clientIp(req, ip), bucket: 'team-signed-ip', now, limit: ipLimit, windowMs })
+  if (!ipResult.ok) return rateLimitedResponse(ipResult.retryAfter, { limit: ipResult.limit })
+  const licenseResult = await checkRateLimit(store, { ip: `license:${license.id}`, bucket: 'team-license', now, limit: licenseLimit, windowMs })
+  if (!licenseResult.ok) return rateLimitedResponse(licenseResult.retryAfter, { limit: licenseResult.limit })
+  return attachRateHeaders(await handler(), licenseResult)
+}
+
 export async function handleTeamHttp(req, { store, secret, env = process.env, fetchImpl = globalThis.fetch, now = Date.now(), rate, ip } = {}) {
   const url = new URL(req.url)
   const op = url.searchParams.get('op') || 'config'
-  return withRateLimit(req, store, { bucket: 'team', now, ip, ...rate }, async () => {
+  return withTeamRateLimit(req, store, { secret, now, ip, rate }, async () => {
   if (!teamEnabled(env)) {
     if (op === 'config' && isRead(req)) return json({ enabled: false, live: env.TEAM_LIVE === '1' })
     return json({ error: 'team_disabled' }, 404)
@@ -191,7 +216,8 @@ export async function handleTeamHttp(req, { store, secret, env = process.env, fe
     const email = cleanEmail(body.email)
     if (email === undefined) return json({ error: 'email' }, 400)
     // Codes from older versions were a bare id with no secret. They cannot carry a key, so ask for a new one.
-    if (typeof body.code === 'string' && !body.inviteId) return json({ error: 'invite_old_format' }, 400)
+    // Leftoff 0.9.1 and 0.9.2 send { code } and print `error` as-is, so the error is a plain sentence for them.
+    if (typeof body.code === 'string' && !body.inviteId) return json({ error: OLD_CLIENT_JOIN, code: 'invite_old_format' }, 400)
     try {
       const result = await acceptInvite(store, {
         inviteId: typeof body.inviteId === 'string' ? body.inviteId : '',
@@ -239,6 +265,7 @@ export async function handleTeamHttp(req, { store, secret, env = process.env, fe
     const body = await readBody(req)
     const email = cleanEmail(body.email)
     if (email === undefined) return json({ error: 'email' }, 400)
+    if (!body.inviteId && !body.verifier) return json({ error: OLD_CLIENT_INVITE, code: 'client_update_required' }, 400)
     try {
       const result = await createInvite(store, license, {
         inviteId: body.inviteId,
