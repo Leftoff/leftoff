@@ -1,0 +1,138 @@
+Run dir: <tmp>/leftoff-e2e-XXXX
+CLI package: leftoff-ai-0.9.0.tgz (npm pack of branch team-invites)
+Server: netlify dev --offline at http://localhost:8888, unlinked, local Blobs, Stripe never called
+
+PASS  team is created by the signed checkout webhook (3 seats)
+      {"received":true,"team":true,"created":true,"teamId":"3b42bbba-3480-49a2-a6ad-5d3ea604e67b"}
+PASS  the /team/welcome key endpoint returns the admin key
+PASS  admin: leftoff init
+PASS  admin: login with the team admin key
+      $ exit 0
+      Save this recovery code in a password manager. You need it to add another machine. Leftoff never sees it.
+      [recovery code]
+      On the next machine: leftoff login <license> --recovery <code>
+      Logged in on this machine.
+      Created .handoff/project.json. Commit it so other machines sync this repo.
+      No saved notes for this project yet.
+      Auto-sync is on. Turn it off with `sync auto off`.
+PASS  admin: sync push
+      $ exit 0
+      pushed NEXT.md
+PASS  admin: sync push a note that is not committed to git
+      $ exit 0
+      pushed SESSIONS.md
+PASS  no secrets are committed (.handoff/state is not in git)
+PASS  admin: team invite --email member@example.test
+      $ exit 0
+      Invite sElyZqYFboPl8_E8 for member@example.test. Works once, expires Dec 15, 2026 (in 7 days).
+      Send your teammate this one command. The code is a secret, so share it like a password:
+      
+        npx leftoff-ai team join lo1.sElyZqYFboPl8_E8.[redacted] --email member@example.test
+      
+      They run it inside their clone of this repo. It joins the team and starts syncing, with no recovery code.
+      Seats: 1 in use, 1 invite pending, 3 total.
+      Revoke it with: npx leftoff-ai team revoke sElyZqYFboPl8_E8
+PASS  fresh machine: empty HOME, empty npm cache, fresh clone with no .handoff/state
+      HOME=<tmp>/leftoff-e2e-XXXX/fresh-home
+      files in HOME: 0
+PASS  fresh machine: one command joins and syncs immediately (no recovery code)
+      $ exit 0
+      Joined team 3b42bbba as a member.
+      The team's encryption key came inside the invite. Leftoff's server never saw it in readable form.
+      pulled SESSIONS.md
+      This machine now syncs the shared project notes.
+PASS  member: sync push
+      $ exit 0
+      pushed DECISIONS.md
+PASS  admin: sync pull gets the member note
+      $ exit 0
+      pulled DECISIONS.md
+PASS  member: sync pull gets the admin reply
+      $ exit 0
+      pulled NEXT.md
+PASS  admin: team members lists both
+      $ exit 0
+      Team 3b42bbba · 2 of 3 seats in use · active
+        ID        ROLE    EMAIL                JOINED
+        aa51505b  admin   admin@example.test   Dec 8, 2026  (you)
+        e1727c63  member  member@example.test  Dec 8, 2026
+PASS  member: doctor reports team membership
+      $ exit 0
+      Optional. Run npx leftoff-ai init --digest when you want a weekly Team brief in Slack.
+      ok   A license is saved on this machine
+      ok   This machine has the team sync key
+      ok   Team member (member), 2 of 3 seats in use
+PASS  a used invite is rejected
+      $ exit 1
+      
+      [stderr] This invite was already used. Each invite works once. Ask your team admin for a new one (`npx leftoff-ai team invite`).
+PASS  an expired invite is rejected
+      $ exit 1
+      
+      [stderr] This invite has expired. Ask your team admin to run `npx leftoff-ai team invite` and send you a new code.
+      (blob file edited: .netlify/blobs-serve/entries/unlinked/site:leftoff-licenses/team-invite/<id>)
+PASS  a revoked invite is rejected
+      $ exit 0
+      Revoked invite VrgQZGTu0iecsF7h. Its code no longer works.
+      $ exit 1
+      
+      [stderr] The team admin revoked this invite. Ask them for a new one if you still need to join.
+PASS  out of seats after Stripe lowers the quantity to 2
+      $ exit 1
+      
+      [stderr] All 2 seats are taken (2 members, 0 pending invites). Add seats in `npx leftoff-ai team portal`, revoke a pending invite with `npx leftoff-ai team revoke <invite-id>`, or remove someone with `npx leftoff-ai team remove <member>`.
+PASS  Stripe quantity back to 3: a third teammate joins with one command
+      $ exit 0
+      Joined team 3b42bbba as a member.
+      The team's encryption key came inside the invite. Leftoff's server never saw it in readable form.
+      kept the other copy at .handoff/conflicts/NEXT-20261208T100304Z.md
+      pulled DECISIONS.md
+      pulled SESSIONS.md
+      This machine now syncs the shared project notes.
+      (rate limit hit on "team remove" - the server's 10 team requests/min/IP; waiting 61s as the message says)
+PASS  a member cannot remove people
+      $ exit 1
+      
+      [stderr] Only the team admin can do that. Run `npx leftoff-ai team members` to see who the admin is.
+      (waiting 61s so remove + rotate start in a fresh rate-limit window)
+PASS  admin: team remove member@example.test --rotate
+      $ exit 0
+      Removed member@example.test (e1727c63). Their machines can no longer sync with the team.
+      Seats: 2 of 3 in use. Lower the seat count in `npx leftoff-ai team portal` if you want to pay for fewer.
+      They keep the notes that were already on their machines. Leftoff cannot delete files on someone else's computer.
+      Rotated the team key for this project. Notes on the server are now encrypted with a new key.
+      1 teammate gets the new key automatically on their next sync. Removed members cannot get it.
+      New recovery code for your own other machines (save it in a password manager):
+      [recovery code]
+PASS  the removed member's sync is refused
+      $ exit 1
+      
+      [stderr] You were removed from this team, so this machine can no longer sync with it. Notes already on this machine stay here. Ask the team admin for a new invite if this was a mistake.
+PASS  the removed member cannot push either
+      $ exit 1
+      
+      [stderr] You were removed from this team, so this machine can no longer sync with it. Notes already on this machine stay here. Ask the team admin for a new invite if this was a mistake.
+PASS  the removed member keeps local notes (documented)
+PASS  removed member: doctor says so
+      $ exit 1
+      Optional. Run npx leftoff-ai init --digest when you want a weekly Team brief in Slack.
+      ok   This machine has the team sync key
+      fix  You were removed from this team
+           You were removed from this team, so this machine can no longer sync with it. Notes already on this machine stay here. Ask the team admin for a new invite if this was a mistake.
+PASS  the admin now holds a new key the removed member does not have
+PASS  admin keeps syncing under the new key
+      $ exit 0
+      already up to date
+      1 local file still need sync push
+      pushed NEXT.md
+PASS  the remaining teammate picks up the rotated key automatically on its next sync
+      $ exit 0
+      got the rotated team key
+      kept the other copy at .handoff/conflicts/NEXT-20261208T100515Z.md
+      pulled NEXT.md
+PASS  offline gives a plain message
+      Could not reach 127.0.0.1:9. Check your connection and run the command again. Nothing was changed.
+      
+PASS  server Blobs (18 files) hold no sync key, private key or invite secret
+
+31 of 31 steps passed.

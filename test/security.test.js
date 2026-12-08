@@ -4,7 +4,8 @@ import test from 'node:test'
 import { handleStripeWebhook, revokedKey } from '../src/lib/stripe-license.js'
 import { signLicense, verifyLicense } from '../src/lib/pro-core.js'
 import { readSlots } from '../src/lib/founding-cap.js'
-import { acceptInvite, createInvite, provisionTeamCheckout } from '../src/lib/team-core.js'
+import { provisionTeamCheckout } from '../src/lib/team-core.js'
+import { joinInvite, makeInvite } from '../test-support/team.js'
 import { handleTeamHttp } from '../src/lib/team-http.js'
 import { handleSync } from '../netlify/functions/sync.js'
 import issueLicense from '../netlify/functions/issue-license.js'
@@ -94,8 +95,8 @@ async function teamWithMember(store) {
     metadata: { kind: 'team', seats: '3', interval: 'month' }, customer_details: { email: 'admin@example.com' },
   }, { secret: SECRET, now: NOW })
   const admin = verifyLicense(created.key, SECRET)
-  const invite = await createInvite(store, admin, { now: NOW })
-  const joined = await acceptInvite(store, invite.code, { secret: SECRET, now: NOW })
+  const invite = await makeInvite(store, admin, { now: NOW })
+  const joined = await joinInvite(store, invite, { secret: SECRET, now: NOW })
   return { adminKey: created.key, memberKey: joined.key, teamId: created.teamId }
 }
 
@@ -144,11 +145,13 @@ test('team endpoints validate input and do not echo internals', async () => {
   const { adminKey } = await teamWithMember(store)
   const base = { store, secret: SECRET, env: TEAM_ENV, now: NOW, rate: { limit: 1000 } }
   const join = (body) => handleTeamHttp(teamReq('join', null, { body }), base)
-  assert.equal((await join({ code: '../team-claim/abc' })).status, 400)
-  assert.equal((await join({ code: { $ne: 1 } })).status, 400)
-  assert.equal((await join({ code: 'abcdefghijkl', email: 'not an email' })).status, 400)
-  const unknown = await join({ code: 'abcdefghijkl' })
+  assert.equal((await join({ inviteId: '../team-claim/abc', proof: 'x' })).status, 404)
+  assert.equal((await join({ inviteId: { $ne: 1 }, proof: { $ne: 1 } })).status, 404)
+  assert.equal((await join({ inviteId: 'abcdefghijklmnop', proof: 'x', email: 'not an email' })).status, 400)
+  const unknown = await join({ inviteId: 'abcdefghijklmnop', proof: 'x' })
   assert.deepEqual(await unknown.json(), { error: 'invite_not_found' })
+  // An old-style code has no secret and gets a clear "ask for a new invite".
+  assert.deepEqual(await (await join({ code: 'abcdefghijkl' })).json(), { error: 'invite_old_format' })
   const invite = await handleTeamHttp(teamReq('invite', adminKey, { body: { email: 'x'.repeat(300) + '@example.com' } }), base)
   assert.equal(invite.status, 400)
   const boom = { ...base, store: { ...store, get: async () => { throw new Error('blobs token abc123 exploded') } } }

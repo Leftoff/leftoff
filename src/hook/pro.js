@@ -24,6 +24,7 @@ import {
   parseRecoveryCode,
   saveSyncKey,
 } from '../lib/sync-key.js'
+import { loadMemberKeyPair, unwrapForMember } from '../lib/team-keys.js'
 
 const TEMPLATE_BY_NAME = {
   'BRIEF.md': TEMPLATES.brief,
@@ -298,6 +299,15 @@ async function syncRequest(root, url, options) {
   }
 }
 
+const TEAM_SYNC_ERRORS = {
+  member_removed: 'You were removed from this team, so this machine can no longer sync with it. Notes already on this machine stay here. Ask the team admin for a new invite if this was a mistake.',
+  not_a_member: 'This key is not a member of the team any more. Ask your team admin for a new invite (npx leftoff-ai team invite), then run npx leftoff-ai team join <code> here.',
+  team_inactive: 'The team subscription is not active, so team sync is paused. The team admin can fix billing with npx leftoff-ai team portal.',
+  seat_cap: 'The team has more members than paid seats, so sync is paused. The team admin can add seats with npx leftoff-ai team portal or remove someone with npx leftoff-ai team remove <member>.',
+  team_not_found: 'The server has no record of this team. Check you are logged in with the right team key, or contact support@leftoffai.com.',
+  rate_limit: 'Too many sync requests from this network. Wait a minute and try again.',
+}
+
 async function request(url, { method, credential, body, timeout, fetchImpl }) {
   const fetcher = fetchImpl || globalThis.fetch
   if (typeof fetcher !== 'function') {
@@ -330,6 +340,12 @@ async function request(url, { method, credential, body, timeout, fetchImpl }) {
     throw error
   }
   if (response.status === 409 && payload.error === 'key_mismatch') throw keyMismatch()
+  if (!response.ok && TEAM_SYNC_ERRORS[payload.error]) {
+    const error = new Error(TEAM_SYNC_ERRORS[payload.error])
+    error.code = 'SYNC'
+    error.teamCode = payload.error
+    throw error
+  }
   if (!response.ok) {
     const error = new Error(payload.error ? `Sync failed (${payload.error}).` : `Sync failed (${response.status}).`)
     error.code = 'SYNC'
@@ -430,7 +446,7 @@ async function uploadFiles(root, license, project, files, options) {
   })
 }
 
-export async function pullSync(root, options = {}) {
+async function pullSyncOnce(root, options = {}) {
   const license = options.license || loadLicense(root)
   if (!license) {
     const error = new Error('Not logged in. Run `npx leftoff-ai login <license-key>`. No request was sent.')
@@ -481,7 +497,7 @@ export async function pullSync(root, options = {}) {
   return { notes, project }
 }
 
-export async function pushSync(root, options = {}) {
+async function pushSyncOnce(root, options = {}) {
   const license = options.license || loadLicense(root)
   if (!license) {
     const error = new Error('Not logged in. Run `npx leftoff-ai login <license-key>`. No request was sent.')
@@ -534,6 +550,59 @@ export async function pushSync(root, options = {}) {
   if (project.created) notes.unshift('created .handoff/project.json. Commit it so other machines sync this repo.')
   if (!notes.length) notes.push('nothing to push')
   return { notes, project }
+}
+
+// A team admin who rotates the key leaves a copy sealed to each member's public key. When this
+// machine's key no longer opens the team notes, fetch that copy, open it locally, and retry once.
+async function adoptRotatedTeamKey(root, options) {
+  const license = options.license || loadLicense(root)
+  if (license?.payload?.plan !== 'team') return false
+  const pair = loadMemberKeyPair(root)
+  if (!pair) return false
+  const project = ensureProjectId(root)
+  const base = endpointFor(root, options.endpoint).replace(/\/api\/sync$/, '')
+  let payload
+  try {
+    payload = await request(`${base}/api/team?op=envelope&project=${encodeURIComponent(project.id)}`, {
+      method: 'GET',
+      credential: license.credential,
+      timeout: options.timeout,
+      fetchImpl: options.fetchImpl,
+    })
+  } catch {
+    return false
+  }
+  const opened = unwrapForMember(pair, {
+    teamId: license.payload.teamId,
+    memberId: license.payload.id,
+    projectId: project.id,
+    envelope: payload?.envelope,
+  })
+  if (!opened || keyFingerprint(opened.syncKey) !== payload.fingerprint) return false
+  const current = loadSyncKey(root)
+  if (current && keyFingerprint(current.bytes) === payload.fingerprint) return false
+  saveSyncKey(root, opened.syncKey, 'team-rotation')
+  return true
+}
+
+async function withTeamKeyRefresh(root, options, run) {
+  try {
+    return await run(root, options)
+  } catch (error) {
+    if (error?.code !== 'KEY_MISMATCH') throw error
+    if (!(await adoptRotatedTeamKey(root, options))) throw error
+    const result = await run(root, options)
+    result.notes.unshift('got the rotated team key')
+    return result
+  }
+}
+
+export function pullSync(root, options = {}) {
+  return withTeamKeyRefresh(root, options, pullSyncOnce)
+}
+
+export function pushSync(root, options = {}) {
+  return withTeamKeyRefresh(root, options, pushSyncOnce)
 }
 
 async function adoptSyncKey(root, license, options, log) {
@@ -610,8 +679,8 @@ export async function resetSyncKey(root, options = {}) {
     retryBudgetMs: options.retryBudgetMs,
     sleep: options.sleep,
   })
-  const bytes = generateSyncSecret()
-  saveSyncKey(root, bytes, 'generated')
+  const bytes = options.bytes || generateSyncSecret()
+  saveSyncKey(root, bytes, options.bytes ? 'team-rotation' : 'generated')
   const result = await pushSync(root, options)
   return { code: formatRecoveryCode(bytes), notes: result.notes }
 }

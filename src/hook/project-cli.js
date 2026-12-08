@@ -62,8 +62,13 @@ Usage
   ${LOCAL_CMD} sync key reset [--yes]
   ${LOCAL_CMD} team status
   ${LOCAL_CMD} team claim
-  ${LOCAL_CMD} team invite
-  ${LOCAL_CMD} team join <invite-code>
+  ${LOCAL_CMD} team invite [--email <address>] [--expires 7d]
+  ${LOCAL_CMD} team join <invite-code> [--email <address>]
+  ${LOCAL_CMD} team members
+  ${LOCAL_CMD} team remove <member> [--rotate]
+  ${LOCAL_CMD} team revoke <invite-id>
+  ${LOCAL_CMD} team transfer <member>
+  ${LOCAL_CMD} team rotate-key
   ${LOCAL_CMD} team portal
 
 Pro sync talks to the network only after login. status, save, and tidy never do. Team commands talk to the network.
@@ -118,6 +123,8 @@ const KNOWN_FLAGS = new Set([
   'blocked', 'dont', 'files', 'decision', 'why', 'rejected', 'recovery', 'agents', 'claude',
   'email', 'claude-mem', 'no-color', 'color', 'body', 'status', 'no-license', 'network-error',
 ])
+// Team invite flags: `team invite --expires 7d`, `team remove <member> --rotate`.
+for (const flag of ['expires', 'rotate']) KNOWN_FLAGS.add(flag)
 
 async function main() {
   const flags = parseArgs(process.argv.slice(2))

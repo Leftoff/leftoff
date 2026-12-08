@@ -77,30 +77,29 @@ test('team: admin pushes with the CLI, an invited member pulls and reads the sam
     assert.equal((await runCli(dirA, ['init'], env)).status, 0)
     const loginA = await runCli(dirA, ['login', created.key], env)
     assert.equal(loginA.status, 0, loginA.stderr)
-    const recovery = /([A-Z2-7]{4}(?:-[A-Z2-7]{4}){13})/.exec(loginA.stdout)
-    assert.ok(recovery)
     const invite = await runCli(dirA, ['team', 'invite'], env)
     assert.equal(invite.status, 0, invite.stderr)
-    const code = /Invite code: (\S+)/.exec(invite.stdout)[1]
+    const code = /team join (lo1\.\S+)/.exec(invite.stdout)[1]
 
-    // Member B joins with the invite code and gets their own team key.
+    // B joins with one command and no recovery code. The project id comes with the invite.
     assert.equal((await runCli(dirB, ['init'], env)).status, 0)
+    fs.rmSync(path.join(dirB, '.handoff', 'project.json'), { force: true })
     const join = await runCli(dirB, ['team', 'join', code], env)
     assert.equal(join.status, 0, join.stderr)
+    assert.match(join.stdout, /Joined team/)
     const keyA = JSON.parse(fs.readFileSync(path.join(dirA, '.handoff/state/license.json'), 'utf8')).key
     const keyB = JSON.parse(fs.readFileSync(path.join(dirB, '.handoff/state/license.json'), 'utf8')).key
     assert.notEqual(keyA, keyB)
+    assert.equal(
+      JSON.parse(fs.readFileSync(path.join(dirB, '.handoff/project.json'), 'utf8')).id,
+      JSON.parse(fs.readFileSync(path.join(dirA, '.handoff/project.json'), 'utf8')).id,
+    )
 
-    // A pushes memory.
+    // A pushes memory, B pulls it.
     fs.writeFileSync(path.join(dirA, '.handoff', 'NEXT.md'), '# Next\n\n## Now\n\n- Team note from member A\n')
     const pushed = await runCli(dirA, ['sync', 'push'], env)
     assert.equal(pushed.status, 0, pushed.stderr)
     assert.match(pushed.stdout, /pushed NEXT.md/)
-
-    // B pulls the same project, using the recovery code from A's first login.
-    fs.copyFileSync(path.join(dirA, '.handoff', 'project.json'), path.join(dirB, '.handoff', 'project.json'))
-    const loginB = await runCli(dirB, ['login', keyB, '--recovery', recovery[1]], env)
-    assert.equal(loginB.status, 0, loginB.stderr)
     const pulled = await runCli(dirB, ['sync', 'pull'], env)
     assert.equal(pulled.status, 0, `B pull failed: ${pulled.stderr || pulled.stdout}`)
     assert.match(fs.readFileSync(path.join(dirB, '.handoff', 'NEXT.md'), 'utf8'), /Team note from member A/)
@@ -112,6 +111,12 @@ test('team: admin pushes with the CLI, an invited member pulls and reads the sam
     const pulledA = await runCli(dirA, ['sync', 'pull'], env)
     assert.equal(pulledA.status, 0, `A pull failed: ${pulledA.stderr || pulledA.stdout}`)
     assert.match(fs.readFileSync(path.join(dirA, '.handoff', 'DECISIONS.md'), 'utf8'), /Reply from member B/)
+
+    // The server only ever held ciphertext and wrapped blobs, never the sync key.
+    const secretA = JSON.parse(fs.readFileSync(path.join(dirA, '.handoff/state/sync-key.json'), 'utf8')).secret
+    const everything = JSON.stringify([...syncStore.dump().values(), ...licenseStore.dump().values()])
+    assert.ok(!everything.includes(secretA))
+    assert.ok(!everything.includes(code.split('.')[2]))
   } finally {
     await new Promise((resolve) => server.close(resolve))
     remove(dirA)
