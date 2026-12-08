@@ -7,10 +7,18 @@ import {
   assertStripeKey,
   claimFoundingTeam,
   createInvite,
+  envelopeFor,
+  isTeamAdmin,
   loadTeam,
+  membersFor,
   publicTeam,
+  registerPublicKey,
+  removeMember,
+  revokeInvite,
+  rotateKey,
   teamEnabled,
   teamSessionKey,
+  transferAdmin,
 } from './team-core.js'
 
 function json(body, status = 200, extra = {}) {
@@ -43,7 +51,6 @@ async function stripeForm(secret, path, params, fetchImpl, env) {
   return payload
 }
 
-const INVITE_CODE_PATTERN = /^[A-Za-z0-9_-]{6,64}$/
 const STRIPE_URL_PATTERN = /^https:\/\/(checkout|billing)\.stripe\.com\//
 
 function cleanEmail(value) {
@@ -55,6 +62,41 @@ function cleanEmail(value) {
 // Only our own short codes ("TEAM" errors) are shown to callers. Anything else is reported generically.
 function publicError(error, fallback) {
   return error?.code === 'TEAM' && typeof error.message === 'string' && /^[a-z_]{2,40}$/.test(error.message) ? error.message : fallback
+}
+
+const TEAM_STATUS = {
+  admin_required: 403,
+  not_a_member: 403,
+  member_removed: 403,
+  team_inactive: 403,
+  team_not_found: 404,
+  seat_cap: 409,
+  invite_not_found: 404,
+  invite_used: 410,
+  invite_revoked: 410,
+  invite_expired: 410,
+  invite_email: 403,
+  invite_email_required: 403,
+  member_not_found: 404,
+  member_ambiguous: 409,
+  no_envelope: 404,
+}
+
+function teamFailure(error, fallback = 'team') {
+  const code = publicError(error, fallback)
+  const detail = error?.code === 'TEAM' && error.detail && typeof error.detail === 'object' ? error.detail : {}
+  const safe = {}
+  for (const key of ['seats', 'used', 'pending', 'email']) if (detail[key] != null) safe[key] = detail[key]
+  return json({ error: code, ...safe }, TEAM_STATUS[code] || 400)
+}
+
+async function readBody(req) {
+  try {
+    const body = await req.json()
+    return body && typeof body === 'object' ? body : {}
+  } catch {
+    return {}
+  }
 }
 
 function stripeUrl(session) {
@@ -145,17 +187,21 @@ export async function handleTeamHttp(req, { store, secret, env = process.env, fe
     }
   }
   if (op === 'join' && req.method === 'POST') {
-    let body = {}
-    try { body = await req.json() } catch { body = {} }
-    const code = typeof body.code === 'string' ? body.code.trim() : ''
-    if (!INVITE_CODE_PATTERN.test(code)) return json({ error: 'invite_not_found' }, 400)
+    const body = await readBody(req)
     const email = cleanEmail(body.email)
     if (email === undefined) return json({ error: 'email' }, 400)
+    // Codes from before 0.9.2 were a bare id with no secret. They cannot carry a key, so ask for a new one.
+    if (typeof body.code === 'string' && !body.inviteId) return json({ error: 'invite_old_format' }, 400)
     try {
-      const result = await acceptInvite(store, code, { secret, email, now })
+      const result = await acceptInvite(store, {
+        inviteId: typeof body.inviteId === 'string' ? body.inviteId : '',
+        proof: typeof body.proof === 'string' ? body.proof : '',
+        email,
+        publicKey: body.publicKey ?? null,
+      }, { secret, now, check: body.check === true })
       return json(result)
     } catch (error) {
-      return json({ error: publicError(error, 'invite') }, 400)
+      return teamFailure(error, 'invite_not_found')
     }
   }
   const license = verifyLicense(bearer(req), secret)
@@ -178,25 +224,67 @@ export async function handleTeamHttp(req, { store, secret, env = process.env, fe
   if (op === 'status' && req.method === 'GET') {
     if (license.plan !== 'team') return json({ plan: license.plan, team: null })
     const team = await loadTeam(store, license.teamId)
-    return json({ plan: 'team', role: license.role || null, team: publicTeam(team) })
+    const member = (team?.members || []).some((item) => item.id === license.id)
+    const removed = !member && (team?.removed || []).some((item) => item.id === license.id)
+    return json({
+      plan: 'team',
+      role: !team ? null : isTeamAdmin(team, license) ? 'admin' : member ? 'member' : null,
+      member,
+      removed,
+      team: publicTeam(team),
+    })
   }
   if (op === 'invite' && req.method === 'POST') {
-    let body = {}
-    try { body = await req.json() } catch { body = {} }
+    if (license.plan !== 'team') return json({ error: 'team_required' }, 400)
+    const body = await readBody(req)
     const email = cleanEmail(body.email)
     if (email === undefined) return json({ error: 'email' }, 400)
     try {
-      const result = await createInvite(store, license, { email, now })
+      const result = await createInvite(store, license, {
+        inviteId: body.inviteId,
+        verifier: body.verifier,
+        wrapped: body.wrapped,
+        projectId: body.projectId,
+        ttlMs: body.ttlMs ?? undefined,
+        publicKey: body.publicKey ?? null,
+        email,
+        now,
+      })
       return json(result)
     } catch (error) {
-      return json({ error: publicError(error, 'team') }, 403)
+      return teamFailure(error)
+    }
+  }
+  if (license.plan === 'team' && (op === 'members' || op === 'envelope') && req.method === 'GET') {
+    try {
+      if (op === 'members') return json(await membersFor(store, license, { now }))
+      return json(await envelopeFor(store, license, url.searchParams.get('project'), { now }))
+    } catch (error) {
+      return teamFailure(error)
+    }
+  }
+  if (license.plan === 'team' && ['remove', 'revoke', 'transfer', 'rotate', 'pubkey'].includes(op) && req.method === 'POST') {
+    const body = await readBody(req)
+    try {
+      if (op === 'remove') return json(await removeMember(store, license, body.member, { now }))
+      if (op === 'revoke') return json(await revokeInvite(store, license, body.inviteId, { now }))
+      if (op === 'transfer') return json(await transferAdmin(store, license, body.member, { now }))
+      if (op === 'pubkey') return json(await registerPublicKey(store, license, body.publicKey, { now }))
+      return json(await rotateKey(store, license, {
+        projectId: body.projectId,
+        fingerprint: body.fingerprint,
+        envelopes: body.envelopes,
+        publicKey: body.publicKey ?? null,
+      }, { now }))
+    } catch (error) {
+      return teamFailure(error)
     }
   }
   if (op === 'portal' && req.method === 'POST') {
     if (license.plan !== 'team') return json({ error: 'team_required' }, 400)
     const team = await loadTeam(store, license.teamId)
     // Billing (cancel, card, invoices) is for the team admin only, not every invited member.
-    if (!team || (license.role !== 'admin' && license.id !== team.adminId)) return json({ error: 'admin_required' }, 403)
+    if (!team || !isTeamAdmin(team, license)) return json({ error: 'admin_required' }, 403)
     if (!team?.stripeCustomerId) return json({ error: 'no_billing' }, 400)
     const origin = env.TEAM_SITE_ORIGIN || 'https://leftoffai.com'
     try {

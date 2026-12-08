@@ -22,7 +22,7 @@ import {
 } from './hook/engine.js'
 import { findProjectRoot, readSaveStdin, runMcp } from './hook/mcp.js'
 import { loadLicense, pullSync, runProCommand } from './hook/pro.js'
-import { runTeamCommand } from './hook/team.js'
+import { runTeamCommand, teamDoctorChecks } from './hook/team.js'
 import { takeFreeTip, takeMcpHint, takeTip } from './hook/tips.js'
 import { CODEX_GLOBAL_NOTE, installMcp } from './mcp/install.js'
 import {
@@ -71,8 +71,13 @@ Usage
   ${LOCAL_CMD} sync key reset [--yes]
   ${LOCAL_CMD} team status
   ${LOCAL_CMD} team claim
-  ${LOCAL_CMD} team invite
-  ${LOCAL_CMD} team join <invite-code>
+  ${LOCAL_CMD} team invite [--email <address>] [--expires 7d]
+  ${LOCAL_CMD} team join <invite-code> [--email <address>]
+  ${LOCAL_CMD} team members
+  ${LOCAL_CMD} team remove <member> [--rotate]
+  ${LOCAL_CMD} team revoke <invite-id>
+  ${LOCAL_CMD} team transfer <member>
+  ${LOCAL_CMD} team rotate-key
   ${LOCAL_CMD} team portal
 
 The same commands work as \`${INIT_CMD.split(' ')[1]}\` or \`leftoff\` when that
@@ -234,6 +239,9 @@ function unknownFlag(flags) {
   return Object.keys(flags).find((key) => key !== '_' && !KNOWN_FLAGS.has(key)) || null
 }
 
+// Team invite flags: `team invite --expires 7d`, `team remove <member> --rotate`.
+for (const flag of ['expires', 'rotate']) KNOWN_FLAGS.add(flag)
+
 export async function main(argv = [], options = {}) {
   const log = options.log || ((message) => process.stdout.write(`${message}\n`))
   const warn = options.warn || ((message) => process.stderr.write(`${message}\n`))
@@ -341,6 +349,7 @@ export async function main(argv = [], options = {}) {
       const color = useColor(tty, options.env || process.env)
       if (flags.fix) initProject(cwd, {})
       const checks = inspectDoctor(cwd, { version: pkg.version })
+      checks.push(...await teamDoctorChecks(cwd, { fetchImpl: options.fetchImpl }))
       if (flags.json) log(JSON.stringify(checks, null, 2))
       else log(formatDoctor(checks, { color }).trimEnd())
       return checks.some((check) => !check.ok && check.level !== 'info') ? 1 : 0

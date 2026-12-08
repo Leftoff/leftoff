@@ -7,11 +7,13 @@ import path from 'node:path'
 import { handleStripeWebhook } from '../src/lib/stripe-license.js'
 import { signLicense, verifyLicense } from '../src/lib/pro-core.js'
 import { claimFoundingSlot, readSlots, releaseFoundingSlot, summarizeSpots } from '../src/lib/founding-cap.js'
-import { acceptInvite, claimFoundingTeam, createInvite, evaluateTeamAccess, handleTeamStripeEvent, provisionTeamCheckout } from '../src/lib/team-core.js'
+import { claimFoundingTeam, evaluateTeamAccess, handleTeamStripeEvent, provisionTeamCheckout } from '../src/lib/team-core.js'
 import { handleTeamHttp } from '../src/lib/team-http.js'
 import { handleSpots, resetSpotsCache } from '../netlify/functions/spots.js'
 import { handleSync } from '../netlify/functions/sync.js'
 import { runTeamCommand } from '../src/hook/team.js'
+import { joinInvite, makeInvite } from '../test-support/team.js'
+import { formatInviteCode } from '../src/lib/team-keys.js'
 
 const SECRET = 'team-test-secret'
 const WEBHOOK = ['whsec', 'team'].join('_')
@@ -106,8 +108,8 @@ test('a team shares one sync prefix and a failed payment revokes after the grace
   const created = await provisionTeamCheckout(store, session, { secret: SECRET, now: NOW })
   const admin = verifyLicense(created.key, SECRET)
   assert.equal(admin.plan, 'team')
-  const invite = await createInvite(store, admin, { email: 'mate@example.com', now: NOW })
-  const joined = await acceptInvite(store, invite.code, { secret: SECRET, now: NOW })
+  const invite = await makeInvite(store, admin, { email: 'mate@example.com', now: NOW })
+  const joined = await joinInvite(store, invite, { secret: SECRET, now: NOW, email: 'mate@example.com' })
   const member = verifyLicense(joined.key, SECRET)
   const project = '66666666-6666-6666-6666-666666666666'
   const syncStore = memoryStore()
@@ -190,9 +192,9 @@ test('team join stores the member key on this machine', async () => {
   const session = { id: 'cs_live_teamcheckout0002', mode: 'subscription', metadata: { kind: 'team', seats: '2', interval: 'year' }, subscription: 'sub_2' }
   const created = await provisionTeamCheckout(store, session, { secret: SECRET, now: NOW })
   const admin = verifyLicense(created.key, SECRET)
-  const invite = await createInvite(store, admin, { now: NOW })
+  const invite = await makeInvite(store, admin, { now: NOW })
   try {
-    const code = await runTeamCommand(root, { _: ['team', 'join', invite.code] }, {
+    const code = await runTeamCommand(root, { _: ['team', 'join', formatInviteCode(invite.secret)] }, {
       log() {},
       warn() {},
       fetchImpl: async (url, options) => handleTeamHttp(new Request(url, options), { store, secret: SECRET, env: { TEAM_ENABLED: '1' }, now: NOW }),
@@ -214,5 +216,5 @@ test('seat cap stops another invite', async () => {
     subscription: 'sub_3',
   }, { secret: SECRET, now: NOW })
   const admin = verifyLicense(created.key, SECRET)
-  await assert.rejects(() => createInvite(store, admin, { now: NOW }), /seat_cap/)
+  await assert.rejects(() => makeInvite(store, admin, { now: NOW }), /seat_cap/)
 })
