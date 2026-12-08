@@ -125,6 +125,7 @@ export async function checkRateLimit(store, {
 } = {}) {
   if (!store) return { ok: true, skipped: true, limit }
   const key = rateLimitKey(ip || 'unknown', bucket, now, windowMs)
+  let lastCount = 0
   for (let attempt = 0; attempt < MAX_CAS_ATTEMPTS; attempt += 1) {
     let entry = null
     try {
@@ -134,6 +135,7 @@ export async function checkRateLimit(store, {
       return { ok: true, skipped: true, limit }
     }
     const count = (Number(entry?.data?.count) || 0) + 1
+    lastCount = Math.max(lastCount, count - 1)
     try {
       const write = await writeRateEntry(store, key, { count, at: now }, entry)
       if (!write.written) {
@@ -147,6 +149,11 @@ export async function checkRateLimit(store, {
     } catch {
       return { ok: true, skipped: true, limit }
     }
+  }
+  // Heavy contention on one counter means many requests at once. If the count we last saw is
+  // already at the limit, refuse; otherwise let the request through uncounted.
+  if (lastCount >= limit) {
+    return { ok: false, count: lastCount + 1, limit, remaining: 0, retryAfter: retryAfterSeconds(now, windowMs) }
   }
   return { ok: true, skipped: true, limit }
 }
