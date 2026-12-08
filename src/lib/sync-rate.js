@@ -50,7 +50,7 @@ export function syncRateLimitedResponse(result, scope) {
 }
 
 // Returns a 429 Response when the IP is over its limit, otherwise null.
-export async function limitSyncIp(req, store, { ip, now = Date.now(), limits = SYNC_LIMITS } = {}) {
+export async function limitSyncIp(req, store, { ip, now = Date.now(), limits = SYNC_LIMITS, onResult } = {}) {
   if (!store) return null
   const result = await checkRateLimit(store, {
     ip: clientIp(req, ip),
@@ -59,18 +59,20 @@ export async function limitSyncIp(req, store, { ip, now = Date.now(), limits = S
     limit: limits.ipPerMinute,
     windowMs: MINUTE_MS,
   })
+  if (typeof onResult === 'function') onResult(result)
   return result.ok ? null : syncRateLimitedResponse({ ...result, windowMs: MINUTE_MS }, 'ip')
 }
 
 // Returns a 429 Response when the license is over its minute or day limit, otherwise null.
 // The license id is used as the counter key; it is hashed before it is stored.
-export async function limitSyncLicense(store, licenseId, { now = Date.now(), limits = SYNC_LIMITS } = {}) {
+export async function limitSyncLicense(store, licenseId, { now = Date.now(), limits = SYNC_LIMITS, onResult } = {}) {
   if (!store || !licenseId) return null
   const id = `license:${licenseId}`
   const [minute, day] = await Promise.all([
     checkRateLimit(store, { ip: id, bucket: 'sync-license-min', now, limit: limits.licensePerMinute, windowMs: MINUTE_MS }),
     checkRateLimit(store, { ip: id, bucket: 'sync-license-day', now, limit: limits.licensePerDay, windowMs: DAY_MS }),
   ])
+  if (typeof onResult === 'function') onResult(minute)
   if (!day.ok) return syncRateLimitedResponse({ ...day, windowMs: DAY_MS }, 'license')
   if (!minute.ok) return syncRateLimitedResponse({ ...minute, windowMs: MINUTE_MS }, 'license')
   return null

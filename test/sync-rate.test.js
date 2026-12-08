@@ -289,3 +289,14 @@ test('a typed sync command gives up quietly retrying after three 429s and says s
     remove(dir)
   }
 })
+
+test('sync responses say how many requests are left', async () => {
+  const s = stores()
+  const res = await call(s, {})
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('x-ratelimit-limit'), String(SYNC_LIMITS.licensePerMinute))
+  assert.equal(res.headers.get('x-ratelimit-remaining'), String(SYNC_LIMITS.licensePerMinute - 1))
+  const bad = await call(s, { token: 'bogus' })
+  assert.equal(bad.status, 401)
+  assert.equal(bad.headers.get('x-ratelimit-limit'), String(SYNC_LIMITS.ipPerMinute))
+})

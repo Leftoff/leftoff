@@ -70,14 +70,14 @@ The same webhook also handles `charge.refunded` and `charge.dispute.created`. Ad
 
 ## Rate limiting
 
-`/api/pro/key` and `/api/team` have two layers:
+`/api/sync` and `/api/team` have two layers (the Personal plan allows two native rules per site; `/api/pro/key` moved to the app limiter only in 0.9.2 so `/api/sync` could have one):
 
-- A native Netlify code-based rule (10 requests / 60 seconds per IP + domain). Netlify counts this asynchronously so that it adds no latency, and enforcement can take up to 10 seconds. Counts may also be applied per edge node. This rule is a backup. It does not reliably set `x-ratelimit-remaining`; those headers come from the app limiter.
+- A native Netlify code-based rule (`/api/team`: 10 requests / 60 seconds per IP + domain; `/api/sync`: 600). Netlify counts this asynchronously so that it adds no latency, and enforcement can take up to 10 seconds. Counts may also be applied per edge node. This rule is a backup. It does not reliably set `x-ratelimit-remaining`; those headers come from the app limiter.
 - An app-level fixed-window limiter in `src/lib/rate-limit.js`, stored in the `leftoff-licenses` Blobs store under `ratelimit/<bucket>/<hashed-ip>/<window>`. It uses `context.ip`, or the `x-nf-client-connection-ip` header, never `X-Forwarded-For`. Reads use strong consistency. Increments use If-Match / If-None-Match so a stale read cannot reset the counter. A Blobs outage fails open.
 
-`/api/pro/spots` uses only the app limiter.
+`/api/pro/key` and `/api/pro/spots` use only the app limiter.
 
-`/api/sync` uses only the app limiter (the Personal plan allows two native rules per site, and both are used). Limits, in `src/lib/sync-rate.js`:
+`/api/sync` limits, in `src/lib/sync-rate.js` (plus the native 600 / minute per IP rule, which blocks a flood at the edge before the function runs):
 
 - 600 requests a minute per client IP, checked before the license, so a flood with bad keys is cut off. Far above the per-license cap so a team behind one office IP never shares a tight limit.
 - 120 requests a minute and 5,000 a day (UTC) per license. A pull is 1 request and a push is 2; the Stop hook pushes at most every 5 seconds per session, so rapid saves on three machines are about 72 a minute.

@@ -12,7 +12,7 @@ import path from 'node:path'
 const args = process.argv.slice(2)
 const gateIndex = args.indexOf('--gate')
 const gate = gateIndex >= 0 ? args[gateIndex + 1] : 'V040'
-const positional = args.filter((_, i) => i !== gateIndex && i !== gateIndex + 1)
+const positional = gateIndex >= 0 ? args.filter((_, i) => i !== gateIndex && i !== gateIndex + 1) : args
 const mode = positional[0]
 const dir = path.resolve(positional[1] || 'site')
 const GATES = ['V040', 'PROMONTH']

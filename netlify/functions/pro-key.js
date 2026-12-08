@@ -1,11 +1,9 @@
 import { getStore } from '@netlify/blobs'
 import { handleProKey } from '../../src/lib/stripe-license.js'
 
-export const config = {
-  path: '/api/pro/key',
-  // Personal plan allows 2 code-based rules. Immediate 429s also come from src/lib/rate-limit.js.
-  rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ['ip', 'domain'] },
-}
+// The Personal plan allows 2 code-based rate-limit rules per site. They protect /api/sync and
+// /api/team. This endpoint keeps its app-level limit (10 a minute per IP) from src/lib/rate-limit.js.
+export const config = { path: '/api/pro/key' }
 
 export default async function proKey(req, context) {
   return handleProKey(req, {

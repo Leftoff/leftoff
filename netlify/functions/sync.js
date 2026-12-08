@@ -5,7 +5,12 @@ import { assertTeamAccess, syncScopeForLicense } from '../../src/lib/team-core.j
 import { capUpdatedAt, effectiveTimeMs, saveSnapshot } from '../../src/lib/sync-history.js'
 import { limitSyncIp, limitSyncLicense } from '../../src/lib/sync-rate.js'
 
-export const config = { path: '/api/sync' }
+export const config = {
+  path: '/api/sync',
+  // Native Netlify rule: blocks a flood at the edge before the function runs, so it costs no compute.
+  // Same number as the app's per-IP cap. The app limiter gives the friendly 429 and the per-license caps.
+  rateLimit: { windowLimit: 600, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+}
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -36,19 +41,31 @@ async function removeKey(store, key) {
   if (typeof store.setJSON === 'function') await store.setJSON(key, null)
 }
 
-export async function handleSync(req, { store, secret, licenseStore, rateStore, ip, rateLimits, now = Date.now() } = {}) {
+// Adds x-ratelimit-* headers for the tightest limit this request was counted against.
+export async function handleSync(req, opts = {}) {
+  const counted = []
+  const response = await handleSyncCore(req, { ...opts, onRate: (result) => { if (result && !result.skipped) counted.push(result) } })
+  if (!counted.length || response.status === 429) return response
+  const tightest = counted.reduce((a, b) => ((b.remaining ?? 0) < (a.remaining ?? 0) ? b : a))
+  const headers = new Headers(response.headers)
+  headers.set('x-ratelimit-limit', String(tightest.limit))
+  headers.set('x-ratelimit-remaining', String(Math.max(0, tightest.remaining ?? 0)))
+  return new Response(response.body, { status: response.status, headers })
+}
+
+async function handleSyncCore(req, { store, secret, licenseStore, rateStore, ip, rateLimits, onRate, now = Date.now() } = {}) {
   if (req.method !== 'GET' && req.method !== 'PUT' && req.method !== 'DELETE') return json({ error: 'method' }, 405)
   const licenseSecret = secret ?? process.env.LEFTOFF_LICENSE_SECRET
   if (!licenseSecret) return json({ error: 'server_unconfigured' }, 500)
   // Rate limits run before any sync work. The counters live in the licenses store.
   const limiter = rateStore === undefined ? licenseStore : rateStore
-  const ipLimited = await limitSyncIp(req, limiter, { ip, now, limits: rateLimits })
+  const ipLimited = await limitSyncIp(req, limiter, { ip, now, limits: rateLimits, onResult: onRate })
   if (ipLimited) return ipLimited
   const header = req.headers.get('authorization') || ''
   const token = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : ''
   const license = verifyLicense(token, licenseSecret)
   if (!license) return json({ error: 'unauthorized' }, 401)
-  const licenseLimited = await limitSyncLicense(limiter, license.id, { now, limits: rateLimits })
+  const licenseLimited = await limitSyncLicense(limiter, license.id, { now, limits: rateLimits, onResult: onRate })
   if (licenseLimited) return licenseLimited
 
   // Refunded or disputed licenses are cut off. Strongly consistent, and fail closed.
