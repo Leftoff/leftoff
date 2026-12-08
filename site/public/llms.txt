@@ -1,6 +1,6 @@
-# Leftoff
+# Leftoff AI
 
-> Your AI forgets where you left off when you switch tools, machines, or sessions. Leftoff keeps shared project memory in your repo as plain markdown, for Claude Code, Cursor, and Codex.
+> Your AI forgets where you left off when you switch tools, machines, or sessions. Leftoff AI keeps shared project memory in your repo as plain markdown, for Claude Code, Cursor, and Codex.
 
 Leftoff writes a short handoff into the repo as markdown (`.handoff`: where you left off, decisions, notes). You commit it with the project, so the team and every AI tool share the same notes. It is free and open source (MIT), with no account, no background service, no model calls, and no telemetry in the free CLI. It lives in the repo, so you can read it and review it in a pull request.
 
@@ -30,9 +30,11 @@ Install with `npx leftoff-ai init`. The npm package is `leftoff-ai` (MIT license
 - [How to make Claude Code remember context between sessions](https://leftoffai.com/guides/claude-code-remember-context-between-sessions/): CLAUDE.md, --continue and a handoff file, and how to automate them.
 - [Cursor keeps losing context: how to keep project memory](https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/): Why Cursor forgets, what rules can and cannot hold, and a handoff file for the rest.
 - [CLAUDE.md vs .cursor/rules vs AGENTS.md vs a handoff file](https://leftoffai.com/guides/claude-md-vs-cursor-rules-vs-handoff-file/): What goes in each instruction file, and where current state belongs.
-- [What happens when Claude Code compacts, and how to keep your place](https://leftoffai.com/guides/claude-code-compaction-keep-your-place/): What survives /compact, and two hooks that keep your plan through it.
+- [Claude Code /compact: what survives, what gets lost, and how to keep your place](https://leftoffai.com/guides/claude-code-compaction-keep-your-place/): What survives /compact, and two hooks that keep your plan through it.
 - [Cursor removed Memories: what to use instead](https://leftoffai.com/guides/cursor-memories-removed-what-to-use-instead/): How to export old memories, what rules and AGENTS.md still cover, and a repo file for the rest.
 - [Claude Code MEMORY.md 200-line limit: what loads and what to do](https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/): Why only the first 200 lines or 25KB of MEMORY.md load, how to check yours, and how to keep memory small.
+- [Use an MCP memory server for persistent project memory in AI coding agents](https://leftoffai.com/guides/mcp-memory-server/): Turn on Leftoff AI's MCP server for Claude Code, Cursor and Codex, its six tools, and its limits.
+- [Moving from claude-mem to Leftoff: what imports and what changes](https://leftoffai.com/guides/claude-mem-import/): How the two differ, how to import a claude-mem export, and what the import does not carry over.
 
 ## Team
 

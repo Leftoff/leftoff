@@ -3,19 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Guides: project memory for Claude Code and Cursor | Leftoff</title>
+    <title>Guides: project memory for Claude Code and Cursor | Leftoff AI</title>
     <meta name="description" content="Practical guides on keeping project memory in Claude Code and Cursor: CLAUDE.md, rules, handoff files and compaction. From the Leftoff team." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/guides/" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
     <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
-    <meta name="application-name" content="Leftoff" />
+    <meta name="application-name" content="Leftoff AI" />
     <meta name="author" content="The Leftoff team" />
-    <meta name="keywords" content="Claude Code guides, Cursor guides, project memory, CLAUDE.md, cursor rules, handoff file, leftoff-ai" />
+    <meta name="keywords" content="Leftoff AI, Claude Code guides, Cursor guides, project memory, CLAUDE.md, cursor rules, handoff file, leftoff-ai" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Leftoff" />
+    <meta property="og:site_name" content="Leftoff AI" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Guides: project memory for Claude Code and Cursor | Leftoff" />
+    <meta property="og:title" content="Guides: project memory for Claude Code and Cursor | Leftoff AI" />
     <meta property="og:description" content="Practical guides on keeping project memory in Claude Code and Cursor: CLAUDE.md, rules, handoff files and compaction. From the Leftoff team." />
     <meta property="og:url" content="https://leftoffai.com/guides/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Guides: project memory for Claude Code and Cursor | Leftoff" />
+    <meta name="twitter:title" content="Guides: project memory for Claude Code and Cursor | Leftoff AI" />
     <meta name="twitter:description" content="Practical guides on keeping project memory in Claude Code and Cursor: CLAUDE.md, rules, handoff files and compaction. From the Leftoff team." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
@@ -44,7 +44,8 @@
     {
       "@type": "Organization",
       "@id": "https://leftoffai.com/#org",
-      "name": "Leftoff",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
       "url": "https://leftoffai.com/",
       "logo": "https://leftoffai.com/icon-512.png",
       "sameAs": [
@@ -58,7 +59,8 @@
       "@type": "WebSite",
       "@id": "https://leftoffai.com/#website",
       "url": "https://leftoffai.com/",
-      "name": "Leftoff",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://leftoffai.com/#org"
@@ -68,7 +70,7 @@
       "@type": "CollectionPage",
       "@id": "https://leftoffai.com/guides/#page",
       "url": "https://leftoffai.com/guides/",
-      "name": "Leftoff guides",
+      "name": "Leftoff AI guides",
       "description": "Practical guides on keeping project memory in Claude Code and Cursor: CLAUDE.md, rules, handoff files and compaction. From the Leftoff team.",
       "isPartOf": {
         "@id": "https://leftoffai.com/#website"
@@ -98,7 +100,31 @@
             "@type": "ListItem",
             "position": 4,
             "url": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/",
-            "name": "What happens when Claude Code compacts, and how to keep your place"
+            "name": "Claude Code /compact: what survives, what gets lost, and how to keep your place"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "url": "https://leftoffai.com/guides/cursor-memories-removed-what-to-use-instead/",
+            "name": "Cursor removed Memories: what to use instead"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "url": "https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/",
+            "name": "Claude Code MEMORY.md 200-line limit: what loads and what to do"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "url": "https://leftoffai.com/guides/mcp-memory-server/",
+            "name": "Use an MCP memory server for persistent project memory in AI coding agents"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "url": "https://leftoffai.com/guides/claude-mem-import/",
+            "name": "Moving from claude-mem to Leftoff: what imports and what changes"
           }
         ]
       }
@@ -109,7 +135,7 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Leftoff",
+          "name": "Leftoff AI",
           "item": "https://leftoffai.com/"
         },
         {
@@ -167,7 +193,7 @@
           <p>What goes in each instruction file, and where current state belongs.</p>
         </li>
         <li>
-          <a class="guide-link" href="/guides/claude-code-compaction-keep-your-place/">What happens when Claude Code compacts, and how to keep your place</a>
+          <a class="guide-link" href="/guides/claude-code-compaction-keep-your-place/">Claude Code /compact: what survives, what gets lost, and how to keep your place</a>
           <p>What survives /compact, and two hooks that keep your plan through it.</p>
         </li>
         <li>
@@ -177,6 +203,14 @@
         <li>
           <a class="guide-link" href="/guides/claude-code-memory-md-200-line-limit/">Claude Code MEMORY.md 200-line limit: what loads and what to do</a>
           <p>Why only the start of MEMORY.md loads, how to check yours, and how to keep memory small.</p>
+        </li>
+        <li>
+          <a class="guide-link" href="/guides/mcp-memory-server/">Use an MCP memory server for persistent project memory in AI coding agents</a>
+          <p>Turn on Leftoff's MCP server for Claude Code, Cursor and Codex: the six tools, where notes live, and its limits.</p>
+        </li>
+        <li>
+          <a class="guide-link" href="/guides/claude-mem-import/">Moving from claude-mem to Leftoff: what imports and what changes</a>
+          <p>How the two differ, how to import a claude-mem export, and what the import does not carry over.</p>
         </li>
       </ul>
 

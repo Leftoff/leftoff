@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>How to make Claude Code remember context between sessions | Leftoff</title>
-    <meta name="description" content="Claude Code starts every session with a fresh context window. Here is how to use CLAUDE.md, --continue and a small handoff file to keep your place, and how Leftoff automates it." />
+    <title>How to make Claude Code remember context between sessions | Leftoff AI</title>
+    <meta name="description" content="Claude Code starts every session with a fresh context window. Here is how to use CLAUDE.md, --continue and a small handoff file to keep your place, and how Leftoff AI automates it." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/guides/claude-code-remember-context-between-sessions/" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
     <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
-    <meta name="application-name" content="Leftoff" />
+    <meta name="application-name" content="Leftoff AI" />
     <meta name="author" content="The Leftoff team" />
-    <meta name="keywords" content="Claude Code memory, Claude Code remember context, Claude Code between sessions, CLAUDE.md, claude --continue, handoff file, project memory, leftoff-ai" />
+    <meta name="keywords" content="Leftoff AI, Claude Code memory, Claude Code remember context, Claude Code between sessions, CLAUDE.md, claude --continue, handoff file, project memory, leftoff-ai" />
     <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="Leftoff" />
+    <meta property="og:site_name" content="Leftoff AI" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="How to make Claude Code remember context between sessions | Leftoff" />
-    <meta property="og:description" content="Claude Code starts every session with a fresh context window. Here is how to use CLAUDE.md, --continue and a small handoff file to keep your place, and how Leftoff automates it." />
+    <meta property="og:title" content="How to make Claude Code remember context between sessions | Leftoff AI" />
+    <meta property="og:description" content="Claude Code starts every session with a fresh context window. Here is how to use CLAUDE.md, --continue and a small handoff file to keep your place, and how Leftoff AI automates it." />
     <meta property="og:url" content="https://leftoffai.com/guides/claude-code-remember-context-between-sessions/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -27,8 +27,8 @@
     <meta property="article:modified_time" content="2026-12-08" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="How to make Claude Code remember context between sessions | Leftoff" />
-    <meta name="twitter:description" content="Claude Code starts every session with a fresh context window. Here is how to use CLAUDE.md, --continue and a small handoff file to keep your place, and how Leftoff automates it." />
+    <meta name="twitter:title" content="How to make Claude Code remember context between sessions | Leftoff AI" />
+    <meta name="twitter:description" content="Claude Code starts every session with a fresh context window. Here is how to use CLAUDE.md, --continue and a small handoff file to keep your place, and how Leftoff AI automates it." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta name="theme-color" content="#07080b" />
@@ -47,7 +47,8 @@
     {
       "@type": "Organization",
       "@id": "https://leftoffai.com/#org",
-      "name": "Leftoff",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
       "url": "https://leftoffai.com/",
       "logo": "https://leftoffai.com/icon-512.png",
       "sameAs": [
@@ -61,7 +62,8 @@
       "@type": "WebSite",
       "@id": "https://leftoffai.com/#website",
       "url": "https://leftoffai.com/",
-      "name": "Leftoff",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://leftoffai.com/#org"
@@ -71,7 +73,7 @@
       "@type": "Article",
       "@id": "https://leftoffai.com/guides/claude-code-remember-context-between-sessions/#article",
       "headline": "How to make Claude Code remember context between sessions",
-      "description": "Claude Code starts every session with a fresh context window. Here is how to use CLAUDE.md, --continue and a small handoff file to keep your place, and how Leftoff automates it.",
+      "description": "Claude Code starts every session with a fresh context window. Here is how to use CLAUDE.md, --continue and a small handoff file to keep your place, and how Leftoff AI automates it.",
       "url": "https://leftoffai.com/guides/claude-code-remember-context-between-sessions/",
       "mainEntityOfPage": "https://leftoffai.com/guides/claude-code-remember-context-between-sessions/",
       "datePublished": "2026-12-04",
@@ -95,7 +97,7 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Leftoff",
+          "name": "Leftoff AI",
           "item": "https://leftoffai.com/"
         },
         {
@@ -278,7 +280,7 @@ When you finish a task or I say "hand off", replace the Now list in NEXT.md.</pr
   </details>
 </section>
 
-<p class="fine">Related: <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs a handoff file</a> and <a href="/guides/claude-code-compaction-keep-your-place/">what happens when Claude Code compacts</a>. Auto memory getting long? See <a href="/guides/claude-code-memory-md-200-line-limit/">the MEMORY.md 200-line limit</a>.</p>
+<p class="fine">Related: <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs a handoff file</a> and <a href="/guides/claude-code-compaction-keep-your-place/">what happens when Claude Code compacts</a>. Auto memory getting long? See <a href="/guides/claude-code-memory-md-200-line-limit/">the MEMORY.md 200-line limit</a>. Want the agent to read and save notes itself? See <a href="/guides/mcp-memory-server/">using Leftoff as an MCP memory server</a>. Coming from claude-mem? See <a href="/guides/claude-mem-import/">moving from claude-mem to Leftoff</a>.</p>
 <p class="signoff">The Leftoff team</p>
 
       <p class="fine"><a href="/guides/">All guides</a> · <a href="/">Back to Leftoff</a> · <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a></p>

@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>What happens when Claude Code compacts, and how to keep your place | Leftoff</title>
-    <meta name="description" content="What survives Claude Code compaction and what does not, how /compact focus and the PreCompact and SessionStart hooks help, and how Leftoff keeps a handoff current across compaction." />
+    <title>Claude Code /compact: what survives and what gets lost | Leftoff AI</title>
+    <meta name="description" content="What survives Claude Code compaction and what does not, how /compact focus and the PreCompact and SessionStart hooks help, and how Leftoff AI keeps a handoff current across compaction." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/guides/claude-code-compaction-keep-your-place/" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
     <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
-    <meta name="application-name" content="Leftoff" />
+    <meta name="application-name" content="Leftoff AI" />
     <meta name="author" content="The Leftoff team" />
-    <meta name="keywords" content="Claude Code compact, Claude Code compaction, /compact, PreCompact hook, SessionStart hook, Claude Code forgets after compact, CLAUDE.md, handoff, leftoff-ai" />
+    <meta name="keywords" content="Leftoff AI, Claude Code compact, Claude Code compaction, /compact, PreCompact hook, SessionStart hook, Claude Code forgets after compact, CLAUDE.md, handoff, leftoff-ai" />
     <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="Leftoff" />
+    <meta property="og:site_name" content="Leftoff AI" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="What happens when Claude Code compacts, and how to keep your place | Leftoff" />
-    <meta property="og:description" content="What survives Claude Code compaction and what does not, how /compact focus and the PreCompact and SessionStart hooks help, and how Leftoff keeps a handoff current across compaction." />
+    <meta property="og:title" content="Claude Code /compact: what survives and what gets lost | Leftoff AI" />
+    <meta property="og:description" content="What survives Claude Code compaction and what does not, how /compact focus and the PreCompact and SessionStart hooks help, and how Leftoff AI keeps a handoff current across compaction." />
     <meta property="og:url" content="https://leftoffai.com/guides/claude-code-compaction-keep-your-place/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -27,8 +27,8 @@
     <meta property="article:modified_time" content="2026-12-08" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="What happens when Claude Code compacts, and how to keep your place | Leftoff" />
-    <meta name="twitter:description" content="What survives Claude Code compaction and what does not, how /compact focus and the PreCompact and SessionStart hooks help, and how Leftoff keeps a handoff current across compaction." />
+    <meta name="twitter:title" content="Claude Code /compact: what survives and what gets lost | Leftoff AI" />
+    <meta name="twitter:description" content="What survives Claude Code compaction and what does not, how /compact focus and the PreCompact and SessionStart hooks help, and how Leftoff AI keeps a handoff current across compaction." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
     <meta name="theme-color" content="#07080b" />
@@ -47,7 +47,8 @@
     {
       "@type": "Organization",
       "@id": "https://leftoffai.com/#org",
-      "name": "Leftoff",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
       "url": "https://leftoffai.com/",
       "logo": "https://leftoffai.com/icon-512.png",
       "sameAs": [
@@ -61,7 +62,8 @@
       "@type": "WebSite",
       "@id": "https://leftoffai.com/#website",
       "url": "https://leftoffai.com/",
-      "name": "Leftoff",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://leftoffai.com/#org"
@@ -70,8 +72,8 @@
     {
       "@type": "Article",
       "@id": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/#article",
-      "headline": "What happens when Claude Code compacts, and how to keep your place",
-      "description": "What survives Claude Code compaction and what does not, how /compact focus and the PreCompact and SessionStart hooks help, and how Leftoff keeps a handoff current across compaction.",
+      "headline": "Claude Code /compact: what survives, what gets lost, and how to keep your place",
+      "description": "What survives Claude Code compaction and what does not, how /compact focus and the PreCompact and SessionStart hooks help, and how Leftoff AI keeps a handoff current across compaction.",
       "url": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/",
       "mainEntityOfPage": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/",
       "datePublished": "2026-12-04",
@@ -95,7 +97,7 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Leftoff",
+          "name": "Leftoff AI",
           "item": "https://leftoffai.com/"
         },
         {
@@ -107,7 +109,7 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "What happens when Claude Code compacts, and how to keep your place",
+          "name": "Claude Code /compact: what survives, what gets lost, and how to keep your place",
           "item": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/"
         }
       ]
@@ -174,7 +176,7 @@
     <main id="content" class="faq-page guide">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Leftoff</a> / <a href="/guides/">Guides</a></nav>
       <p class="eyebrow">Guide</p>
-      <h1>What happens when Claude Code compacts, and how to keep your place</h1>
+      <h1>Claude Code /compact: what survives, what gets lost, and how to keep your place</h1>
       <p class="deck">Compaction replaces a long conversation with a summary. Everything on disk comes back; anything that lived only in the chat may not. Here is what survives, and how to keep your plan through it.</p>
       <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-08">December 8, 2026</time> · 5 min read</p>
 
@@ -275,7 +277,7 @@
   </details>
 </section>
 
-<p class="fine">Related: <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a> and <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs a handoff file</a>. More in the <a href="/faq">FAQ</a>.</p>
+<p class="fine">Related: <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a> and <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs a handoff file</a>. Also: <a href="/guides/mcp-memory-server/">using Leftoff as an MCP memory server</a>. More in the <a href="/faq">FAQ</a>.</p>
 <p class="signoff">The Leftoff team</p>
 
       <p class="fine"><a href="/guides/">All guides</a> · <a href="/">Back to Leftoff</a> · <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a></p>

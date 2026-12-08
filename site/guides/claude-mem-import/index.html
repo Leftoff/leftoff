@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>claude-mem to Leftoff: import your memories into the repo | Leftoff AI</title>
+    <meta name="description" content="How claude-mem and Leftoff AI differ, how to import a claude-mem JSON export with leftoff import, and exactly what carries over and what does not." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://leftoffai.com/guides/claude-mem-import/" />
+    <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
+    <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
+    <meta name="application-name" content="Leftoff AI" />
+    <meta name="author" content="The Leftoff team" />
+    <meta name="keywords" content="Leftoff AI, claude-mem alternative, claude-mem export, import claude-mem, migrate from claude-mem, Claude Code memory, leftoff import, leftoff-ai" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Leftoff AI" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="claude-mem to Leftoff: import your memories into the repo | Leftoff AI" />
+    <meta property="og:description" content="How claude-mem and Leftoff AI differ, how to import a claude-mem JSON export with leftoff import, and exactly what carries over and what does not." />
+    <meta property="og:url" content="https://leftoffai.com/guides/claude-mem-import/" />
+    <meta property="og:image" content="https://leftoffai.com/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
+    <meta property="article:published_time" content="2026-12-08" />
+    <meta property="article:modified_time" content="2026-12-08" />
+    <meta property="article:author" content="The Leftoff team" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="claude-mem to Leftoff: import your memories into the repo | Leftoff AI" />
+    <meta name="twitter:description" content="How claude-mem and Leftoff AI differ, how to import a claude-mem JSON export with leftoff import, and exactly what carries over and what does not." />
+    <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
+    <meta name="twitter:image:alt" content="Leftoff. Where we left off, in the repo, for the whole team." />
+    <meta name="theme-color" content="#07080b" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="../../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://leftoffai.com/#org",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
+      "url": "https://leftoffai.com/",
+      "logo": "https://leftoffai.com/icon-512.png",
+      "sameAs": [
+        "https://x.com/LeftoffAI",
+        "https://www.tiktok.com/@leftoffai",
+        "https://github.com/Leftoff/leftoff",
+        "https://www.npmjs.com/package/leftoff-ai"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://leftoffai.com/#website",
+      "url": "https://leftoffai.com/",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://leftoffai.com/#org"
+      }
+    },
+    {
+      "@type": "Article",
+      "@id": "https://leftoffai.com/guides/claude-mem-import/#article",
+      "headline": "Moving from claude-mem to Leftoff: what imports and what changes",
+      "description": "How claude-mem and Leftoff AI differ, how to import a claude-mem JSON export with leftoff import, and exactly what carries over and what does not.",
+      "url": "https://leftoffai.com/guides/claude-mem-import/",
+      "mainEntityOfPage": "https://leftoffai.com/guides/claude-mem-import/",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "inLanguage": "en",
+      "image": "https://leftoffai.com/og.jpg",
+      "wordCount": 842,
+      "author": {
+        "@id": "https://leftoffai.com/#org"
+      },
+      "publisher": {
+        "@id": "https://leftoffai.com/#org"
+      },
+      "isPartOf": {
+        "@id": "https://leftoffai.com/#website"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Leftoff AI",
+          "item": "https://leftoffai.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://leftoffai.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Moving from claude-mem to Leftoff: what imports and what changes",
+          "item": "https://leftoffai.com/guides/claude-mem-import/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://leftoffai.com/guides/claude-mem-import/#faq",
+      "url": "https://leftoffai.com/guides/claude-mem-import/",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can Leftoff import claude-mem memories?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, from a claude-mem JSON export. It reads the title, narrative, summary and text of rows in the observations, summaries and sessions lists, shows a preview, and writes only when you pass --write. It uses the first 30 rows and about 4,000 characters, so it is a sample, not a full copy."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I export from claude-mem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "claude-mem's repository has scripts/export-memories.ts, which takes a query, an output file and an optional --project flag and needs its worker running. Check claude-mem's current docs, as the command may change."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the import delete anything from claude-mem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It reads the export file only and never touches claude-mem or its data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where do the imported notes go?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Into .handoff/BRIEF.md between leftoff:import markers. Running the import again replaces that block instead of adding another."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="nav">
+      <a class="wordmark" href="/">
+        <svg class="logo-mark" viewBox="-4 -4 216 298" width="21" height="29" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="leftoffNavGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#BCFB05"/>
+              <stop offset="1" stop-color="#00B4FB"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#leftoffNavGrad)" d="M 17.5,0 H 190.5 A 17.5 17.5 0 0 1 208,17.5 V 279.5 A 10.5 10.5 0 0 1 190.6441,287.4528 L 111.1823,218.9513 A 11 11 0 0 0 96.8177,218.9513 L 17.3559,287.4528 A 10.5 10.5 0 0 1 0,279.5 V 17.5 A 17.5 17.5 0 0 1 17.5,0 Z"/>
+        </svg>
+        leftoff
+      </a>
+      <nav>
+        <a href="/install">Install</a>
+        <a href="/guides/" aria-current="page">Guides</a>
+        <a href="/#pro">Pricing</a>
+        <a href="/faq">FAQ</a>
+        <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
+      </nav>
+    </header>
+
+    <main id="content" class="faq-page guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Leftoff</a> / <a href="/guides/">Guides</a></nav>
+      <p class="eyebrow">Guide</p>
+      <h1>Moving from claude-mem to Leftoff: what imports and what changes</h1>
+      <p class="deck">claude-mem and Leftoff both give coding agents memory, in different ways. Here is how they differ, how to bring a claude-mem export into Leftoff, and what the import does and does not carry over.</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-08">December 8, 2026</time> · 5 min read</p>
+
+<p>claude-mem and Leftoff both try to stop a coding agent starting every session blank, but they work in different ways. If you are weighing a move, or want to bring some of your claude-mem history with you, this guide covers how the two differ, how to import an export, and what the import does not carry over.</p>
+
+<h2>Two approaches to the same problem</h2>
+<p>claude-mem is a separate open-source project (Apache-2.0) that keeps persistent memory for coding agents. It runs a background worker and stores memories in a database that the worker manages. Leftoff keeps a few short markdown files in the repo and has no background service.</p>
+<table>
+  <thead>
+    <tr><th></th><th>claude-mem</th><th>Leftoff</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Where memory lives</td><td>A database managed by its worker</td><td>Markdown in <code>.handoff/</code>, committed with your code</td></tr>
+    <tr><td>How it is written</td><td>Captured as the agent works</td><td>Short notes the agent or you save</td></tr>
+    <tr><td>Background service</td><td>A worker process</td><td>None</td></tr>
+    <tr><td>Shared with a team</td><td>See its docs for its sync options</td><td>Through git, like any other file</td></tr>
+    <tr><td>Licence</td><td>Apache-2.0</td><td>MIT</td></tr>
+  </tbody>
+</table>
+<p>Neither is better for everyone. If you want a deep, searchable record of everything the agent did, a captured history suits that. If you want a short, reviewable note of the plan and the decisions that travels with the branch, plain files suit that. Check claude-mem's own documentation for what it does today, since it changes quickly.</p>
+
+<h2>What Leftoff can import</h2>
+<p><code>leftoff import</code> reads a claude-mem JSON export. Since 0.8.0 it also reads Claude Code memory, a Cline <code>memory-bank/</code> folder and Cursor rules. It reads files that are already on your machine, makes no network calls, and prints a preview by default. We checked the claude-mem path in 0.9.3 with a local run, and the next sections describe what that run showed.</p>
+
+<h2>Step 1: export from claude-mem</h2>
+<p>claude-mem's repository includes an export script, <code>scripts/export-memories.ts</code>. It talks to the running worker, takes a search query, an output file and an optional project, and writes JSON that includes observations, session summaries and prompts:</p>
+<pre><span class="prompt">$</span> npx tsx scripts/export-memories.ts "auth" claude-mem-export.json --project=my-app</pre>
+<p>The export is query-based, so pick a query that matches what you want to keep. If the script has moved or changed, follow claude-mem's current docs. Leftoff only needs the resulting JSON file.</p>
+
+<h2>Step 2: preview the import</h2>
+<p>Put the file in the repo root as <code>claude-mem-export.json</code>, or pass its path:</p>
+<pre><span class="prompt">$</span> npx leftoff-ai init
+<span class="prompt">$</span> npx leftoff-ai import --claude-mem path/to/export.json</pre>
+<p>That prints a dry run and writes nothing. When it looks right, add <code>--write</code>:</p>
+<pre><span class="prompt">$</span> npx leftoff-ai import --claude-mem path/to/export.json --write</pre>
+<p>The notes go into <code>.handoff/BRIEF.md</code>, between <code>&lt;!-- leftoff:import --&gt;</code> markers under a "Brought in" heading. Running the import again replaces that block rather than adding a second one.</p>
+
+<h2>What comes across, and what does not</h2>
+<ul>
+  <li><strong>Read:</strong> the <code>observations</code>, <code>summaries</code> and <code>sessions</code> lists. For each row, Leftoff joins whichever of <code>title</code>, <code>narrative</code>, <code>summary</code> and <code>text</code> it has. In our run, observation titles and text came across.</li>
+  <li><strong>A short sample, not everything.</strong> Only the first 30 rows are used, and one source is cut at 4,000 characters. In our run, 20 observations of about 500 characters each gave 8 entries in the preview. Treat the import as a starting brief, not a full copy of your history.</li>
+  <li><strong>Not carried over:</strong> prompts, and claude-mem session summaries whose fields are named <code>request</code>, <code>investigated</code>, <code>learned</code>, <code>completed</code> and <code>next_steps</code>. Leftoff does not read those fields, and in our run text in them did not appear in <code>BRIEF.md</code>.</li>
+  <li><strong>Unreadable files are skipped quietly.</strong> If the file is not valid JSON, or has none of those lists, the command says "No local memory found to import."</li>
+  <li><strong>Nothing is removed.</strong> The import only reads your export. It does not change claude-mem or its data.</li>
+</ul>
+
+<h2>Step 3: turn the import into a real brief</h2>
+<p>Raw imported text is a draft. <code>BRIEF.md</code> is meant to stay under 100 lines, and a 30-row import can overshoot that: in our run, <code>status</code> flagged the file as over budget. Open it and cut it down to what the next session needs: what the project is, the stack, how to run it and what to avoid. Then record the choices that matter as decisions, with the reason and what was rejected:</p>
+<pre><span class="prompt">$</span> npx leftoff-ai save --decision "Use Postgres" --why "Needs concurrent writes" --rejected "SQLite"
+<span class="prompt">$</span> npx leftoff-ai status</pre>
+<p>Commit <code>.handoff/</code> and your teammates get the same notes on their next pull. To let agents read and write them directly, see <a href="/guides/mcp-memory-server/">using Leftoff as an MCP memory server</a>.</p>
+
+<h2>Should you stop using claude-mem?</h2>
+<p>That is up to you, and importing does not require it. Leftoff reads an export file and nothing else, so claude-mem keeps working as before. Some people keep both: captured history in one, a short committed brief in the other. If you remove claude-mem later, use its own uninstall steps.</p>
+
+<section class="get-started" aria-labelledby="get-started-cmem">
+  <h2 id="get-started-cmem">Try it in your repo</h2>
+  <p>Free and MIT licensed. No account, no API key. Run it from the root of your project:</p>
+  <div class="install">
+    <code id="gs-cmem"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init</code>
+    <button type="button" data-copy data-target="gs-cmem" aria-label="Copy the command">Copy</button>
+  </div>
+  <p>Something not wired up? <code>npx leftoff-ai doctor</code> checks the setup and prints the exact fix.</p>
+  <p class="star-ask">If it saves you a recap, a star helps other developers find it. <a class="star-link" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star Leftoff on GitHub</a></p>
+</section>
+
+<section class="faq" id="questions">
+  <h2>Common questions</h2>
+  <details>
+    <summary>Can Leftoff import claude-mem memories?</summary>
+    <p>Yes, from a claude-mem JSON export. It reads the title, narrative, summary and text of rows in the observations, summaries and sessions lists, shows a preview, and writes only when you pass --write. It uses the first 30 rows and about 4,000 characters, so it is a sample, not a full copy.</p>
+  </details>
+  <details>
+    <summary>How do I export from claude-mem?</summary>
+    <p>claude-mem's repository has scripts/export-memories.ts, which takes a query, an output file and an optional --project flag and needs its worker running. Check claude-mem's current docs, as the command may change.</p>
+  </details>
+  <details>
+    <summary>Does the import delete anything from claude-mem?</summary>
+    <p>No. It reads the export file only and never touches claude-mem or its data.</p>
+  </details>
+  <details>
+    <summary>Where do the imported notes go?</summary>
+    <p>Into .handoff/BRIEF.md between leftoff:import markers. Running the import again replaces that block instead of adding another.</p>
+  </details>
+</section>
+
+<p class="fine">Related: <a href="/guides/mcp-memory-server/">Leftoff as an MCP memory server</a>, <a href="/guides/claude-code-memory-md-200-line-limit/">the MEMORY.md 200-line limit</a> and <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a>. More in the <a href="/faq">FAQ</a>.</p>
+<p class="signoff">The Leftoff team</p>
+
+      <p class="fine"><a href="/guides/">All guides</a> · <a href="/">Back to Leftoff</a> · <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a></p>
+    </main>
+
+    <footer>
+      <ul class="footer-social" aria-label="Leftoff on the web">
+        <li><a href="https://x.com/LeftoffAI" rel="me noopener" aria-label="Leftoff on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+        <li><a href="https://www.tiktok.com/@leftoffai" rel="me noopener" aria-label="Leftoff on TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li>
+        <li><a href="https://github.com/Leftoff/leftoff" rel="me noopener" aria-label="Leftoff on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai" rel="me noopener" aria-label="leftoff-ai on npm"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a></li>
+      </ul>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/faq">FAQ</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+      <p>Leftoff. Local files, no account. MIT licensed.</p>
+    </footer>
+      <script type="module" src="/attribution.js"></script>
+      <script type="module" src="/copy.js"></script>
+  </body>
+</html>

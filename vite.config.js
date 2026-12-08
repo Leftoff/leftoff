@@ -30,6 +30,8 @@ export default defineConfig({
         guide4: resolve(rootDir, 'site/guides/claude-code-compaction-keep-your-place/index.html'),
         guide5: resolve(rootDir, 'site/guides/cursor-memories-removed-what-to-use-instead/index.html'),
         guide6: resolve(rootDir, 'site/guides/claude-code-memory-md-200-line-limit/index.html'),
+        guide7: resolve(rootDir, 'site/guides/mcp-memory-server/index.html'),
+        guide8: resolve(rootDir, 'site/guides/claude-mem-import/index.html'),
         privacy: resolve(rootDir, 'site/privacy/index.html'),
         terms: resolve(rootDir, 'site/terms/index.html'),
       },
