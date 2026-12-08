@@ -167,3 +167,74 @@ test('the Pro subscription welcome email is signed by the team and states the re
   assert.match(month.text, /Thanks,\nThe Leftoff team/)
   assert.match(month.html, /support@leftoffai\.com/)
 })
+
+// ---- Stripe test-mode allowance ----
+const TEST_WEBHOOK_SECRET = ['whsec', 'only_for_tests'].join('_')
+const TEST_LICENSE_SECRET = 'test-mode-license-secret'
+const TEST_ENV = { ...ENV, STRIPE_TEST_WEBHOOK_SECRET: TEST_WEBHOOK_SECRET, LEFTOFF_TEST_LICENSE_SECRET: TEST_LICENSE_SECRET, RESEND_API_KEY: 're_should_never_be_used' }
+
+function signWith(secret, body) {
+  const t = Math.floor(NOW / 1000)
+  return `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')}`
+}
+
+function deliverTest(store, type, object, { env = TEST_ENV, secret = TEST_WEBHOOK_SECRET, livemode = false, webhook = WEBHOOK_SECRET, license = LICENSE_SECRET, fetchImpl } = {}) {
+  eventCount += 1
+  const body = JSON.stringify({ id: `evt_t${eventCount}`, type, livemode, data: { object } })
+  return handleStripeWebhook(new Request('https://localhost/api/stripe/webhook', {
+    method: 'POST',
+    headers: { 'stripe-signature': signWith(secret, body) },
+    body,
+  }), { store, webhookSecret: webhook, licenseSecret: license, now: NOW, env, log() {}, fetchImpl })
+}
+
+const testSession = () => checkout({ id: 'cs_test_promonthly000000000000001', subscription: 'sub_testmonthly000001', customer: 'cus_testmonthly000001' })
+
+test('test-mode events mint a key only when the test secrets are configured, signed with the test license secret', async () => {
+  const store = memoryStore()
+  const mails = []
+  const bought = await deliverTest(store, 'checkout.session.completed', testSession(), { fetchImpl: async (...a) => { mails.push(a); return new Response('{}') } })
+  assert.equal((await bought.json()).issued, true)
+  assert.equal(mails.length, 0, 'no email is sent for a test event')
+  const res = await handleProKey(new Request('https://localhost/api/pro/key?session_id=cs_test_promonthly000000000000001'), { store, now: NOW })
+  const key = (await res.json()).key
+  assert.ok(verifyLicense(parseClientKey(key).credential, TEST_LICENSE_SECRET) || verifyLicense(key, TEST_LICENSE_SECRET))
+  // That key means nothing to a server that uses the real license secret.
+  assert.equal(verifyLicense(parseClientKey(key).credential, LICENSE_SECRET), null)
+  // Cancel revokes it, through the same webhook.
+  const canceled = await deliverTest(store, 'customer.subscription.deleted', { id: 'sub_testmonthly000001', status: 'canceled' })
+  assert.equal((await canceled.json()).revoked, true)
+})
+
+test('test-mode events are refused when the allowance is not fully configured', async () => {
+  const noLicense = { ...ENV, STRIPE_TEST_WEBHOOK_SECRET: TEST_WEBHOOK_SECRET }
+  const noWebhook = { ...ENV, LEFTOFF_TEST_LICENSE_SECRET: TEST_LICENSE_SECRET }
+  const sameLicense = { ...TEST_ENV, LEFTOFF_LICENSE_SECRET: TEST_LICENSE_SECRET }
+  const sameWebhook = { ...TEST_ENV, STRIPE_WEBHOOK_SECRET: TEST_WEBHOOK_SECRET }
+  const production = { ...TEST_ENV, CONTEXT: 'production' }
+  for (const env of [noLicense, noWebhook, sameLicense, sameWebhook, production, ENV]) {
+    const store = memoryStore()
+    const res = await deliverTest(store, 'checkout.session.completed', testSession(), { env })
+    assert.equal(res.status, 400)
+    assert.equal(store.map.size, 0)
+  }
+})
+
+test('a test event signed with the live webhook secret, or a live event signed with the test secret, never mints', async () => {
+  const store = memoryStore()
+  const wrongLive = await deliverTest(store, 'checkout.session.completed', testSession(), { secret: WEBHOOK_SECRET })
+  assert.equal((await wrongLive.json()).ignored, 'livemode')
+  const wrongTest = await deliverTest(store, 'checkout.session.completed', testSession(), { livemode: true })
+  assert.equal((await wrongTest.json()).ignored, 'livemode')
+  assert.equal(store.map.size, 0)
+})
+
+test('test events never earn a Founding key or touch the Founding ledger', async () => {
+  const store = memoryStore()
+  const res = await deliverTest(store, 'checkout.session.completed', {
+    id: 'cs_test_founding000000000000001', object: 'checkout.session', mode: 'payment', payment_link: 'plink_1UiyiS0y1cLVuPKMtbgxfnaf',
+    payment_status: 'paid', amount_total: 4900, payment_intent: 'pi_testfounding0001',
+  }, { env: { ...TEST_ENV, LEFTOFF_PAYMENT_LINK_IDS: 'plink_1UiyiS0y1cLVuPKMtbgxfnaf', FOUNDING_CAP: '1' } })
+  assert.equal((await res.json()).ignored, 'test_payment')
+  assert.equal(store.map.size, 0)
+})

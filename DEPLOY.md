@@ -97,6 +97,12 @@ To verify, send 15 sequential requests to `/api/pro/key` from one stable client 
 
 If the client IP changes between requests (IPv6 privacy addresses, or an egress NAT pool), each address has its own counter and `x-ratelimit-remaining` will jump around. Force IPv4 and a single stable egress when testing.
 
+### Testing against Stripe test mode (local only)
+
+`scripts/stripe-sandbox-harness.mjs` mounts the real webhook, key page and sync handlers on `127.0.0.1` with a file-backed store, so nothing touches Netlify. Forward events with `stripe listen --api-key <rk_test_...> --forward-to localhost:8899/api/stripe/webhook --events ...` and drive subscriptions with test clocks.
+
+The webhook accepts test-mode events only when `STRIPE_TEST_WEBHOOK_SECRET` and `LEFTOFF_TEST_LICENSE_SECRET` are both set, they differ from the live `STRIPE_WEBHOOK_SECRET` and `LEFTOFF_LICENSE_SECRET`, and `CONTEXT` is not `production`. Test events must say `livemode: false`, mint keys signed with the test license secret (useless against a server that uses the real one), never send email, and never touch the Founding ledger. Never set those two variables on the deployed site.
+
 ## Team and Founding Member
 
 These are also set on the Netlify site when those features are on:

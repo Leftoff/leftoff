@@ -167,15 +167,33 @@ function json(body, status = 200) {
   })
 }
 
+// Stripe TEST-mode events are accepted only when BOTH of these are configured, and never in production:
+//   STRIPE_TEST_WEBHOOK_SECRET   the whsec_ of a test-mode endpoint (or `stripe listen`)
+//   LEFTOFF_TEST_LICENSE_SECRET  a signing secret for test keys, which must differ from LEFTOFF_LICENSE_SECRET
+// Test events are verified with the test webhook secret and must say livemode=false. Keys they mint are
+// signed with the test license secret, so they do not work against a server that uses the real one.
+// They never send email, never touch the Founding ledger, and never earn a Founding key.
+export function testModeConfig(env = process.env) {
+  const webhookSecret = String(env.STRIPE_TEST_WEBHOOK_SECRET || '')
+  const licenseSecret = String(env.LEFTOFF_TEST_LICENSE_SECRET || '')
+  if (!webhookSecret || !licenseSecret) return null
+  if (licenseSecret === String(env.LEFTOFF_LICENSE_SECRET || '')) return null
+  if (webhookSecret === String(env.STRIPE_WEBHOOK_SECRET || '')) return null
+  if (env.CONTEXT === 'production') return null
+  return { webhookSecret, licenseSecret }
+}
+
 // Returns a Response. Never logs or echoes the license key.
 export async function handleStripeWebhook(req, { store, webhookSecret, licenseSecret, paymentLinks, now = Date.now(), env = process.env, log = console.error, fetchImpl } = {}) {
   if (req.method !== 'POST') return json({ error: 'method' }, 405)
-  if (!webhookSecret || !licenseSecret) return json({ error: 'server_unconfigured' }, 500)
+  const testMode = testModeConfig(env)
+  if (!(webhookSecret && licenseSecret) && !testMode) return json({ error: 'server_unconfigured' }, 500)
 
   const rawBody = await req.text()
-  if (!verifyStripeSignature(rawBody, req.headers.get('stripe-signature'), webhookSecret, { now })) {
-    return json({ error: 'signature' }, 400)
-  }
+  const signature = req.headers.get('stripe-signature')
+  const liveSigned = Boolean(webhookSecret && licenseSecret) && verifyStripeSignature(rawBody, signature, webhookSecret, { now })
+  const testSigned = !liveSigned && Boolean(testMode) && verifyStripeSignature(rawBody, signature, testMode.webhookSecret, { now })
+  if (!liveSigned && !testSigned) return json({ error: 'signature' }, 400)
 
   let event
   try {
@@ -184,10 +202,28 @@ export async function handleStripeWebhook(req, { store, webhookSecret, licenseSe
     return json({ error: 'json' }, 400)
   }
 
+  if (testSigned) {
+    // Signed with the test secret: must be a test-mode event, handled with the test license secret and no email.
+    if (event?.livemode !== false) return json({ received: true, ignored: 'livemode' })
+    return handleVerifiedEvent(event, {
+      store,
+      licenseSecret: testMode.licenseSecret,
+      paymentLinks,
+      now,
+      env: { ...env, RESEND_API_KEY: undefined, FOUNDING_CAP: undefined },
+      log,
+      fetchImpl,
+      testEvent: true,
+    })
+  }
+
   // Test-mode events are signed with a different secret in a correct setup.
   // Reject them anyway so a test secret installed on production cannot mint or revoke keys.
   if (event?.livemode !== true) return json({ received: true, ignored: 'livemode' })
+  return handleVerifiedEvent(event, { store, licenseSecret, paymentLinks, now, env, log, fetchImpl, testEvent: false })
+}
 
+async function handleVerifiedEvent(event, { store, licenseSecret, paymentLinks, now, env, log, fetchImpl, testEvent }) {
   // Pro monthly / yearly subscriptions. Checked before Team, which shares the subscription events.
   if (isProSubCheckout(event, env)) {
     const result = await fulfillProSubscription(store, event.data.object, { licenseSecret, now })
@@ -248,6 +284,7 @@ export async function handleStripeWebhook(req, { store, webhookSecret, licenseSe
   if (!session || typeof session.id !== 'string' || !SESSION_ID_PATTERN.test(session.id)) {
     return json({ received: true, ignored: 'session' })
   }
+  if (testEvent) return json({ received: true, ignored: 'test_payment' })
   if (session.mode !== 'payment') return json({ received: true, ignored: 'mode' })
   // The account sells other things too. Only the Founding Member link earns a key.
   const links = paymentLinks || allowedPaymentLinks()
