@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Leftoff/leftoff",
+  "title": "Leftoff",
+  "description": "Reads and saves handoff notes (where you left off, decisions, next steps) in .handoff/ in your repo.",
+  "repository": {
+    "url": "https://github.com/Leftoff/leftoff",
+    "source": "github"
+  },
+  "websiteUrl": "https://leftoffai.com",
+  "version": "0.9.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "leftoff-ai",
+      "version": "0.9.1",
+      "runtimeHint": "npx",
+      "runtimeArguments": [{ "type": "positional", "value": "-y" }],
+      "packageArguments": [{ "type": "positional", "value": "mcp" }],
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
