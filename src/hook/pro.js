@@ -250,25 +250,51 @@ function clearSyncBackoff(root) {
   }
 }
 
+// Manual commands wait out a 429 quietly and retry. Hooks and the MCP server pass no budget:
+// they skip this sync silently and the next session or save picks it up once the backoff ends.
+const MAX_QUIET_RETRIES = 3
+
+function defaultSleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 async function syncRequest(root, url, options) {
-  const active = root ? readSyncBackoff(root) : null
-  if (active) {
-    throw rateLimitError(active.remaining, `Sync is paused for ${describeWait(active.remaining)} because the Leftoff server asked this machine to slow down. Your notes are safe on this machine, and sync picks up again by itself.`)
-  }
-  try {
-    const payload = await request(url, options)
-    if (root && fs.existsSync(backoffPath(root))) clearSyncBackoff(root)
-    return payload
-  } catch (error) {
-    if (error?.rateLimited && root) {
-      const seconds = recordSyncBackoff(root, error.serverRetryAfter || 0)
-      if (!error.serverRetryAfter) {
-        const replaced = rateLimitError(seconds)
-        throw replaced
+  const budget = Math.max(0, Number(options.retryBudgetMs) || 0)
+  const sleep = options.sleep || defaultSleep
+  let spent = 0
+  let waited = false
+  for (let attempt = 0; ; attempt += 1) {
+    if (!waited) {
+      const active = root ? readSyncBackoff(root) : null
+      if (active) {
+        const waitMs = active.remaining * 1000
+        if (attempt < MAX_QUIET_RETRIES && spent + waitMs <= budget) {
+          await sleep(waitMs)
+          spent += waitMs
+        } else {
+          throw rateLimitError(active.remaining, `Sync is paused for ${describeWait(active.remaining)} because the Leftoff server asked this machine to slow down. Your notes are safe on this machine, and sync picks up again by itself.`)
+        }
       }
-      error.retryAfter = seconds
     }
-    throw error
+    waited = false
+    try {
+      const payload = await request(url, options)
+      if (root && fs.existsSync(backoffPath(root))) clearSyncBackoff(root)
+      return payload
+    } catch (error) {
+      if (!error?.rateLimited || !root) throw error
+      const seconds = recordSyncBackoff(root, error.serverRetryAfter || 0)
+      const waitMs = seconds * 1000 + Math.floor(Math.random() * 1000)
+      if (attempt < MAX_QUIET_RETRIES && spent + waitMs <= budget) {
+        await sleep(waitMs)
+        spent += waitMs
+        waited = true
+        continue
+      }
+      if (!error.serverRetryAfter) throw rateLimitError(seconds)
+      error.retryAfter = seconds
+      throw error
+    }
   }
 }
 
@@ -399,6 +425,8 @@ async function uploadFiles(root, license, project, files, options) {
     body: { files: body, keyFingerprint: material.fingerprint },
     timeout: options.timeout,
     fetchImpl: options.fetchImpl,
+    retryBudgetMs: options.retryBudgetMs,
+    sleep: options.sleep,
   })
 }
 
@@ -416,6 +444,8 @@ export async function pullSync(root, options = {}) {
     credential: license.credential,
     timeout: options.timeout,
     fetchImpl: options.fetchImpl,
+    retryBudgetMs: options.retryBudgetMs,
+    sleep: options.sleep,
   })
   const material = syncMaterial(root)
   if (!material) {
@@ -465,6 +495,8 @@ export async function pushSync(root, options = {}) {
     credential: license.credential,
     timeout: options.timeout,
     fetchImpl: options.fetchImpl,
+    retryBudgetMs: options.retryBudgetMs,
+    sleep: options.sleep,
   })
   const material = syncMaterial(root)
   if (!material) {
@@ -534,6 +566,8 @@ async function adoptSyncKey(root, license, options, log) {
       credential: license.credential,
       timeout: options.timeout,
       fetchImpl: options.fetchImpl,
+      retryBudgetMs: options.retryBudgetMs,
+      sleep: options.sleep,
     })
   } catch (error) {
     if (error.code === 'LICENSE' || error.rateLimited) throw error
@@ -573,6 +607,8 @@ export async function resetSyncKey(root, options = {}) {
     credential: license.credential,
     timeout: options.timeout,
     fetchImpl: options.fetchImpl,
+    retryBudgetMs: options.retryBudgetMs,
+    sleep: options.sleep,
   })
   const bytes = generateSyncSecret()
   saveSyncKey(root, bytes, 'generated')
@@ -596,7 +632,14 @@ function warnKeyOnce(root, sessionId, warn) {
 export async function runProCommand(root, command, flags = {}, io = {}) {
   const log = io.log || ((message) => process.stdout.write(`${message}\n`))
   const warn = io.warn || ((message) => process.stderr.write(`${message}\n`))
-  const options = { fetchImpl: io.fetchImpl, endpoint: io.endpoint, timeout: io.timeout }
+  // Commands typed by a person wait out a busy server quietly, up to 75 seconds, before saying anything.
+  const options = {
+    fetchImpl: io.fetchImpl,
+    endpoint: io.endpoint,
+    timeout: io.timeout,
+    retryBudgetMs: io.retryBudgetMs ?? 75_000,
+    sleep: io.sleep,
+  }
   try {
     if (command === 'login') {
       const key = flags._?.[1]

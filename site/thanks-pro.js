@@ -8,7 +8,14 @@ const help = document.getElementById('key-help')
 const errorNote = document.getElementById('key-error')
 const loginNode = document.getElementById('login-command')
 
-const sessionId = new URLSearchParams(window.location.search).get('session_id') || ''
+const params = new URLSearchParams(window.location.search)
+const sessionId = params.get('session_id') || ''
+// Pro monthly and yearly checkouts return here with plan=monthly or plan=yearly.
+const plan = params.get('plan')
+const title = document.getElementById('thanks-title')
+if (title && (plan === 'monthly' || plan === 'yearly')) {
+  title.textContent = `Thank you for subscribing to Leftoff Pro${plan === 'yearly' ? ', yearly' : ''}.`
+}
 const MAX_ATTEMPTS = 20
 const DELAY_MS = 3000
 
@@ -58,7 +65,7 @@ async function poll(attempt) {
       const body = await response.json()
       if (body?.key) return showKey(body.key)
     }
-    if (response.status === 403) return fail('This license was refunded or disputed, so it no longer works.')
+    if (response.status === 403) return fail('This license was canceled, refunded, or disputed, so it no longer works.')
     if (response.status === 400) return fail('This page needs the link Stripe sent you after payment.')
     if (response.status === 429) {
       if (attempt + 1 >= MAX_ATTEMPTS) return fail('Your payment went through, but the key is taking longer than usual.')

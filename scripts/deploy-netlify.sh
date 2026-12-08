@@ -20,6 +20,12 @@ case "${LEFTOFF_V040:-}" in
   *) echo "Set LEFTOFF_V040=on (0.4.0 is live and tested) or off." >&2; exit 1 ;;
 esac
 
+# The Pro monthly / yearly tier stays hidden unless LEFTOFF_PRO_MONTHLY=on and the live links are set.
+case "${LEFTOFF_PRO_MONTHLY:-off}" in
+  on|off) node scripts/gate-copy.mjs "${LEFTOFF_PRO_MONTHLY:-off}" site --gate PROMONTH ;;
+  *) echo "LEFTOFF_PRO_MONTHLY must be on or off." >&2; exit 1 ;;
+esac
+
 npm run site:build
 node scripts/gate-copy.mjs check dist-site
 

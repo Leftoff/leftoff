@@ -11,6 +11,15 @@ import {
 } from './founding-cap.js'
 import { handleTeamStripeEvent, TEAM_EVENTS, teamEnabled } from './team-core.js'
 import { maybeSendTeamWelcome, sendFoundingWelcome } from './welcome.js'
+import {
+  PRO_SUB_MONTH_CENTS,
+  PRO_SUB_YEAR_CENTS,
+  fulfillProSubscription,
+  handleProSubscriptionEvent,
+  isProSubCheckout,
+  isProSubscriptionEvent,
+  revokeProSubscriptionsForCustomer,
+} from './pro-subscription.js'
 import { withRateLimit } from './rate-limit.js'
 
 // Payment Link for "Leftoff Pro: Founding Member" (live mode, account SL AUTOMATION AI LLC).
@@ -133,6 +142,24 @@ async function revokeForPaymentIntent(store, { paymentIntent, reason, event, cha
   return json({ received: true, revoked: true, reason })
 }
 
+const PRO_SUB_CHARGE_AMOUNTS = new Set([PRO_SUB_MONTH_CENTS, PRO_SUB_YEAR_CENTS])
+
+// A refund or dispute whose payment is not a Founding payment may be a Pro subscription charge.
+// Those are found by customer. Only charges of the Pro monthly or yearly amount count.
+async function proSubFallback(store, result, object, { reason, event, now }) {
+  let body
+  try {
+    body = await result.clone().json()
+  } catch {
+    return null
+  }
+  if (body.revoked || body.duplicate) return null
+  if (!PRO_SUB_CHARGE_AMOUNTS.has(Number(object?.amount))) return null
+  const revoked = await revokeProSubscriptionsForCustomer(store, object?.customer, { reason, event, now })
+  if (!revoked.length) return null
+  return json({ received: true, revoked: true, reason, plan: 'pro', count: revoked.length })
+}
+
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -161,6 +188,26 @@ export async function handleStripeWebhook(req, { store, webhookSecret, licenseSe
   // Reject them anyway so a test secret installed on production cannot mint or revoke keys.
   if (event?.livemode !== true) return json({ received: true, ignored: 'livemode' })
 
+  // Pro monthly / yearly subscriptions. Checked before Team, which shares the subscription events.
+  if (isProSubCheckout(event, env)) {
+    const result = await fulfillProSubscription(store, event.data.object, { licenseSecret, now })
+    if (result.record && !result.duplicate) {
+      await sendFoundingWelcome({ store, record: result.record, recordKey: result.recordKey, env, fetchImpl, log })
+    } else if (result.record && result.duplicate && !result.record.welcomeEmailId && env.RESEND_API_KEY) {
+      let revoked = true
+      try {
+        revoked = await isLicenseRevoked(store, result.record.licenseId)
+      } catch {
+        revoked = true
+      }
+      if (!revoked) await sendFoundingWelcome({ store, record: result.record, recordKey: result.recordKey, env, fetchImpl, log })
+    }
+    return result.response
+  }
+  if (await isProSubscriptionEvent(store, event)) {
+    return handleProSubscriptionEvent(store, event, { now })
+  }
+
   if (isTeamEvent(event)) {
     if (!teamEnabled(env)) return json({ received: true, ignored: 'team_disabled' })
     const result = await handleTeamStripeEvent(store, event, { secret: licenseSecret, now })
@@ -182,7 +229,7 @@ export async function handleStripeWebhook(req, { store, webhookSecret, licenseSe
       now,
     })
     if (foundingCapEnabled(env)) await releaseFoundingSlot(store, await licenseIdForPayment(store, object?.payment_intent))
-    return result
+    return (await proSubFallback(store, result, object, { reason: 'refunded', event, now })) || result
   }
   const disputeResult = await revokeForPaymentIntent(store, {
       paymentIntent: object?.payment_intent,
@@ -192,7 +239,7 @@ export async function handleStripeWebhook(req, { store, webhookSecret, licenseSe
     now,
   })
   if (foundingCapEnabled(env)) await releaseFoundingSlot(store, await licenseIdForPayment(store, object?.payment_intent))
-  return disputeResult
+  return (await proSubFallback(store, disputeResult, object, { reason: 'disputed', event, now })) || disputeResult
 }
 
   if (!FULFILL_EVENTS.has(event?.type)) return json({ received: true, ignored: event?.type || 'unknown' })

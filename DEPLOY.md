@@ -14,6 +14,7 @@ Set these in the Netlify site (`leftoff-ai`, id `1e7419d8-ff20-4931-958f-556e822
 | `LEFTOFF_DEV_KEYS` | No | Set to `1` only on a non-production site. Enables `POST /api/dev/license`. Leave unset on production. |
 | `STRIPE_WEBHOOK_SECRET` | Yes, for Pro checkout | Signing secret (`whsec_...`) of the Stripe webhook endpoint that points at `https://leftoffai.com/api/stripe/webhook`. Without it the webhook answers 500 and Stripe keeps retrying. |
 | `LEFTOFF_PAYMENT_LINK_IDS` | No | Comma-separated Payment Link ids that earn a key. Defaults to the live Founding Member link `plink_1UiyiS0y1cLVuPKMtbgxfnaf`. |
+| `LEFTOFF_PRO_SUB_LINK_IDS` | No | Comma-separated Payment Link ids for Pro monthly ($6) and yearly ($60). Unset means the tier is off. Set only after the Stripe test-mode flow passed and the live links exist. |
 | `LEFTOFF_SYNC_URL` | No | Client override. Defaults to `https://leftoffai.com/api/sync`. |
 
 Netlify Blobs are available to functions on this site without an extra token. The store name is `leftoff-sync`.
@@ -74,7 +75,23 @@ The same webhook also handles `charge.refunded` and `charge.dispute.created`. Ad
 - A native Netlify code-based rule (10 requests / 60 seconds per IP + domain). Netlify counts this asynchronously so that it adds no latency, and enforcement can take up to 10 seconds. Counts may also be applied per edge node. This rule is a backup. It does not reliably set `x-ratelimit-remaining`; those headers come from the app limiter.
 - An app-level fixed-window limiter in `src/lib/rate-limit.js`, stored in the `leftoff-licenses` Blobs store under `ratelimit/<bucket>/<hashed-ip>/<window>`. It uses `context.ip`, or the `x-nf-client-connection-ip` header, never `X-Forwarded-For`. Reads use strong consistency. Increments use If-Match / If-None-Match so a stale read cannot reset the counter. A Blobs outage fails open.
 
-`/api/pro/spots` uses only the app limiter. `/api/stripe/webhook` is not rate-limited here.
+`/api/pro/spots` uses only the app limiter.
+
+`/api/sync` uses only the app limiter (the Personal plan allows two native rules per site, and both are used). Limits, in `src/lib/sync-rate.js`:
+
+- 600 requests a minute per client IP, checked before the license, so a flood with bad keys is cut off. Far above the per-license cap so a team behind one office IP never shares a tight limit.
+- 120 requests a minute and 5,000 a day (UTC) per license. A pull is 1 request and a push is 2; the Stop hook pushes at most every 5 seconds per session, so rapid saves on three machines are about 72 a minute.
+
+Over a limit, `/api/sync` answers 429 with `Retry-After` and `{"error":"rate_limit","message":"...","retryAfter":N}`. The CLI waits and retries quietly; hooks and the MCP server skip that sync and resume after the wait.
+
+## Pro monthly / yearly (subscription)
+
+The site card is behind the `PROMONTH` copy gate and stays hidden unless the deploy runs with `LEFTOFF_PRO_MONTHLY=on`, `LEFTOFF_PRO_MONTH_URL` and `LEFTOFF_PRO_YEAR_URL` (live `https://buy.stripe.com/...` links). Each Payment Link is subscription mode, redirects to `https://leftoffai.com/thanks-pro?session_id={CHECKOUT_SESSION_ID}&plan=monthly` (or `plan=yearly`), and its id goes in `LEFTOFF_PRO_SUB_LINK_IDS`.
+
+- `checkout.session.completed` from one of those links (paid, $6 or $60) mints a Pro key derived from the subscription id, stored like a Founding key under `license/<session id>`, plus `prosub/<subscription>` and `prosub-cust/<customer>`. The Founding counter is not touched.
+- `customer.subscription.deleted`, or `customer.subscription.updated` to `unpaid`, `canceled` or `incomplete_expired`, writes `revoked/<license id>`. `past_due` keeps working while Stripe retries. An `unpaid` lapse that becomes `active` again is restored.
+- A full refund of a $6 or $60 charge revokes the customer's Pro subscription keys. A refund in the Dashboard does not cancel the subscription; cancel it too. A dispute on a subscription charge is not matched (disputes carry no customer); cancel the subscription.
+- The webhook endpoint already sends the subscription events. No new events are needed. `/api/stripe/webhook` is not rate-limited here.
 
 To verify, send 15 sequential requests to `/api/pro/key` from one stable client IP. The first 10 should be handled by the app (for an invalid session id, 400 with `x-ratelimit-remaining` counting down 9..0); the rest should be 429 with `{"error":"rate_limit"}` and `Retry-After`. Wait a full 60 seconds between bursts: the app uses a calendar minute window, and the native rule uses a rolling window and can return a headerless 429 with an empty body for a short time after the app window resets.
 

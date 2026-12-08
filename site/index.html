@@ -785,7 +785,7 @@
             <tr><th scope="row">Free tier: account, network, telemetry, model bill</th><td data-label="Leftoff">None. It is local files and local git.</td><td data-label="Built-in memory">Part of the tool</td><td data-label="Background services">Often a daemon or a model. Check what runs and what it sends.</td></tr>
             <tr><th scope="row">Who can read synced notes</th><td data-label="Leftoff">Only you. Pro sync is end-to-end encrypted, so we cannot read it.</td><td data-label="Built-in memory">The vendor, typically</td><td data-label="Background services">Often the service</td></tr>
             <tr><th scope="row">Can a vendor remove it</th><td data-label="Leftoff">No. It lives in your repo and your git history.</td><td data-label="Built-in memory">Yes. Features come and go.</td><td data-label="Background services">If the service changes or shuts down</td></tr>
-            <tr><th scope="row">Cost of sync</th><td data-label="Leftoff">$49 once for Pro. Free and MIT without sync.</td><td data-label="Built-in memory">Comes with the tool</td><td data-label="Background services">Varies by service. For example, <a href="https://cmem.ai/pricing" rel="noopener">claude-mem Cloud Sync</a> is $12 a month and <a href="https://basicmemory.com/pricing" rel="noopener">Basic Memory Cloud</a> starts at $19 a month (checked December 2026).</td></tr>
+            <tr><th scope="row">Cost of sync</th><td data-label="Leftoff">$49 once for Pro<!--PROMONTH:ON-->, or $6 a month<!--PROMONTH:END-->. Free and MIT without sync.</td><td data-label="Built-in memory">Comes with the tool</td><td data-label="Background services">Varies by service. For example, <a href="https://cmem.ai/pricing" rel="noopener">claude-mem Cloud Sync</a> is $12 a month and <a href="https://basicmemory.com/pricing" rel="noopener">Basic Memory Cloud</a> starts at $19 a month (checked December 2026).</td></tr>
           </tbody>
         </table>
         <div class="why-cols">
@@ -969,7 +969,15 @@
           </ul>
         </div>
         <div class="pro-buy">
-          <div class="buy-card">
+<!--PROMONTH:ON-->          <div class="buy-card buy-card-monthly">
+            <p class="eyebrow">Pro</p>
+            <p class="price">$6</p>
+            <p class="price-note">per month, or $60 per year</p>
+            <p>The same Pro sync as lifetime, billed monthly or yearly. Cancel any time.</p>
+            <a class="buy" href="__PRO_MONTH_URL__">Get Pro monthly</a>
+            <p class="fine"><a href="__PRO_YEAR_URL__">Or pay $60 per year</a>.</p>
+          </div>
+<!--PROMONTH:END-->          <div class="buy-card">
             <p class="price">$49</p>
             <p class="price-note">once, lifetime access</p>
             <p id="founding-spots">Founding Member is limited to 100 spots.</p>

@@ -1,16 +1,23 @@
-// Rate limits for /api/sync. Normal use is a pull when a session starts and a
-// push (one GET plus one PUT) when the notes change, so a busy developer makes a
-// few requests a minute and a few hundred a day. These limits sit far above that
-// and stop a looping client or a traffic spike from draining the Netlify credit
-// pool, which pauses the whole site when it runs out.
+// Rate limits for /api/sync.
+//
+// Normal use: a pull when a session starts (1 request) and a push when the notes change
+// (a GET then a PUT, 2 requests). The Stop hook pushes at most once per 5 seconds per session.
+// Heavy legitimate use, all of which stays under these numbers:
+//   - one person saving as fast as the hook allows on 3 machines: 3 x 12 pushes x 2 = 72 a minute
+//   - a 30-person Team behind one office IP, each saving every 10 seconds: about 360 a minute
+//   - a full working day of rapid saves on several machines: well under 5,000 requests
+// The per-minute caps are fixed windows, so a burst of up to the whole cap in a few seconds is fine.
+// What they stop is a client stuck in a loop, or a flood, from draining the Netlify credit pool,
+// which pauses the whole site if it runs out.
 import { checkRateLimit, clientIp } from './rate-limit.js'
 
 export const SYNC_LIMITS = Object.freeze({
   // Per client IP, checked before the license is read, so floods with bad keys are cut off too.
-  ipPerMinute: 120,
-  // Per license (one Pro buyer, or one Team member).
-  licensePerMinute: 60,
-  licensePerDay: 2000,
+  // Set far above the per-license cap so a team in one office never shares a tight limit.
+  ipPerMinute: 600,
+  // Per license (one Pro buyer on all their machines, or one Team member).
+  licensePerMinute: 120,
+  licensePerDay: 5000,
 })
 
 const MINUTE_MS = 60_000

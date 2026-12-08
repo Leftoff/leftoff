@@ -48,12 +48,35 @@ function stores() {
   return { sync: memoryStore(), licenses: memoryStore() }
 }
 
-test('the default limits sit far above normal use', () => {
-  // A session start pull is 1 request; a push on a note change is 2 (GET then PUT).
-  assert.ok(SYNC_LIMITS.licensePerMinute >= 30)
-  assert.ok(SYNC_LIMITS.ipPerMinute >= SYNC_LIMITS.licensePerMinute)
-  // 40 sessions and 300 note changes in one day is about 640 requests.
-  assert.ok(SYNC_LIMITS.licensePerDay >= 1000)
+test('the default limits sit far above heavy legitimate use', () => {
+  // Rapid saves on 3 machines on one license: 3 machines x 12 pushes a minute x 2 requests.
+  assert.ok(SYNC_LIMITS.licensePerMinute >= 3 * 12 * 2)
+  // A 30-person team behind one office IP, each pushing every 10 seconds.
+  assert.ok(SYNC_LIMITS.ipPerMinute >= 30 * 6 * 2)
+  assert.ok(SYNC_LIMITS.ipPerMinute >= 4 * SYNC_LIMITS.licensePerMinute)
+  // 8 hours of a push (2 requests) every 15 seconds.
+  assert.ok(SYNC_LIMITS.licensePerDay >= 8 * 60 * 4 * 2)
+})
+
+test('a burst of rapid saves on several machines is not limited', async () => {
+  const s = stores()
+  const token = credential()
+  // 3 machines push at the same moment, 12 times in one minute each: 72 requests in one window.
+  for (let i = 0; i < 72; i += 1) {
+    const res = await call(s, { token, ip: `198.51.100.${(i % 3) + 1}`, now: NOW + i * 100 })
+    assert.equal(res.status, 200, `request ${i}`)
+  }
+})
+
+test('a team behind one office IP is not limited by the IP cap', async () => {
+  const s = stores()
+  const tokens = Array.from({ length: 30 }, () => credential())
+  for (let round = 0; round < 12; round += 1) {
+    for (const token of tokens) {
+      const res = await call(s, { token, ip: '203.0.113.200', now: NOW + round * 1000 })
+      assert.equal(res.status, 200)
+    }
+  }
 })
 
 test('a busy but normal hour of sync never sees a 429', async () => {
@@ -147,12 +170,12 @@ async function loggedInProject() {
   return dir
 }
 
-test('the CLI turns a 429 into a friendly note, backs off, and never throws', async () => {
+test('with retries used up, the CLI turns a 429 into a friendly note, backs off, and never throws', async () => {
   const dir = await loggedInProject()
   try {
     const { fetchImpl, calls } = rateLimitedFetch()
     const warnings = []
-    const io = { fetchImpl, endpoint: 'https://sync.test/api/sync', log() {}, warn: (m) => warnings.push(m) }
+    const io = { fetchImpl, endpoint: 'https://sync.test/api/sync', log() {}, warn: (m) => warnings.push(m), retryBudgetMs: 0 }
     assert.equal(await runProCommand(dir, 'sync', { _: ['sync', 'pull'] }, io), 1)
     assert.equal(calls.length, 1)
     assert.match(warnings[0], /Sync will work again in 30 seconds/)
@@ -179,7 +202,7 @@ test('a bare 429 with no body or Retry-After still backs off for a minute', asyn
   try {
     const { fetchImpl } = rateLimitedFetch({ headers: {}, body: '' })
     const warnings = []
-    const io = { fetchImpl, endpoint: 'https://sync.test/api/sync', log() {}, warn: (m) => warnings.push(m) }
+    const io = { fetchImpl, endpoint: 'https://sync.test/api/sync', log() {}, warn: (m) => warnings.push(m), retryBudgetMs: 0 }
     assert.equal(await runProCommand(dir, 'sync', { _: ['sync', 'pull'] }, io), 1)
     assert.match(warnings[0], /Leftoff sync is busy right now\. Your notes are safe on this machine\. Sync will try again in 60 seconds\./)
     assert.ok(readSyncBackoff(dir).remaining > 55)
@@ -211,6 +234,57 @@ test('init stamps the package version into the copied MCP server', async () => {
     const version = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
     assert.match(copied, new RegExp(`const BUNDLED_VERSION = '${version.replaceAll('.', '\\.')}'`))
     assert.doesNotMatch(copied, /version: '0\.8\.0'/)
+  } finally {
+    remove(dir)
+  }
+})
+
+test('a typed sync command waits out a 429 quietly and then succeeds', async () => {
+  const dir = await loggedInProject()
+  try {
+    const s = stores()
+    let calls = 0
+    const fetchImpl = async (url, options) => {
+      calls += 1
+      if (calls === 1) {
+        return new Response(JSON.stringify({ error: 'rate_limit', message: 'busy', retryAfter: 7 }), {
+          status: 429,
+          headers: { 'retry-after': '7', 'content-type': 'application/json' },
+        })
+      }
+      return handleSync(new Request(url, options), { store: s.sync, licenseStore: s.licenses, secret: SECRET })
+    }
+    const slept = []
+    const warnings = []
+    const io = {
+      fetchImpl,
+      endpoint: 'https://sync.test/api/sync',
+      log() {},
+      warn: (m) => warnings.push(m),
+      sleep: async (ms) => { slept.push(ms) },
+    }
+    assert.equal(await runProCommand(dir, 'sync', { _: ['sync', 'pull'] }, io), 0)
+    assert.equal(warnings.length, 0)
+    assert.equal(slept.length, 1)
+    assert.ok(slept[0] >= 7000 && slept[0] < 8000)
+    assert.equal(readSyncBackoff(dir), null)
+  } finally {
+    remove(dir)
+  }
+})
+
+test('a typed sync command gives up quietly retrying after three 429s and says so once', async () => {
+  const dir = await loggedInProject()
+  try {
+    const { fetchImpl, calls } = rateLimitedFetch({ headers: { 'retry-after': '2', 'content-type': 'application/json' } })
+    const slept = []
+    const warnings = []
+    const io = { fetchImpl, endpoint: 'https://sync.test/api/sync', log() {}, warn: (m) => warnings.push(m), sleep: async (ms) => { slept.push(ms) } }
+    assert.equal(await runProCommand(dir, 'sync', { _: ['sync', 'pull'] }, io), 1)
+    assert.equal(calls.length, 4)
+    assert.equal(slept.length, 3)
+    assert.equal(warnings.length, 1)
+    assert.match(warnings[0], /notes are safe/)
   } finally {
     remove(dir)
   }

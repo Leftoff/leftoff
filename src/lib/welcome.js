@@ -1,6 +1,6 @@
 // Welcome emails sent from the Stripe webhook. Every function here swallows its own errors:
 // a mail problem must never fail fulfillment or make Stripe retry the event.
-import { foundingWelcomeEmail, sendResendEmail, teamWelcomeEmail, SITE } from './email.js'
+import { foundingWelcomeEmail, proSubWelcomeEmail, sendResendEmail, teamWelcomeEmail, SITE } from './email.js'
 import { loadTeam, teamIdForSubscription } from './team-core.js'
 
 export function welcomeMarkerKey(subscriptionId) {
@@ -15,7 +15,9 @@ function validEmail(value) {
 export async function sendFoundingWelcome({ store, record, recordKey, env = process.env, fetchImpl, log = console.error }) {
   try {
     if (!env.RESEND_API_KEY || !record?.key || !validEmail(record.email) || record.welcomeEmailId) return null
-    const mail = foundingWelcomeEmail({ key: record.key })
+    const mail = record.kind === 'pro_sub'
+      ? proSubWelcomeEmail({ key: record.key, interval: record.interval })
+      : foundingWelcomeEmail({ key: record.key })
     const result = await sendResendEmail({
       apiKey: env.RESEND_API_KEY,
       to: record.email,

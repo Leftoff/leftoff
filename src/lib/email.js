@@ -116,6 +116,54 @@ ${SITE}
   return { subject: FOUNDING_SUBJECT, html, text }
 }
 
+export const PRO_SUB_SUBJECT = 'Your Leftoff Pro key, and how to turn on sync'
+
+export function proSubWelcomeEmail({ key, interval = 'month' }) {
+  const privacy = `${SITE}/privacy`
+  const plan = interval === 'year' ? 'Leftoff Pro, billed yearly at $60' : 'Leftoff Pro, billed monthly at $6'
+  const html = shell('Save your key, then login and sync. Keep the key somewhere safe.', [
+    p('Hi,'),
+    p(`Thanks for subscribing to ${escapeHtml(plan)}. You get the same Pro features as a lifetime Founding Member: automatic, end-to-end encrypted sync of your notes between your computers.`),
+    p('Your license key is below. It is also on the thank-you page Stripe sent you to after checkout. Save it in a password manager now.'),
+    pre(key),
+    p('To turn on Pro sync, in a project that already uses Leftoff:'),
+    pre('npx leftoff-ai login <your-key>\nnpx leftoff-ai sync push'),
+    p('The first login prints a recovery code. Save it in a password manager, or print it again with <code>npx leftoff-ai sync key show</code>. On your other computer:'),
+    pre('npx leftoff-ai login <your-key> --recovery <code>'),
+    p(`End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. ${link(privacy, 'Privacy Policy')}.`),
+    p('To cancel, email support@leftoffai.com from the checkout email and we cancel it. The key keeps working until the end of the period you paid for, then sync stops. Your notes stay in your repo, and the free CLI keeps working.'),
+    p(`Questions, or a key that does not work: email ${link('mailto:support@leftoffai.com', 'support@leftoffai.com')} with the checkout email.`),
+  ].join('\n'))
+  const text = `Hi,
+
+Thanks for subscribing to ${plan}. You get the same Pro features as a lifetime Founding Member: automatic, end-to-end encrypted sync of your notes between your computers.
+
+Your license key is below. It is also on the thank-you page Stripe sent you to after checkout. Save it in a password manager now.
+
+    ${key}
+
+To turn on Pro sync, in a project that already uses Leftoff:
+
+    npx leftoff-ai login <your-key>
+    npx leftoff-ai sync push
+
+The first login prints a recovery code. Save it in a password manager, or print it again with \`npx leftoff-ai sync key show\`. On your other computer:
+
+    npx leftoff-ai login <your-key> --recovery <code>
+
+End-to-end encrypted: your notes are encrypted on your machine with a key only you hold. We can't read them, and neither could anyone who broke into our servers. Privacy Policy: ${privacy}
+
+To cancel, email support@leftoffai.com from the checkout email and we cancel it. The key keeps working until the end of the period you paid for, then sync stops. Your notes stay in your repo, and the free CLI keeps working.
+
+Questions, or a key that does not work: email support@leftoffai.com with the checkout email.
+
+Thanks,
+The Leftoff team
+${SITE}
+`
+  return { subject: PRO_SUB_SUBJECT, html, text }
+}
+
 export const TEAM_SUBJECT = 'Your Leftoff Team is ready'
 
 export function teamWelcomeEmail({ seats = 1, interval = 'month', welcomeUrl = null }) {

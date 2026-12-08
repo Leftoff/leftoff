@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.2
+
+- When the sync server says too many requests (HTTP 429), a typed `sync`, `sync push`, `sync pull`, or `login` waits as long as the server asks and retries quietly, up to three times. Only if that runs out does it print one plain note, and it never shows a stack trace. Hooks and the MCP server skip that sync silently and pick up after the wait. Notes on disk are never touched.
+- The MCP server reports the installed package version when a client connects, instead of 0.8.0.
+- `team join` says what it does today: it saves your member key and prints it, and you still need the project recovery code from your team admin (`sync key show`) to run `login <member-key> --recovery <code>`.
+- Server (leftoffai.com): `/api/sync` is rate-limited per license and per IP, with limits far above heavy normal use. Sync keeps a hidden history before deletes and overwrites, ignores a reset, and caps timestamps set in the future. Pro monthly and yearly subscriptions are supported by the license webhook; that tier is not on sale yet.
+
 ## 0.9.1
 
 - The package declares its MCP registry name (`io.github.Leftoff/leftoff`) so the MCP server can be listed in the official MCP registry. No behavior change.
