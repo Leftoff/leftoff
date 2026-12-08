@@ -200,7 +200,7 @@ function setupFoundingSpots() {
   const SHOW_LIVE_COUNT_AT = 20
   const node = document.getElementById('founding-spots')
   const closed = document.getElementById('founding-closed')
-  const buy = document.querySelector('#pro .buy')
+  const buy = document.querySelector('#pro .buy-card:not(.buy-card-monthly) .buy')
   if (!node) return
   fetch('/api/pro/spots', { cache: 'no-store' })
     .then((response) => (response.ok ? response.json() : null))
