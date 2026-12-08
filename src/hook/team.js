@@ -393,7 +393,15 @@ export async function runTeamCommand(root, flags = {}, io = {}) {
       log(`Removed ${result.removed.email || shortId(result.removed.id)} (${shortId(result.removed.id)}). Their machines can no longer sync with the team.`)
       log(`Seats: ${result.used} of ${result.seats} in use. Lower the seat count in \`${CMD} portal\` if you want to pay for fewer.`)
       log('They keep the notes that were already on their machines. Leftoff cannot delete files on someone else\'s computer.')
-      if (flags.rotate) return await rotate(root, flags, ctx)
+      if (flags.rotate) {
+        try {
+          return await rotate(root, flags, ctx)
+        } catch (error) {
+          warn(`The removal is done, but the key rotation did not finish: ${error.message}`)
+          warn(`Run \`${CMD} rotate-key\` to finish it. Until then, notes are still encrypted with the old key.`)
+          return 1
+        }
+      }
       log(`To make sure notes written from now on are unreadable to them, run: ${CMD} rotate-key`)
       return 0
     }
