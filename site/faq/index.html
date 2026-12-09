@@ -6,7 +6,7 @@
     <title>Leftoff FAQ — shared project memory in the repo</title>
     <meta name="description" content="How Leftoff keeps a shared handoff in the repo for Claude Code, Cursor, and other agent tools: files, privacy, commands, caps, and pricing." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href="https://leftoffai.com/faq" />
+    <link rel="canonical" href="https://leftoffai.com/faq/" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
     <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
     <meta name="application-name" content="Leftoff AI" />
@@ -17,13 +17,14 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Leftoff FAQ — shared project memory in the repo" />
     <meta property="og:description" content="How Leftoff keeps a shared handoff in the repo for Claude Code, Cursor, and other agent tools: files, privacy, commands, caps, and pricing." />
-    <meta property="og:url" content="https://leftoffai.com/faq" />
+    <meta property="og:url" content="https://leftoffai.com/faq/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@LeftoffAI" />
     <meta name="twitter:title" content="Leftoff FAQ — shared project memory in the repo" />
     <meta name="twitter:description" content="How Leftoff keeps a shared handoff in the repo for Claude Code, Cursor, and other agent tools: files, privacy, commands, caps, and pricing." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
@@ -82,7 +83,7 @@
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "0.9.3",
+      "softwareVersion": "0.9.4",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -122,8 +123,8 @@
     },
     {
       "@type": "WebPage",
-      "@id": "https://leftoffai.com/faq#webpage",
-      "url": "https://leftoffai.com/faq",
+      "@id": "https://leftoffai.com/faq/#webpage",
+      "url": "https://leftoffai.com/faq/",
       "name": "Leftoff FAQ — shared project memory in the repo",
       "description": "How Leftoff keeps a shared handoff in the repo for Claude Code, Cursor, and other agent tools: the files init creates, setup, privacy, caps, commands, and pricing.",
       "isPartOf": {
@@ -135,8 +136,8 @@
     },
     {
       "@type": "FAQPage",
-      "@id": "https://leftoffai.com/faq#faq",
-      "url": "https://leftoffai.com/faq",
+      "@id": "https://leftoffai.com/faq/#faq",
+      "url": "https://leftoffai.com/faq/",
       "mainEntity": [
         {
           "@type": "Question",
@@ -144,6 +145,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Leftoff is a shared project handoff that lives in the repository. You commit it with the code, so the whole team has the same notes. Claude Code, Cursor, and other agent tools read and update those files. It is a clear record of where you left off, and it can sit alongside a tool's own private memory."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is new in 0.9.4?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Three things. Sync never deletes or blanks your notes, and it backs up whatever a forced sync replaces. Upgrade hints are quieter: they show only to a person at a terminal, at most once a day, never inside an agent, and npx leftoff-ai hints off turns them off for good. And leftoff import now brings in a full claude-mem export instead of the first 30 rows. The changelog has the details."
           }
         },
         {
@@ -308,6 +317,14 @@
         },
         {
           "@type": "Question",
+          "name": "Can Pro sync delete or blank my notes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, not since 0.9.4. If the other side is empty or much smaller than your copy, sync pull, sync push and automatic sync stop, change nothing, and explain why. To replace one side on purpose, run sync pull --force or sync push --force, which say which side wins. Whatever gets replaced is first saved under .handoff/state/backups/, which git ignores and which keeps the newest 20 copies of each file."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "How do I add another computer to Pro sync?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -368,10 +385,10 @@
         leftoff
       </a>
       <nav>
-        <a href="/install">Install</a>
+        <a href="/install/">Install</a>
         <a href="/guides/">Guides</a>
         <a href="/#pro">Pricing</a>
-        <a href="/faq" aria-current="page">FAQ</a>
+        <a href="/faq/" aria-current="page">FAQ</a>
         <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
       </nav>
     </header>
@@ -442,7 +459,7 @@ node .handoff/leftoff.mjs tidy</pre>
       <p>Memory is plain markdown in the repository. The free CLI requires no account and no API key, and it works offline after init. Leftoff does not upload your notes. Do not put secrets in the memory files. Anything you commit is as public as the repository you push.</p>
 
       <h2>Is Pro sync private? What if I lose my key?</h2>
-      <p>Yes. Pro notes are encrypted on your machine, with a key only you hold, before they are uploaded. Leftoff stores only the encrypted files and cannot read them, and neither could anyone who broke into our servers. See the <a href="/privacy">Privacy Policy</a>.</p>
+      <p>Yes. Pro notes are encrypted on your machine, with a key only you hold, before they are uploaded. Leftoff stores only the encrypted files and cannot read them, and neither could anyone who broke into our servers. See the <a href="/privacy/">Privacy Policy</a>.</p>
       <p>Each project has its own key. It is 32 random bytes, created on your first <code>login</code> and kept in <code>.handoff/state/sync-key.json</code> on your machine, which is gitignored. It is never uploaded. The first login prints a recovery code, which is that key written so you can save it in a password manager.</p>
       <ul>
         <li>Add a computer: <code>npx leftoff-ai login &lt;license-key&gt; --recovery &lt;code&gt;</code>.</li>
@@ -451,6 +468,8 @@ node .handoff/leftoff.mjs tidy</pre>
       </ul>
       <p>If you lose the key everywhere, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and we reissue licenses for free. On Team, each project has one key. <code>team join</code> hands it to a new teammate inside the invite, so nobody passes a recovery code by hand. When the admin rotates the key, teammates get the new one on their next sync.</p>
 
+
+      <p>Sync safety: since 0.9.4, sync never deletes or blanks notes. When one side is empty or much smaller, sync stops and explains instead of overwriting, and anything a forced sync replaces is saved first under <code>.handoff/state/backups/</code>.</p>
 
       <h2>Pricing and Pro</h2>
       <p>The CLI is free, MIT licensed, and stays that way. Leftoff Pro is $49 once, lifetime, at the Founding Member early supporter price. Encrypted cross-machine sync is available today, and it is end-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them.<!--V040:ON--> It is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with <code>npx leftoff-ai sync auto off</code>.<!--V040:END--> More Pro features are planned, and Founding Members get them at no extra charge. <a href="https://buy.stripe.com/fZuaEP67U0Vj0yyavO6oo00">Become a Founding Member</a> on the <a href="/#pro">homepage</a>.</p>
@@ -462,6 +481,10 @@ node .handoff/leftoff.mjs tidy</pre>
         <details>
           <summary>What is Leftoff?</summary>
           <p>Leftoff is a shared project handoff that lives in the repository. You commit it with the code, so the whole team has the same notes. Claude Code, Cursor, and other agent tools read and update those files. It is a clear record of where you left off, and it can sit alongside a tool's own private memory.</p>
+        </details>
+        <details>
+          <summary>What is new in 0.9.4?</summary>
+          <p>Three things. Sync never deletes or blanks your notes, and it backs up whatever a forced sync replaces. Upgrade hints are quieter: they show only to a person at a terminal, at most once a day, never inside an agent, and <code>npx leftoff-ai hints off</code> turns them off for good. And <code>leftoff import</code> now brings in a full claude-mem export instead of the first 30 rows. The <a href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md" rel="noopener">changelog</a> has the details.</p>
         </details>
         <details>
           <summary>Claude Code already has memory, why use Leftoff?</summary>
@@ -542,7 +565,11 @@ node .handoff/leftoff.mjs tidy</pre>
         </details>
         <details>
           <summary>Is Pro sync private? What if I lose my key?</summary>
-          <p>Yes. Pro notes are encrypted on your machine, with a key only you hold, before they are uploaded. Leftoff stores only the encrypted files and cannot read them, and neither could anyone who broke into our servers. Each project has its own key. Your first login creates it and prints a recovery code. Save the code in a password manager. If you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes. We reissue licenses for free. <a href="/privacy">Privacy Policy</a>.</p>
+          <p>Yes. Pro notes are encrypted on your machine, with a key only you hold, before they are uploaded. Leftoff stores only the encrypted files and cannot read them, and neither could anyone who broke into our servers. Each project has its own key. Your first login creates it and prints a recovery code. Save the code in a password manager. If you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes. We reissue licenses for free. <a href="/privacy/">Privacy Policy</a>.</p>
+        </details>
+        <details>
+          <summary>Can Pro sync delete or blank my notes?</summary>
+          <p>No, not since 0.9.4. If the other side is empty or much smaller than your copy, <code>sync pull</code>, <code>sync push</code> and automatic sync stop, change nothing, and explain why. To replace one side on purpose, run <code>sync pull --force</code> or <code>sync push --force</code>, which say which side wins. Whatever gets replaced is first saved under <code>.handoff/state/backups/</code>, which git ignores and which keeps the newest 20 copies of each file.</p>
         </details>
         <details>
           <summary>How do I add another computer to Pro sync?</summary>
@@ -578,13 +605,15 @@ node .handoff/leftoff.mjs tidy</pre>
       </ul>
       <ul class="footer-links">
         <li><a href="/">Home</a></li>
-        <li><a href="/faq">FAQ</a></li>
+        <li><a href="/faq/">FAQ</a></li>
         <li><a href="/guides/">Guides</a></li>
+        <li><a href="/compare/claude-md/">vs CLAUDE.md</a></li>
+        <li><a href="/compare/claude-mem/">vs claude-mem</a></li>
         <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
         <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
         <li><a href="/llms.txt">llms.txt</a></li>
-        <li><a href="/privacy">Privacy</a></li>
-        <li><a href="/terms">Terms</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
       </ul>
       <p>Leftoff. Local files, no account. MIT licensed.</p>
     </footer>

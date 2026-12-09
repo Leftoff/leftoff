@@ -75,12 +75,12 @@
 
 [[redirects]]
   from = "/docs"
-  to = "/faq"
+  to = "/faq/"
   status = 301
 
 [[redirects]]
   from = "/docs/"
-  to = "/faq"
+  to = "/faq/"
   status = 301
 
 

@@ -1,0 +1,55 @@
+{
+  "description": "Leftoff: load the .handoff/ project memory at session start, and remind you to update it before stopping or compacting when the code changed and the notes did not.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/runtime/plugin-hook.mjs",
+              "session-start"
+            ],
+            "timeout": 15,
+            "statusMessage": "Loading project memory"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/runtime/plugin-hook.mjs",
+              "stop"
+            ],
+            "timeout": 15,
+            "statusMessage": "Checking project memory"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "manual|auto",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/runtime/plugin-hook.mjs",
+              "precompact"
+            ],
+            "timeout": 10,
+            "statusMessage": "Checking project memory"
+          }
+        ]
+      }
+    ]
+  }
+}

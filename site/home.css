@@ -394,3 +394,8 @@ ul.grid { list-style: none; padding: 0; margin: 0; }
 .d-3 { --d: .1s; }
 .d-4 { --d: .12s; }
 .d-5 { --d: .16s; }
+
+/* Homepage guides block */
+.guide-cards .card h3 { margin-top: 0; font-size: 1.05rem; }
+.guide-cards .card h3 a { font-size: inherit; color: inherit; text-decoration: none; }
+.guide-cards .card h3 a:hover { text-decoration: underline; }
