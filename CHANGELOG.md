@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.5
+
+- Windsurf support (Windsurf is now Devin Desktop). Plain `init` finds it (a `.windsurf`, `.windsurfrules`, or `.devin` folder in the repo, Windsurf or Devin settings in your home folder, or `windsurf`/`devin` on PATH) and writes `.devin/hooks.v1.json`: `SessionStart` adds the notes to the session and `Stop` asks once for a handoff. `AGENTS.md` is already an always-on rule there. `init --windsurf` always does this and also adds the MCP server to `.devin/mcp_config.json`. Checked with Devin CLI 3000.16.16 offline (rules and MCP config, from the root and a subfolder) and against Devin's hook docs; a signed-in session and the Windsurf app were not run.
+- `init --codex` sets up Codex in one step: the hooks, the MCP server in `.codex/config.toml`, and the two things only you can do (trust the folder, then trust the hooks with `/hooks`), printed after init. Checked end to end with Codex CLI 0.175.0 against a local stand-in for the model API: a new session gets the `AGENTS.md` section, the notes, and all six MCP tools, from the root or a subfolder; `leftoff_read` works; `Stop` asks once; the notes come back after compaction.
+- Fixed: the Codex MCP entry used a relative path, so Codex started in a subfolder had no Leftoff tools. It now uses a one-line Node launcher that finds the repo's `.handoff` (no shell, works on Windows). The Windsurf entry uses it too. Re-running `init` updates the old block.
+- Fixed: Codex `PreCompact` returned a block decision, which Codex counts as a failed hook. It now returns a warning and lets compaction run.
+- Fixed: after a compaction, `SessionStart` reset the session's starting point, so `Stop` forgot files changed before the compaction. It now keeps it (Claude Code and Codex).
+- `init` copies a settings file you already had to `<file>.leftoff-backup` once, before it first changes it, and lists the copy. `*.leftoff-backup` is gitignored. Init still never writes to your home folder.
+- Clearer errors. A file init cannot merge is left alone with what is wrong and how to fix it, for example invalid JSON, or a `.codex/config.toml` that already has its own `[mcp_servers.leftoff]` table (Codex refuses duplicate tables).
+- A test now checks that the MCP server reports the package version on connect, from the package, from the installed copy, and after `init` replaces an old installed copy. An old copy (for example from 0.8.0) keeps its old number until you re-run `init` or `doctor --fix`.
+
 ## 0.9.4
 
 - Sync no longer deletes or blanks notes. `sync pull` and `sync push` stop, change nothing, and explain in plain words when the other side is empty or much smaller (under a third of the size and at least 400 characters shorter). Auto-sync does the same and warns once per session. `sync pull --force` and `sync push --force` say which side wins. Whatever is replaced is first saved under `.handoff/state/backups/` (git-ignored, newest 20 per file kept), including a copy of the server note before a push. A bare `sync --force` is refused, and `sync key reset` refuses when this machine has no notes unless `--force`.

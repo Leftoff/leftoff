@@ -91,6 +91,13 @@ export function mergeHashBlock(existing, inner) {
   return matchNewlines(existing, `${source.replace(/\s*$/, '')}\n\n${block}\n`)
 }
 
+export function backupOnce(file, contents) {
+  const backup = `${file}.leftoff-backup`
+  if (fs.existsSync(backup)) return null
+  fs.writeFileSync(backup, contents)
+  return backup
+}
+
 function sameJson(left, right) {
   return JSON.stringify(left) === JSON.stringify(right)
 }
@@ -136,13 +143,11 @@ export function mergeJsonFile(file, mergeFn) {
   }
   if (sameJson(parsed, merged)) return { action: 'unchanged', lossy }
 
-  if (lossy) {
-    const backup = `${file}.leftoff-backup`
-    if (!fs.existsSync(backup)) fs.writeFileSync(backup, rawOriginal)
-  }
+  // Keep the file as it was before Leftoff first touched it. Later runs leave that copy alone.
+  const backup = backupOnce(file, rawOriginal)
   const pretty = matchNewlines(rawOriginal, `${JSON.stringify(merged, null, 2)}\n`)
   fs.writeFileSync(file, pretty)
-  return { action: 'merged', lossy }
+  return { action: 'merged', lossy, backup }
 }
 
 function hookMode(handler, mode) {
@@ -254,6 +259,31 @@ export function mergeCursorHooks(settings) {
     const index = list.findIndex((hook) => hookMode(hook, mode))
     if (index === -1) list.push({ command, ...extra })
     else list[index] = { ...list[index], command, ...extra }
+  }
+  return next
+}
+
+// Devin Desktop (formerly Windsurf) and Devin CLI: .devin/hooks.v1.json holds the event map at the
+// top level, with no "hooks" wrapper. SessionStart can add context; Stop can ask for one more turn.
+const DEVIN_HOOKS = [
+  ['SessionStart', 'session-start', 15],
+  ['Stop', 'stop', 15],
+]
+
+export function mergeDevinHooks(settings) {
+  for (const [event] of DEVIN_HOOKS) {
+    if (settings[event] != null && !Array.isArray(settings[event])) skip(`${event} is not a list`)
+  }
+  const next = structuredClone(settings)
+  for (const [event, mode, timeout] of DEVIN_HOOKS) {
+    const groups = Array.isArray(next[event]) ? next[event] : []
+    next[event] = groups
+    const exists = groups.some((group) => Array.isArray(group?.hooks) && group.hooks.some((handler) => hookMode(handler, mode)))
+    if (exists) continue
+    groups.push({
+      matcher: '',
+      hooks: [{ type: 'command', command: `node .handoff/hooks/leftoff-hook.mjs ${mode} devin`, timeout }],
+    })
   }
   return next
 }

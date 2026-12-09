@@ -1,6 +1,6 @@
 # leftoff
 
-**Shared project memory in the repo — where we left off, for the whole team.** Works with Claude Code, Cursor, Codex, and any agent tool that reads `AGENTS.md`.
+**Shared project memory in the repo — where we left off, for the whole team.** Works with Claude Code, Cursor, Codex, Windsurf (now Devin Desktop), and any agent tool that reads `AGENTS.md`.
 
 [Website](https://leftoffai.com) · [GitHub](https://github.com/Leftoff/leftoff) · [npm](https://www.npmjs.com/package/leftoff-ai) · [FAQ](https://leftoffai.com/faq) · MIT licensed
 
@@ -23,6 +23,8 @@ The npm package is `leftoff-ai`. The command is still `leftoff`. From a checkout
 ```bash
 npx leftoff-ai init
 ```
+
+`init` sets up Claude Code, Cursor, and Codex in every repo, and Windsurf when it finds it (a `.windsurf`, `.windsurfrules`, or `.devin` folder here, or Windsurf or Devin settings in your home folder). `npx leftoff-ai init --codex` or `--windsurf` also adds that tool's MCP server. See [Codex](#how-codex-and-other-agentsmd-tools-pick-it-up) and [Windsurf](#how-windsurf-devin-desktop-picks-it-up).
 
 `npx leftoff-ai` with no arguments shows the one next step. In a new repo that is `init`. In a repo that is already set up, it prints status and a save example. Run it from a subfolder and it uses the git root. `npx leftoff-ai doctor` says what is wrong, including hooks, MCP config, and Codex trust, and `doctor --fix` updates the installed scripts. A mistyped command or flag gets a guess. `save --help` and the other commands show one or two examples. `init --digest` prints the `gh secret set` commands, and on a terminal it can store the Slack webhook and send a test message without printing the webhook. Color is only used on a terminal. `NO_COLOR` turns it off.
 
@@ -87,8 +89,12 @@ Open the repo in Claude Code, Cursor, or another agent. It should know the next 
 .claude/settings.json
 .claude/commands/leftoff.md
 CLAUDE.md             a marked section, appended
-AGENTS.md             a marked section for Codex and similar tools
-.gitignore            two generated paths, appended
+.codex/hooks.json     Codex hooks
+.codex/config.toml    Codex MCP server, with --codex or --mcp
+.devin/hooks.v1.json  Windsurf (Devin Desktop) hooks, when Windsurf is found or with --windsurf
+.devin/mcp_config.json  Windsurf MCP server, with --windsurf
+AGENTS.md             a marked section for Codex, Windsurf, and similar tools
+.gitignore            three generated paths, appended
 ```
 
 `init` is safe to re-run.
@@ -97,7 +103,9 @@ AGENTS.md             a marked section for Codex and similar tools
 - `CLAUDE.md`, `AGENTS.md`, `.gitignore`, and the JSON settings files are merged. Your text and your other hooks stay.
 - The blocks between `leftoff` markers are ours. Init rewrites those blocks so the instructions can improve. Everything outside them is kept.
 - If a file we would have created is already yours and has no leftoff marker, init leaves it alone and says so.
-- Invalid JSON is left untouched. JSON with comments is rewritten, and the original is copied once to `*.leftoff-backup`.
+- Before init changes a settings file you already had (`.claude/settings.json`, `.cursor/hooks.json`, `.codex/hooks.json`, `.codex/config.toml`, `.devin/*.json`, and the MCP files), it copies the original once to `<file>.leftoff-backup` and lists it under "Backed up first". Later runs keep that first copy. `*.leftoff-backup` is gitignored.
+- Invalid JSON is left untouched, and init says what is wrong and how to fix it. JSON with comments is rewritten; the backup keeps the comments.
+- Init never writes to your home folder.
 
 ## How Claude Code picks it up
 
@@ -133,11 +141,40 @@ Codex, and other tools that read `AGENTS.md`, get a marked section in that file.
 
 The section tells the agent to read `.handoff/NEXT.md` first, then the other memory files, before exploring the repo, and to update them when a task finishes or you say to hand off. That is the same instruction Claude Code and Cursor get.
 
-`init` also writes `.codex/hooks.json`. Codex currently supports the same three events Leftoff uses: `SessionStart`, `PreCompact`, and `Stop`. The command resolves the hook from the git root, so it still runs if Codex was started in a subdirectory. Codex runs project hooks only after you trust the project, and it asks you to review new hooks with `/hooks` before they run. Leftoff does not edit `~/.codex/hooks.json` or `~/.codex/config.toml`.
+`init` also writes `.codex/hooks.json` for `SessionStart`, `PreCompact`, and `Stop`. The command resolves the hook from the git root, so it still runs if Codex was started in a subdirectory. `npx leftoff-ai init --codex` also adds the MCP server to `.codex/config.toml`.
 
-`SessionStart` loads the notes and, when they look stale, adds one line telling the agent to refresh them. It does not block. `Stop` and `PreCompact` can ask for a note the same way Claude Code does. `PreCompact` on Codex does not accept a plain-text fact dump, so when the notes are already current the hook stays quiet. The next `SessionStart` after compaction loads the notes again.
+One step is yours, because Codex asks a person: Codex ignores a project's `.codex/` folder until you trust the folder, and it skips new hooks until you review them.
+
+1. Open Codex in the repo and answer yes when it asks to trust the folder (or run `codex exec --trust` once there).
+2. Type `/hooks` and trust the three Leftoff hooks.
+
+Leftoff does not edit `~/.codex/hooks.json` or `~/.codex/config.toml`, and init prints these two steps.
+
+What we checked with Codex CLI 0.175.0, by running it against a local stand-in for the model API (so no OpenAI account was involved; `test/codex-e2e.test.js` reruns it when `LEFTOFF_CODEX_BIN` is set):
+
+- A new session in a trusted repo, with the hooks trusted, sends the model the `AGENTS.md` section, the notes from `SessionStart` (including `NEXT.md`), and the six Leftoff MCP tools. The same holds when Codex starts in a subfolder.
+- The model can call `leftoff_read` and gets the notes back.
+- When the session changed files and did not update `.handoff`, `Stop` asks once for a handoff, and Codex continues with that request. It does not loop.
+- After Codex compacts the chat, `SessionStart` puts the notes back, and `Stop` still counts files changed before the compaction. `PreCompact` never blocks compaction. When the notes are stale it returns a `systemMessage` warning, the shape Codex documents for that event. (0.9.4 returned a block there, which Codex counted as a failed hook.)
+- In an untrusted folder, Codex reads only the `AGENTS.md` section: no hooks and no MCP tools. Until you trust the hooks with `/hooks`, MCP works but the hooks do not run.
+
+Codex asks before it runs an MCP tool, unless you set `default_tools_approval_mode` for the server in your Codex config.
 
 `status` lists `.codex/hooks.json` with the Claude Code and Cursor wiring.
+
+## How Windsurf (Devin Desktop) picks it up
+
+Windsurf was renamed Devin Desktop in 2026. It reads the same files as Devin CLI.
+
+- `AGENTS.md` at the repo root is an always-on rule, so every agent session is told to read `.handoff` first. Older Windsurf builds read it the same way.
+- `.devin/hooks.v1.json` runs Leftoff at `SessionStart`, which adds the notes to the session, and at `Stop`, which asks once for a handoff when files changed and `.handoff` did not. Plain `init` writes it when it finds Windsurf; `init --windsurf` always does.
+- `init --windsurf` also adds the MCP server to `.devin/mcp_config.json`, the project MCP file. Devin asks before it runs an MCP tool unless you allow it.
+
+What we checked: Devin CLI 3000.16.16, offline and signed out, lists the `AGENTS.md` rule as always-on and the Leftoff server from `.devin/mcp_config.json`, from the repo root and from a subfolder (`test/windsurf-devin.test.js`, with `LEFTOFF_DEVIN_BIN`). The hook script returns the `hookSpecificOutput.additionalContext` and `decision: block` shapes in Devin's hook docs. A signed-in session, and Windsurf the app, were not run, so the hooks firing there is checked against the docs only. Devin needs the folder to be a git repo to find `AGENTS.md`.
+
+Devin also loads `CLAUDE.md` and the Cursor rule as always-on rules, so a Devin session gets the Leftoff instructions more than once. That is harmless, just a little repetition. If Devin also runs the Claude Code hooks from `.claude/settings.json`, the per-session lock keeps the notes from being injected twice.
+
+Older Windsurf builds (before the rename) read MCP servers only from `~/.codeium/windsurf/mcp_config.json` and have no hook that can add context. Leftoff does not edit that home file; it prints a note instead.
 
 ## MCP tools
 
@@ -187,15 +224,19 @@ Cursor, `.cursor/mcp.json`. Cursor's docs require `type` for a stdio server:
 }
 ```
 
-Codex reads a project `.codex/config.toml` only after you trust that project. Leftoff writes the project file and does not edit `~/.codex/config.toml`. The project block, which is also the snippet to paste into the home file if you want Leftoff in every project:
+Codex reads a project `.codex/config.toml` only after you trust that project. Leftoff writes the project file and does not edit `~/.codex/config.toml`. Codex starts MCP servers in the folder the session started in, which can be a subfolder, so the Codex entry runs a one-line Node launcher that walks up to the repo's `.handoff/leftoff.mjs` instead of using a relative path. It needs no shell, so it works on Windows too. The same block works in the home file if you want Leftoff in every project; in a folder with no `.handoff` it exits with a one-line message.
 
 ```toml
 [mcp_servers.leftoff]
 command = "node"
-args = [".handoff/leftoff.mjs", "mcp"]
+args = ["-e", '<launcher>']
 ```
 
-`status` prints `ok` or `off` for `.mcp.json`, `.cursor/mcp.json`, and `.codex/config.toml`. `off` is not an error. When the server is installed, the `AGENTS.md` section names the tools.
+Run `npx leftoff-ai init --codex` for the exact block. If your `.codex/config.toml` already has its own `[mcp_servers.leftoff]` table, init leaves the file alone and says so, because Codex refuses a file with duplicate tables. Re-running `init` updates a block an older Leftoff wrote.
+
+Windsurf (Devin Desktop), `.devin/mcp_config.json`, written by `init --windsurf`, uses the same launcher in the `mcpServers` shape.
+
+`status` prints `ok` or `off` for `.mcp.json`, `.cursor/mcp.json`, and `.codex/config.toml`, and for the `.devin` files in a repo that has them. `off` is not an error. When the server is installed, the `AGENTS.md` section names the tools.
 
 ## Commands
 

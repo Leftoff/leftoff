@@ -122,4 +122,5 @@ When the files are updated, reply with the Now list and nothing else.
 `
 
 export const GITIGNORE_BLOCK = `.handoff/state/
-.cursor/rules/leftoff-snapshot.mdc`
+.cursor/rules/leftoff-snapshot.mdc
+*.leftoff-backup`

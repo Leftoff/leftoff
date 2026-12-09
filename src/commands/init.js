@@ -9,7 +9,7 @@ import {
   GITIGNORE_BLOCK,
   RULE_MDC,
 } from '../lib/copy.js'
-import { mergeClaudeHooks, mergeCodexHooks, mergeCursorHooks, mergeHashBlock, mergeJsonFile, mergeMarked, removeMarked } from '../lib/merge.js'
+import { mergeClaudeHooks, mergeCodexHooks, mergeCursorHooks, mergeDevinHooks, mergeHashBlock, mergeJsonFile, mergeMarked, removeMarked } from '../lib/merge.js'
 import { mcpAlreadyInstalled } from '../mcp/install.js'
 import { DEFAULT_CONFIG, TEMPLATES } from '../hook/engine.js'
 
@@ -124,13 +124,21 @@ function installHooks(root, actions, warnings) {
   actions.push({ file: hookFile, action: writeManaged(hookFile, hookSrc) })
 }
 
-function recordJson(file, mergeFn, actions, warnings) {
+const JSON_FIX = {
+  'invalid JSON': 'it is invalid JSON. Fix the JSON (a missing comma or quote is the usual cause) or delete the file',
+  'JSON root is not an object': 'its top level is not a JSON object. Make it start with { and end with }, or delete the file',
+}
+
+function recordJson(root, file, mergeFn, actions, warnings, rerun = 'npx leftoff-ai init') {
   const result = mergeJsonFile(file, mergeFn)
+  const name = path.relative(root, file).split(path.sep).join('/')
   actions.push({ file, action: result.action === 'merged' ? 'merged' : result.action })
+  if (result.backup) actions.push({ file: result.backup, action: 'backup' })
   if (result.action === 'skipped') {
-    warnings.push(`Left ${path.basename(file)} alone (${result.reason}).`)
+    const why = JSON_FIX[result.reason] || `${result.reason}. Fix that value or delete the file`
+    warnings.push(`Left ${name} alone: ${why}, then run \`${rerun}\` again.`)
   } else if (result.lossy) {
-    warnings.push(`Rewrote ${path.basename(file)} and kept the original next to it as ${path.basename(file)}.leftoff-backup. Comments in that file are not preserved.`)
+    warnings.push(`Rewrote ${name} and kept the original next to it as ${name}.leftoff-backup. Comments in that file are not preserved.`)
   }
 }
 
@@ -183,9 +191,13 @@ export function initProject(root, options = {}) {
     action: mergeText(path.join(root, '.gitignore'), (current) => mergeHashBlock(current, GITIGNORE_BLOCK)),
   })
 
-  recordJson(path.join(root, '.claude', 'settings.json'), mergeClaudeHooks, actions, warnings)
-  recordJson(path.join(root, '.cursor', 'hooks.json'), mergeCursorHooks, actions, warnings)
-  recordJson(path.join(root, '.codex', 'hooks.json'), mergeCodexHooks, actions, warnings)
+  recordJson(root, path.join(root, '.claude', 'settings.json'), mergeClaudeHooks, actions, warnings)
+  recordJson(root, path.join(root, '.cursor', 'hooks.json'), mergeCursorHooks, actions, warnings)
+  recordJson(root, path.join(root, '.codex', 'hooks.json'), mergeCodexHooks, actions, warnings, options.codex ? 'npx leftoff-ai init --codex' : 'npx leftoff-ai init')
+  // Windsurf (now Devin Desktop) hooks only when Windsurf is in use or asked for, so other repos get no .devin folder.
+  if (options.windsurf) {
+    recordJson(root, path.join(root, '.devin', 'hooks.v1.json'), mergeDevinHooks, actions, warnings, 'npx leftoff-ai init --windsurf')
+  }
 
   if (options.digest) {
     const dest = path.join(root, '.github', 'workflows', 'leftoff-digest.yml')

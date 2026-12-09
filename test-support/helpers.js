@@ -17,6 +17,8 @@ export async function run(dir, args, extra = {}) {
   const warnings = []
   const code = await main(args, {
     cwd: dir,
+    // Tool detection looks only at the temp repo, never at this machine's home folder or PATH.
+    env: { ...process.env, LEFTOFF_DETECT: 'project' },
     log: (message) => logs.push(message),
     warn: (message) => warnings.push(message),
     ...extra,

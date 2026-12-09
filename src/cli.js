@@ -24,7 +24,8 @@ import { findProjectRoot, readSaveStdin, runMcp } from './hook/mcp.js'
 import { loadLicense, pullSync, runProCommand } from './hook/pro.js'
 import { runTeamCommand, teamDoctorChecks } from './hook/team.js'
 import { hintsEnabled, setHints, takeHint } from './hook/tips.js'
-import { CODEX_GLOBAL_NOTE, installMcp } from './mcp/install.js'
+import { CODEX_GLOBAL_NOTE, WINDSURF_LEGACY_NOTE, formatMcpNotes, installMcp } from './mcp/install.js'
+import { detectCodex, detectWindsurf } from './lib/tools.js'
 import {
   commandHelp,
   detectTools,
@@ -47,7 +48,7 @@ No global install is required. After init, status, save, and tidy run offline
 from the repo.
 
 Usage
-  ${INIT_CMD} init [--mcp] [--digest]
+  ${INIT_CMD} init [--mcp] [--codex] [--windsurf] [--digest]
   ${INIT_CMD} mcp
   ${INIT_CMD} mcp install
   ${LOCAL_CMD} status [--json]
@@ -104,6 +105,9 @@ save also reads one JSON object from stdin when you pass no save flags:
 init is safe to re-run. It fills in missing memory files and merges agent
 wiring. It does not overwrite notes you have already edited.
 init --mcp also adds the local MCP server for Claude Code, Cursor, and Codex.
+init --codex sets up Codex, including its MCP server in .codex/config.toml.
+init --windsurf sets up Windsurf (now Devin Desktop): .devin/hooks.v1.json and
+.devin/mcp_config.json. Plain init does this on its own when it finds Windsurf.
 
 Times written by save are UTC.
 `
@@ -157,18 +161,49 @@ function asList(value) {
   return Array.isArray(value) ? value.map(String) : [String(value)]
 }
 
+function readMaybe(file) {
+  try {
+    return fs.readFileSync(file, 'utf8')
+  } catch {
+    return ''
+  }
+}
+
 function rel(root, file) {
   return path.relative(root, file).split(path.sep).join('/')
+}
+
+// Plain next steps for the tools Leftoff cannot finish setting up on its own.
+function toolSteps({ codex, windsurf, legacy, mcpTools }) {
+  const lines = []
+  if (codex) {
+    lines.push('')
+    lines.push('Codex: one step only you can do. Codex ignores project hooks and .codex/config.toml until you trust this folder.')
+    lines.push('  1. Open Codex in this repo and answer yes when it asks to trust the folder (or run `codex exec --trust` once here).')
+    lines.push('  2. Type /hooks and trust the Leftoff hooks (SessionStart, PreCompact, Stop).')
+    lines.push('  Leftoff did not change ~/.codex.')
+  }
+  if (windsurf) {
+    lines.push('')
+    lines.push('Windsurf (now Devin Desktop): reads AGENTS.md as an always-on rule and runs .devin/hooks.v1.json, so a new agent session starts with the notes.')
+    if (mcpTools.includes('windsurf')) lines.push('  The Leftoff MCP server is in .devin/mcp_config.json. Devin asks before it runs an MCP tool unless you allow it.')
+    else lines.push('  For the Leftoff MCP tools too, run `npx leftoff-ai init --windsurf`.')
+    if (legacy) lines.push(`  ${WINDSURF_LEGACY_NOTE}`)
+  }
+  if (lines.length) lines.push('')
+  return lines
 }
 
 function printInit(root, result, log, warn) {
   const created = []
   const changed = []
   const skipped = []
+  const backups = []
   for (const item of result.actions) {
     const label = rel(root, item.file)
     if (item.action === 'created') created.push(label)
     else if (item.action === 'skipped') skipped.push(label)
+    else if (item.action === 'backup') backups.push(label)
     else if (item.action !== 'unchanged') changed.push(label)
   }
   log('leftoff')
@@ -181,6 +216,11 @@ function printInit(root, result, log, warn) {
   if (changed.length) {
     log('Updated')
     for (const line of changed) log(`  ${line}`)
+    log('')
+  }
+  if (backups.length) {
+    log('Backed up first (the file as it was before Leftoff changed it)')
+    for (const line of backups) log(`  ${line}`)
     log('')
   }
   if (skipped.length) {
@@ -237,7 +277,7 @@ const KNOWN_FLAGS = new Set([
   'help', 'h', 'version', 'v', 'json', 'yes', 'fix', 'mcp', 'digest', 'write', 'daily',
   'did', 'title', 'next', 'now', 'blocked', 'dont', 'files', 'decision', 'why', 'rejected',
   'recovery', 'agents', 'claude', 'email', 'claude-mem', 'no-color', 'color',
-  'body', 'status', 'no-license', 'network-error', 'force',
+  'body', 'status', 'no-license', 'network-error', 'force', 'codex', 'windsurf',
 ])
 
 function unknownFlag(flags) {
@@ -341,16 +381,38 @@ export async function main(argv = [], options = {}) {
     }
     if (command === 'init') {
       const found = detectTools(cwd)
-      printInit(cwd, initProject(cwd, { mcp: Boolean(flags.mcp), digest: Boolean(flags.digest) }), log, warn)
-      if (flags.mcp) {
-        for (const note of installMcp(cwd)) log(`${note.action.padEnd(8)} ${note.file}`)
-        log(CODEX_GLOBAL_NOTE)
-      } else {
+      const env = options.env || process.env
+      const codex = detectCodex(cwd, env)
+      const windsurf = detectWindsurf(cwd, env)
+      const wantWindsurf = Boolean(flags.windsurf) || windsurf.found
+      printInit(cwd, initProject(cwd, {
+        mcp: Boolean(flags.mcp),
+        digest: Boolean(flags.digest),
+        codex: Boolean(flags.codex),
+        windsurf: wantWindsurf,
+      }), log, warn)
+      const mcpTools = flags.mcp ? ['claude', 'cursor', 'codex'] : []
+      if (flags.codex && !mcpTools.includes('codex')) mcpTools.push('codex')
+      if (flags.windsurf || (flags.mcp && wantWindsurf)) mcpTools.push('windsurf')
+      // Refresh a Codex or Windsurf MCP entry Leftoff wrote before, so an upgrade fixes it in place.
+      const refresh = []
+      if (!mcpTools.includes('codex') && readMaybe(path.join(cwd, '.codex', 'config.toml')).includes('# leftoff:start')) refresh.push('codex')
+      if (!mcpTools.includes('windsurf') && readMaybe(path.join(cwd, '.devin', 'mcp_config.json')).includes('leftoff.mjs')) refresh.push('windsurf')
+      if (mcpTools.length || refresh.length) {
+        const notes = installMcp(cwd, { tools: [...mcpTools, ...refresh] })
+        const shown = notes.filter((note) => mcpTools.length || note.action !== 'unchanged')
+        if (shown.length) {
+          log('MCP server')
+          for (const line of formatMcpNotes(shown)) log(`  ${line}`)
+        }
+        if (mcpTools.includes('codex')) log(CODEX_GLOBAL_NOTE)
       }
       await restoreOnInit(cwd, options, log)
+      for (const line of toolSteps({ codex: Boolean(flags.codex) || codex.found, windsurf: wantWindsurf, legacy: windsurf.legacy, mcpTools })) log(line)
+      const wired = wantWindsurf ? 'Claude Code, Cursor, Codex, and Windsurf' : 'Claude Code, Cursor, and Codex'
       log(found.length
-        ? `Found ${found.join(', ')} here. Leftoff wired Claude Code, Cursor, and Codex.`
-        : 'No Claude Code, Cursor, or Codex config was here yet. Leftoff wired all three, so whichever you open next will see the notes.')
+        ? `Found ${found.join(', ')} here. Leftoff wired ${wired}.`
+        : `No agent tool config was here yet. Leftoff wired ${wired}, so whichever you open next will see the notes.`)
       log(nextStepText().trimEnd())
       if (flags.digest) {
         await offerDigestSecrets({
@@ -382,8 +444,10 @@ export async function main(argv = [], options = {}) {
     }
     if (command === 'mcp') {
       if (flags._[1] === 'install') {
-        printInit(cwd, initProject(cwd, { mcp: true }), log, warn)
-        for (const note of installMcp(cwd)) log(`${note.action.padEnd(8)} ${note.file}`)
+        const wantWindsurf = Boolean(flags.windsurf) || detectWindsurf(cwd, options.env || process.env).found
+        printInit(cwd, initProject(cwd, { mcp: true, windsurf: wantWindsurf }), log, warn)
+        const tools = ['claude', 'cursor', 'codex', ...(wantWindsurf ? ['windsurf'] : [])]
+        for (const line of formatMcpNotes(installMcp(cwd, { tools }))) log(line)
         log(CODEX_GLOBAL_NOTE)
         return 0
       }

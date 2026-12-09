@@ -11,7 +11,7 @@ if (mode === 'session-start' || mode === 'stop' || mode === 'precompact') {
   readStdin()
     .then(async (input) => {
       await maybeAutoSync(root, mode, input)
-      const host = process.argv[3] === 'codex' ? 'codex' : undefined
+      const host = ['codex', 'devin'].includes(process.argv[3]) ? process.argv[3] : undefined
       const { body } = handleHook(mode, input, { root, host })
       process.stdout.write(body)
     })

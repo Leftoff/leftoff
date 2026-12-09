@@ -17,6 +17,8 @@ const HELP = {
 
   npx leftoff-ai init
   npx leftoff-ai init --mcp
+  npx leftoff-ai init --codex      # Codex hooks plus its MCP server
+  npx leftoff-ai init --windsurf   # Windsurf (Devin Desktop) hooks plus its MCP server
   npx leftoff-ai init --digest`,
   save: `Write what changed and what is next.
 
@@ -75,6 +77,7 @@ export function commandHelp(name) {
 const FLAGS = [
   'help', 'json', 'yes', 'fix', 'mcp', 'digest', 'write', 'daily', 'did', 'title',
   'next', 'now', 'blocked', 'dont', 'files', 'decision', 'why', 'rejected', 'recovery', 'force',
+  'codex', 'windsurf',
 ]
 
 export function suggestCommand(input) {
@@ -165,6 +168,7 @@ export function detectTools(root) {
   if (fs.existsSync(path.join(root, '.claude')) || fs.existsSync(path.join(root, 'CLAUDE.md'))) found.push('Claude Code')
   if (fs.existsSync(path.join(root, '.cursor')) || fs.existsSync(path.join(root, '.cursorrules'))) found.push('Cursor')
   if (fs.existsSync(path.join(root, '.codex')) || fs.existsSync(path.join(root, 'AGENTS.md'))) found.push('Codex')
+  if (['.windsurf', '.windsurfrules', '.devin'].some((name) => fs.existsSync(path.join(root, name)))) found.push('Windsurf')
   return found
 }
 
@@ -261,11 +265,19 @@ export function inspectDoctor(dir, { version, nodeVersion = process.versions.nod
     if (readText(path.join(project, '.codex', 'hooks.json')).includes('leftoff-hook')) {
       checks.push({ id: 'codex-trust', ok: true, level: 'info', title: 'Codex still needs you to trust the hooks', detail: 'Trust the project, open /hooks, and approve the Leftoff hooks. Leftoff cannot do that step for you.' })
     }
-    for (const [rel, label, marker] of [
+    if (fs.existsSync(path.join(project, '.devin')) || fs.existsSync(path.join(project, '.windsurf'))) {
+      const text = readText(path.join(project, '.devin', 'hooks.v1.json'))
+      checks.push(text.includes('leftoff-hook')
+        ? { id: '.devin/hooks.v1.json', ok: true, title: 'Windsurf (Devin Desktop) hooks are wired' }
+        : { id: '.devin/hooks.v1.json', ok: false, title: 'Windsurf (Devin Desktop) hooks are missing', detail: 'Run npx leftoff-ai init --windsurf' })
+    }
+    const mcpFiles = [
       ['.mcp.json', 'Claude Code MCP', '"leftoff"'],
       ['.cursor/mcp.json', 'Cursor MCP', '"leftoff"'],
       ['.codex/config.toml', 'Codex MCP', 'mcp_servers.leftoff'],
-    ]) {
+    ]
+    if (fs.existsSync(path.join(project, '.devin'))) mcpFiles.push(['.devin/mcp_config.json', 'Windsurf (Devin Desktop) MCP', '"leftoff"'])
+    for (const [rel, label, marker] of mcpFiles) {
       const text = readText(path.join(project, rel))
       const wired = text.includes(marker) && text.includes('leftoff.mjs')
       if (wired) checks.push({ id: `mcp:${rel}`, ok: true, title: `${label} is wired` })
