@@ -11,7 +11,7 @@ import { autoSyncEnabled, loadLicense, pullSync, pushSync } from './pro.mjs'
 export const AUTO_SYNC_TIMEOUT_MS = 1500
 
 // `npx leftoff-ai init` writes the package version here when it copies this file into .handoff/hooks.
-const BUNDLED_VERSION = '0.9.4'
+const BUNDLED_VERSION = '0.9.5'
 
 function resolveServerVersion() {
   // Run from the npm package, read the version from its package.json.

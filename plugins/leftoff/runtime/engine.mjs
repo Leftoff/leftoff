@@ -87,6 +87,8 @@ Current plan only. Replace the Now list when it changes. Do not keep history her
 `,
 }
 
+const CODEX_COMPACT_MESSAGE = 'Leftoff: project files changed and .handoff is stale. Ask the agent to update .handoff/NEXT.md so the next session has it.'
+
 const STOP_REASON = `Project files changed and .handoff was not updated this session. Update the memory, then stop:
 - .handoff/NEXT.md: replace Now with the current next steps
 - .handoff/SESSIONS.md: one short entry at the top if a task finished (heading starts with YYYY-MM-DD HH:mm)
@@ -478,6 +480,13 @@ export function inspectMemory(root, now = new Date()) {
     { id: 'mcp-cursor', path: '.cursor/mcp.json', ok: mcpWired(root, '.cursor/mcp.json'), optional: true },
     { id: 'mcp-codex', path: '.codex/config.toml', ok: mcpWired(root, '.codex/config.toml'), optional: true },
   ]
+  // Windsurf (Devin Desktop) files are listed only in repos that use it.
+  if (fs.existsSync(path.join(root, '.devin'))) {
+    wiring.push(
+      { id: 'windsurf-hooks', path: '.devin/hooks.v1.json', ok: fileContains(root, '.devin/hooks.v1.json', 'leftoff-hook'), optional: true },
+      { id: 'mcp-windsurf', path: '.devin/mcp_config.json', ok: mcpWired(root, '.devin/mcp_config.json'), optional: true },
+    )
+  }
 
   const warnings = []
   let drift = []
@@ -837,7 +846,11 @@ export function handleHook(mode, input = {}, options = {}) {
       text += extra
     }
     if (host === 'cursor') writeSnapshot(root, text)
-    writeSessionState(root, {
+    // After a compaction the session goes on. Keep its starting point, so Stop still sees the
+    // files this session changed before the compaction.
+    const previous = readSessionState(root)
+    const continued = input.source === 'compact' && previous && previous.sessionId === sessionId
+    writeSessionState(root, continued ? previous : {
       sessionId,
       startedAt: new Date().toISOString(),
       memoryMtime: maxMemoryMtime(root),
@@ -881,6 +894,11 @@ export function handleHook(mode, input = {}, options = {}) {
           user_message: 'Project files changed and .handoff is stale. Ask the agent to update NEXT.md before you rely on the compacted chat.',
         }),
       }
+    }
+    // Codex accepts only the common fields from PreCompact, so a block decision there counts as a
+    // failed hook. A systemMessage shows the warning without stopping the compaction.
+    if (host === 'codex' && mode === 'precompact') {
+      return { body: jsonBody({ systemMessage: CODEX_COMPACT_MESSAGE }) }
     }
     return { body: jsonBody({ decision: 'block', reason: mode === 'stop' ? STOP_REASON : COMPACT_REASON }) }
   }
