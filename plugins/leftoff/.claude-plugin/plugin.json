@@ -1,8 +1,8 @@
 {
   "name": "leftoff",
   "displayName": "Leftoff",
-  "version": "0.2.0",
-  "description": "Shared project memory in the repo: where we left off, for the whole team. Set up Leftoff, save a handoff and check freshness from Claude Code.",
+  "version": "0.9.4",
+  "description": "Shared project memory in the repo: where we left off, for the whole team. Loads the .handoff/ notes at session start, reminds you to update them before stopping or compacting, and adds a /leftoff command and a local MCP server.",
   "author": {
     "name": "Leftoff",
     "email": "support@leftoffai.com",
@@ -23,5 +23,11 @@
   "documentationUrl": "https://leftoffai.com/faq",
   "privacyPolicyUrl": "https://leftoffai.com/privacy",
   "termsOfServiceUrl": "https://leftoffai.com/terms",
-  "icon": "./.claude-plugin/icon.png"
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "leftoffai.com",
+      "registry.npmjs.org"
+    ]
+  }
 }

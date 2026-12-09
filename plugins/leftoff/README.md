@@ -1,27 +1,46 @@
 # Leftoff plugin for Claude Code
 
-Leftoff is shared project memory that lives in your repo. You commit the handoff with the code, so the whole team has the same notes, and the same files work in Claude Code, Cursor and other agent tools. This plugin adds three skills to Claude Code so you can set it up and keep it current without leaving the session.
+Leftoff is shared project memory that lives in your repo. The notes are plain markdown in `.handoff/` (where we left off, next steps, decisions, session log), committed with the code, so the whole team and other agent tools read the same handoff. This plugin brings that into Claude Code: it loads the notes at the start of a session, reminds you to update them before you stop or compact, and adds a `/leftoff` command and a local MCP server for reading and writing them.
 
-Claude Code's built-in auto memory is private to your machine. Leftoff's notes are plain markdown in `.handoff/`, shared through git, and readable by any tool. The two work well together.
+Claude Code's built-in auto memory is private to your machine. Leftoff's notes are plain files in the repo, shared through git, and readable by Cursor and other tools. The two work well together.
 
 ## Install
+
+From Leftoff's own marketplace:
 
 ```text
 /plugin marketplace add Leftoff/leftoff
 /plugin install leftoff@leftoff-marketplace
 ```
 
-## Skills
+## What the plugin adds
 
-| Command | What it does |
+| Component | What it does |
 | --- | --- |
-| `/leftoff:init` | Runs `npx leftoff-ai init` to create `.handoff/` and wire up the Claude Code and Cursor hooks. Safe to re-run. |
-| `/leftoff:handoff [note]` | Writes the next steps, a short session entry and any decisions into `.handoff/` so the next session starts where this one stopped. |
-| `/leftoff:status` | Shows whether the notes are fresh, aging or stale. |
+| SessionStart hook | When the repo has a `.handoff/` folder, adds the current notes (plan, decisions, brief, recent sessions) to Claude's context. Does nothing in repos without `.handoff/`. |
+| Stop and PreCompact hooks | If project files changed during the session and the notes were not updated, asks Claude to update `.handoff/` before stopping or compacting. At most once per session. Before compaction, it also passes the notes along so they survive the summary. |
+| `/leftoff:leftoff` command | Writes the next steps, a short session entry and any decisions into `.handoff/`. |
+| `/leftoff:init` skill | Runs `npx leftoff-ai init` to create `.handoff/` and wire up the Claude Code and Cursor hooks. Safe to re-run. |
+| `/leftoff:handoff` skill | Same job as the `/leftoff:leftoff` command. |
+| `/leftoff:status` skill | Shows whether the notes are fresh, aging or stale. |
+| MCP server `leftoff` | Local stdio server with six tools: `leftoff_read`, `leftoff_save`, `leftoff_decision`, `leftoff_status`, `leftoff_brief` and `leftoff_search`. |
 
-## Requirements and privacy
+The hooks and the MCP server run the bundled scripts in `runtime/`, which are copies of the scripts that `npx leftoff-ai init` writes into `.handoff/hooks/`. They need Node 18 or newer.
 
-Node 18 or newer. The `init` skill downloads the `leftoff-ai` package from npm once. After that Leftoff needs no account, no API key and no network, and it sends nothing anywhere. The optional paid Pro sync is a separate feature of the CLI and is never started by this plugin.
+## Using it with `leftoff init`
+
+The plugin's hooks work on their own. If you also ran `npx leftoff-ai init`, the repo has the same hooks in `.claude/settings.json`, so both copies can fire. Leftoff guards against repeats within a session: the notes are injected once, and the stop reminder is shown at most once. If you also ran `leftoff mcp install`, the repo's `.mcp.json` starts a second copy of the same MCP server; you can remove either one.
+
+## Network and data
+
+- The hooks and MCP server read and write files in the project's `.handoff/` folder and run `git` locally to see which files changed.
+- On Stop and PreCompact, Leftoff reads the tail of the current session transcript, which Claude Code passes to the hook, to note whether tests passed. It stores only a short summary in `.handoff/SESSIONS.md`.
+- No network calls are made unless you have logged in to the optional paid Leftoff Pro sync. For logged-in users, auto sync is on by default: the hooks pull encrypted notes at session start and push them at stop, to Leftoff's sync service. Turn it off with `node .handoff/leftoff.mjs sync auto off`. Without a Pro login, nothing leaves your machine.
+- The `/leftoff:init` skill downloads the `leftoff-ai` package from npm once, because it runs `npx leftoff-ai init`.
+
+## Requirements
+
+Node 18 or newer for the hooks and MCP server. No account and no API key.
 
 ## Links
 
