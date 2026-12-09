@@ -285,23 +285,9 @@ export function testResultFromText(text) {
   return ''
 }
 
-function transcriptTail(file) {
-  if (!file || typeof file !== 'string') return ''
-  try {
-    const stat = fs.statSync(file)
-    if (!stat.isFile() || stat.size > 8_000_000) return ''
-    const length = Math.min(stat.size, 48_000)
-    const fd = fs.openSync(file, 'r')
-    try {
-      const buffer = Buffer.alloc(length)
-      fs.readSync(fd, buffer, 0, length, Math.max(0, stat.size - length))
-      return buffer.toString('utf8')
-    } finally {
-      fs.closeSync(fd)
-    }
-  } catch {
-    return ''
-  }
+// Plugin build: the session transcript is never read.
+function transcriptTail() {
+  return ''
 }
 
 export function collectFacts(root, { since, transcriptPath } = {}) {
