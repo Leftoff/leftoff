@@ -1,0 +1,26 @@
+{
+  "name": "leftoff",
+  "displayName": "Leftoff",
+  "version": "1.0.0",
+  "description": "Shared project memory in your repo. Skills that make Claude read the .handoff notes before it starts, save progress, decisions and next steps back as markdown when a task ends, and brief you on where you left off. Markdown only: no scripts, no network.",
+  "author": {
+    "name": "Leftoff",
+    "email": "support@leftoffai.com",
+    "url": "https://leftoffai.com"
+  },
+  "homepage": "https://leftoffai.com",
+  "repository": "https://github.com/Leftoff/leftoff",
+  "license": "MIT",
+  "keywords": [
+    "leftoff",
+    "project-memory",
+    "handoff",
+    "shared-memory",
+    "session-notes"
+  ],
+  "supportUrl": "https://leftoffai.com/faq/",
+  "documentationUrl": "https://leftoffai.com/install/",
+  "privacyPolicyUrl": "https://leftoffai.com/privacy/",
+  "termsOfServiceUrl": "https://leftoffai.com/terms/",
+  "icon": "./.claude-plugin/icon.png"
+}
