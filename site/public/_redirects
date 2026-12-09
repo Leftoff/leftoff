@@ -6,8 +6,8 @@ http://leftoff-ai.netlify.app/* https://leftoffai.com/:splat 301!
 http://leftoffai.com/* https://leftoffai.com/:splat 301!
 
 # Docs alias
-/docs /faq 301
-/docs/ /faq 301
+/docs /faq/ 301
+/docs/ /faq/ 301
 
 # Common aliases browsers and crawlers request. Keep bot-scan paths as 404s.
 /favicon.png /favicon-32.png 301

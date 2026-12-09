@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Leftoff AI: shared Claude Code and Cursor memory in your repo</title>
-    <meta name="description" content="Your agents remember where you left off. Leftoff AI keeps the plan, decisions and next steps in your repo as plain markdown, shared by Claude Code, Cursor and Codex. Free, MIT." />
+    <title>Leftoff: shared Claude Code and Cursor memory in your repo</title>
+    <meta name="description" content="Your agents remember where you left off. Leftoff keeps the plan, decisions and next steps in your repo as markdown for Claude Code, Cursor and Codex." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
@@ -15,8 +15,8 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Leftoff AI" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Leftoff AI: shared Claude Code and Cursor memory in your repo" />
-    <meta property="og:description" content="Your agents remember where you left off. Leftoff AI keeps the plan, decisions and next steps in your repo as plain markdown, shared by Claude Code, Cursor and Codex. Free, MIT." />
+    <meta property="og:title" content="Leftoff: shared Claude Code and Cursor memory in your repo" />
+    <meta property="og:description" content="Your agents remember where you left off. Leftoff keeps the plan, decisions and next steps in your repo as markdown for Claude Code, Cursor and Codex." />
     <meta property="og:url" content="https://leftoffai.com/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -24,9 +24,9 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Leftoff AI: shared Claude Code and Cursor memory in your repo" />
+    <meta name="twitter:title" content="Leftoff: shared Claude Code and Cursor memory in your repo" />
     <meta name="twitter:site" content="@LeftoffAI" />
-    <meta name="twitter:description" content="Your agents remember where you left off. Leftoff AI keeps the plan, decisions and next steps in your repo as plain markdown, shared by Claude Code, Cursor and Codex. Free, MIT." />
+    <meta name="twitter:description" content="Your agents remember where you left off. Leftoff keeps the plan, decisions and next steps in your repo as markdown for Claude Code, Cursor and Codex." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta name="theme-color" content="#06070a" />
@@ -61,7 +61,7 @@
       "url": "https://leftoffai.com/",
       "name": "Leftoff AI",
       "alternateName": "Leftoff",
-      "description": "Your agents remember where you left off. Leftoff AI keeps the plan, decisions and next steps in your repo as plain markdown, shared by Claude Code, Cursor and Codex. Free, MIT.",
+      "description": "Your agents remember where you left off. Leftoff keeps the plan, decisions and next steps in your repo as markdown for Claude Code, Cursor and Codex.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://leftoffai.com/#org"
@@ -77,12 +77,12 @@
       ],
       "url": "https://leftoffai.com/",
       "image": "https://leftoffai.com/og.jpg",
-      "description": "Your agents remember where you left off. Leftoff AI keeps the plan, decisions and next steps in your repo as plain markdown, shared by Claude Code, Cursor and Codex. Free, MIT.",
+      "description": "Your agents remember where you left off. Leftoff keeps the plan, decisions and next steps in your repo as markdown for Claude Code, Cursor and Codex.",
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "0.9.3",
+      "softwareVersion": "0.9.4",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -144,8 +144,8 @@
       "@type": "WebPage",
       "@id": "https://leftoffai.com/#webpage",
       "url": "https://leftoffai.com/",
-      "name": "Leftoff AI: shared Claude Code and Cursor memory in your repo",
-      "description": "Your agents remember where you left off. Leftoff AI keeps the plan, decisions and next steps in your repo as plain markdown, shared by Claude Code, Cursor and Codex. Free, MIT.",
+      "name": "Leftoff: shared Claude Code and Cursor memory in your repo",
+      "description": "Your agents remember where you left off. Leftoff keeps the plan, decisions and next steps in your repo as markdown for Claude Code, Cursor and Codex.",
       "isPartOf": {
         "@id": "https://leftoffai.com/#website"
       },
@@ -165,6 +165,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Leftoff is shared project memory that lives in your repository as plain markdown. You commit it with the code, so the whole team has the same notes: where you left off, what you decided, and what is next. Claude Code, Cursor, and Codex read and update those files, so switching tools, machines, or sessions does not reset the context."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is new in 0.9.4?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Three things. Sync never deletes or blanks your notes, and it backs up whatever a forced sync replaces. Upgrade hints are quieter: they show only to a person at a terminal, at most once a day, never inside an agent, and npx leftoff-ai hints off turns them off for good. And leftoff import now brings in a full claude-mem export instead of the first 30 rows. The changelog has the details."
           }
         },
         {
@@ -305,6 +313,14 @@
         },
         {
           "@type": "Question",
+          "name": "Can Pro sync delete or blank my notes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, not since 0.9.4. If the other side is empty or much smaller than your copy, sync pull, sync push and automatic sync stop, change nothing, and explain why. To replace one side on purpose, run sync pull --force or sync push --force, which say which side wins. Whatever gets replaced is first saved under .handoff/state/backups/, which git ignores and which keeps the newest 20 copies of each file."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "How do I add another computer to Pro sync?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -384,7 +400,7 @@
       <section class="hero" id="top">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-          <a class="pill" href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md" rel="noopener"><b>0.9.3</b> Team invites in one command <span aria-hidden="true">→</span></a>
+          <a class="pill" href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md" rel="noopener"><b>0.9.4</b> Sync never deletes your notes <span aria-hidden="true">→</span></a>
           <h1>Your agents remember <span class="grad-text">where you left off.</span></h1>
           <p class="sub">Leftoff keeps the plan, the decisions and what is next as plain markdown in your repo. Claude Code, Cursor and Codex read the same notes, and so does your team.</p>
 
@@ -398,7 +414,7 @@
           <p class="hero-note">Then run <code>leftoff init</code> in your repo. Or skip the install: <code>npx leftoff-ai init</code>.</p>
 
           <div class="cta-row">
-            <a class="btn btn-primary" href="/install">Get started free</a>
+            <a class="btn btn-primary" href="/install/">Get started free</a>
             <a class="btn btn-ghost" href="https://github.com/Leftoff/leftoff" rel="noopener">
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
               Star on GitHub
@@ -442,7 +458,7 @@ updated .handoff/NEXT.md</span>
                 <pre class="demo-live" data-demo-live aria-hidden="true"></pre>
               </div>
               <div class="demo-foot" data-demo-foot hidden>
-                <span>Commands and output from 0.9.3, abridged. The last step condenses what the session-start hook loads.</span>
+                <span>Commands and output from 0.9.4, abridged. The last step condenses what the session-start hook loads.</span>
                 <button type="button" data-demo-replay>Replay</button>
               </div>
             </div>
@@ -525,7 +541,7 @@ updated .handoff/NEXT.md</span>
             <div class="mt-16">
 <ul class="pro-features">
             <li>Automatic sync across your computers: pull before a session, push after it, silent when offline, with an off switch.</li>
-            <li>End-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them. Each project has its own key and a recovery code. Add a computer with <code>login &lt;license&gt; --recovery &lt;code&gt;</code>, and print the code again with <code>sync key show</code>. If you lose the key everywhere, <code>sync key reset</code> starts fresh from local notes and we reissue your license for free. <a href="/privacy">Privacy Policy</a>.</li>
+            <li>End-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them. Each project has its own key and a recovery code. Add a computer with <code>login &lt;license&gt; --recovery &lt;code&gt;</code>, and print the code again with <code>sync key show</code>. If you lose the key everywhere, <code>sync key reset</code> starts fresh from local notes and we reissue your license for free. <a href="/privacy/">Privacy Policy</a>.</li>
             <li>Your license key appears right after checkout.</li>
             <li>More Pro features are planned, and Founding Members get them at no extra charge.</li>
           </ul>
@@ -604,7 +620,7 @@ updated .handoff/NEXT.md</span>
             <li><strong>See the code again</strong> on any machine that has the key: <code>npx leftoff-ai sync key show</code></li>
             <li><strong>Lost it everywhere:</strong> <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes.</li>
           </ul>
-          <p>The trade-off is real: if you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and we reissue your license for free. <a href="/privacy">Privacy Policy</a>.</p>
+          <p>The trade-off is real: if you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and we reissue your license for free. <a href="/privacy/">Privacy Policy</a>.</p>
         </div>
 
 
@@ -634,7 +650,7 @@ updated .handoff/NEXT.md</span>
             </label>
             <button type="button" class="buy" data-team-start hidden>Start a team</button>
           </div>
-          <p class="fine"><a href="/terms">Terms</a>.</p>
+          <p class="fine"><a href="/terms/">Terms</a>.</p>
         </div>
         </div>
       </section>
@@ -836,17 +852,73 @@ NEXT · BRIEF · DECISIONS
         </div>
       </section>
 
+      <section class="sec" id="guides" aria-labelledby="guides-heading">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="eyebrow">Guides</p>
+            <h2 id="guides-heading">How to keep Claude Code and Cursor memory.</h2>
+            <p class="lede">Short how-tos that work with or without Leftoff, plus two honest comparisons. All of them are in <a href="/guides/">Guides</a>.</p>
+          </div>
+          <ul class="grid grid-3 guide-cards">
+            <li class="card reveal">
+              <h3><a href="/guides/claude-code-remember-context-between-sessions/">Claude Code memory between sessions</a></h3>
+              <p>What carries over, and a handoff file a hook loads for you.</p>
+            </li>
+            <li class="card reveal">
+              <h3><a href="/guides/claude-code-compaction-keep-your-place/">Claude Code /compact and auto-compact</a></h3>
+              <p>What survives compaction, and two hooks that keep your plan.</p>
+            </li>
+            <li class="card reveal">
+              <h3><a href="/guides/claude-code-memory-md-200-line-limit/">The MEMORY.md 200-line limit</a></h3>
+              <p>What loads, how to check yours, and what to trim.</p>
+            </li>
+            <li class="card reveal">
+              <h3><a href="/guides/cursor-keeps-losing-context-project-memory/">Cursor keeps losing context</a></h3>
+              <p>What rules can hold, and a repo file for the rest.</p>
+            </li>
+            <li class="card reveal">
+              <h3><a href="/guides/cursor-memories-removed-what-to-use-instead/">Cursor removed Memories</a></h3>
+              <p>How to export them, and what to use instead.</p>
+            </li>
+            <li class="card reveal">
+              <h3><a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">AGENTS.md vs CLAUDE.md vs Cursor rules</a></h3>
+              <p>What goes in each file, and where current state belongs.</p>
+            </li>
+            <li class="card reveal">
+              <h3><a href="/guides/mcp-memory-server/">MCP memory server</a></h3>
+              <p>Leftoff's free local server and its six tools.</p>
+            </li>
+            <li class="card reveal">
+              <h3><a href="/guides/claude-mem-import/">Moving from claude-mem</a></h3>
+              <p>How to import a claude-mem export, and what carries over.</p>
+            </li>
+            <li class="card reveal">
+              <h3><a href="/compare/claude-md/">Leftoff vs a hand-maintained CLAUDE.md</a></h3>
+              <p>When a CLAUDE.md is enough, and when it is not.</p>
+            </li>
+            <li class="card reveal">
+              <h3><a href="/compare/claude-mem/">Leftoff vs claude-mem</a></h3>
+              <p>Captured history in a database, or short notes in the repo.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <section class="sec faq" id="faq">
         <div class="wrap">
           <div class="sec-head center reveal">
             <p class="eyebrow">Questions</p>
             <h2>Claude Code, Cursor, Codex, and what stays in the repo.</h2>
-            <p class="faq-intro">Short answers below. The <a href="/faq">FAQ</a> has setup detail, every file init creates, and the caps.</p>
+            <p class="faq-intro">Short answers below. The <a href="/faq/">FAQ</a> has setup detail, every file init creates, and the caps.</p>
           </div>
           <div class="faq-list">
         <details>
           <summary>What is Leftoff?</summary>
           <p>Leftoff is shared project memory that lives in your repository as plain markdown. You commit it with the code, so the whole team has the same notes: where you left off, what you decided, and what is next. Claude Code, Cursor, and Codex read and update those files, so switching tools, machines, or sessions does not reset the context.</p>
+        </details>
+        <details>
+          <summary>What is new in 0.9.4?</summary>
+          <p>Three things. Sync never deletes or blanks your notes, and it backs up whatever a forced sync replaces. Upgrade hints are quieter: they show only to a person at a terminal, at most once a day, never inside an agent, and <code>npx leftoff-ai hints off</code> turns them off for good. And <code>leftoff import</code> now brings in a full claude-mem export instead of the first 30 rows. The <a href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md" rel="noopener">changelog</a> has the details.</p>
         </details>
         <details>
           <summary>Claude Code, Cursor, and Codex already have memory. Why use Leftoff?</summary>
@@ -910,11 +982,15 @@ NEXT · BRIEF · DECISIONS
         </details>
         <details>
           <summary>Is Leftoff free? What is Pro?</summary>
-          <p>The CLI, the hooks, and the MCP server are free and MIT licensed, and stay that way. Leftoff Pro is $49 once, lifetime, at the Founding Member price, and it syncs your notes between your computers. Sync is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with <code>npx leftoff-ai sync auto off</code>. Notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them. <a href="/privacy">Privacy Policy</a>. More Pro features are planned, and Founding Members get them at no extra charge. <a href="#pro">Become a Founding Member</a>.</p>
+          <p>The CLI, the hooks, and the MCP server are free and MIT licensed, and stay that way. Leftoff Pro is $49 once, lifetime, at the Founding Member price, and it syncs your notes between your computers. Sync is automatic: once you are logged in, a session pulls your notes when it starts and pushes when the notes change. Turn it off with <code>npx leftoff-ai sync auto off</code>. Notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them. <a href="/privacy/">Privacy Policy</a>. More Pro features are planned, and Founding Members get them at no extra charge. <a href="#pro">Become a Founding Member</a>.</p>
         </details>
         <details>
           <summary>Is Pro sync private? What if I lose my key?</summary>
-          <p>Yes. Pro notes are encrypted on your machine, with a key only you hold, before they are uploaded. Leftoff stores only the encrypted files and cannot read them, and neither could anyone who broke into our servers. Each project has its own key. Your first login creates it and prints a recovery code. Save the code in a password manager. If you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes. We reissue licenses for free. <a href="/privacy">Privacy Policy</a>.</p>
+          <p>Yes. Pro notes are encrypted on your machine, with a key only you hold, before they are uploaded. Leftoff stores only the encrypted files and cannot read them, and neither could anyone who broke into our servers. Each project has its own key. Your first login creates it and prints a recovery code. Save the code in a password manager. If you lose the key on every machine, the synced copy cannot be recovered. Your notes still live in <code>.handoff</code> and your git history, and <code>npx leftoff-ai sync key reset</code> starts a fresh synced copy from this machine's notes. We reissue licenses for free. <a href="/privacy/">Privacy Policy</a>.</p>
+        </details>
+        <details>
+          <summary>Can Pro sync delete or blank my notes?</summary>
+          <p>No, not since 0.9.4. If the other side is empty or much smaller than your copy, <code>sync pull</code>, <code>sync push</code> and automatic sync stop, change nothing, and explain why. To replace one side on purpose, run <code>sync pull --force</code> or <code>sync push --force</code>, which say which side wins. Whatever gets replaced is first saved under <code>.handoff/state/backups/</code>, which git ignores and which keeps the newest 20 copies of each file.</p>
         </details>
         <details>
           <summary>How do I add another computer to Pro sync?</summary>
@@ -953,7 +1029,7 @@ NEXT · BRIEF · DECISIONS
             <span class="copy-status" role="status" aria-live="polite"></span>
           </div>
           <div class="cta-row reveal">
-            <a class="btn btn-primary" href="/install">Get started free</a>
+            <a class="btn btn-primary" href="/install/">Get started free</a>
             <a class="btn btn-ghost" href="https://github.com/Leftoff/leftoff" rel="noopener">Star on GitHub</a>
           </div>
           <p class="hero-note mt-12">Want your notes on every computer? <a href="#pro">Become a Founding Member</a> for $49, once.</p>
@@ -971,14 +1047,16 @@ NEXT · BRIEF · DECISIONS
       </ul>
       <ul class="footer-links">
         <li><a href="/#pro">Founding Member</a></li>
-        <li><a href="/faq">FAQ</a></li>
+        <li><a href="/faq/">FAQ</a></li>
         <li><a href="/guides/">Guides</a></li>
+        <li><a href="/compare/claude-md/">vs CLAUDE.md</a></li>
+        <li><a href="/compare/claude-mem/">vs claude-mem</a></li>
         <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
         <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
         <li><a href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md">Changelog</a></li>
         <li><a href="/llms.txt">llms.txt</a></li>
-        <li><a href="/privacy">Privacy</a></li>
-        <li><a href="/terms">Terms</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
       </ul>
       <p>
         Leftoff. Local files, no account. MIT licensed.

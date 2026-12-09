@@ -24,6 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@LeftoffAI" />
     <meta name="twitter:title" content="Guides: project memory for Claude Code and Cursor | Leftoff AI" />
     <meta name="twitter:description" content="Practical guides on keeping project memory in Claude Code and Cursor: CLAUDE.md, rules, handoff files and compaction. From the Leftoff team." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
@@ -94,13 +95,13 @@
             "@type": "ListItem",
             "position": 3,
             "url": "https://leftoffai.com/guides/claude-md-vs-cursor-rules-vs-handoff-file/",
-            "name": "CLAUDE.md vs .cursor/rules vs AGENTS.md vs a handoff file"
+            "name": "AGENTS.md vs CLAUDE.md vs .cursor/rules vs a handoff file"
           },
           {
             "@type": "ListItem",
             "position": 4,
             "url": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/",
-            "name": "Claude Code /compact: what survives, what gets lost, and how to keep your place"
+            "name": "Claude Code /compact and auto-compact: what survives and how to keep your place"
           },
           {
             "@type": "ListItem",
@@ -166,10 +167,10 @@
         leftoff
       </a>
       <nav>
-        <a href="/install">Install</a>
+        <a href="/install/">Install</a>
         <a href="/guides/" aria-current="page">Guides</a>
         <a href="/#pro">Pricing</a>
-        <a href="/faq">FAQ</a>
+        <a href="/faq/">FAQ</a>
         <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
       </nav>
     </header>
@@ -177,7 +178,7 @@
     <main id="content" class="faq-page guide guide-index">
       <p class="eyebrow">Guides</p>
       <h1>Keeping project memory in Claude Code and Cursor.</h1>
-      <p class="deck">Short, practical how-tos on why coding agents lose their place and what to do about it. Each one gives a fix that works without any extra tool, then shows how Leftoff automates it. The questions on setup, files and pricing live in the <a href="/faq">FAQ</a>.</p>
+      <p class="deck">Short, practical how-tos on why coding agents lose their place and what to do about it. Each one gives a fix that works without any extra tool, then shows how Leftoff automates it. The questions on setup, files and pricing live in the <a href="/faq/">FAQ</a>.</p>
 
       <ul class="guide-list">
         <li>
@@ -189,11 +190,11 @@
           <p>Why Cursor forgets, what rules can and cannot hold, and a handoff file for the rest.</p>
         </li>
         <li>
-          <a class="guide-link" href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs AGENTS.md vs a handoff file</a>
+          <a class="guide-link" href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">AGENTS.md vs CLAUDE.md vs .cursor/rules vs a handoff file</a>
           <p>What goes in each instruction file, and where current state belongs.</p>
         </li>
         <li>
-          <a class="guide-link" href="/guides/claude-code-compaction-keep-your-place/">Claude Code /compact: what survives, what gets lost, and how to keep your place</a>
+          <a class="guide-link" href="/guides/claude-code-compaction-keep-your-place/">Claude Code /compact and auto-compact: what survives and how to keep your place</a>
           <p>What survives /compact, and two hooks that keep your plan through it.</p>
         </li>
         <li>
@@ -214,6 +215,18 @@
         </li>
       </ul>
 
+      <h2>Comparisons</h2>
+      <ul class="guide-list">
+        <li>
+          <a class="guide-link" href="/compare/claude-md/">Leftoff vs a hand-maintained CLAUDE.md</a>
+          <p>What a CLAUDE.md does well on its own, where it runs out, and how the two fit together.</p>
+        </li>
+        <li>
+          <a class="guide-link" href="/compare/claude-mem/">Leftoff vs claude-mem</a>
+          <p>Two different approaches to agent memory, compared from each project's public docs.</p>
+        </li>
+      </ul>
+
       <p class="fine">The Leftoff team. <a href="/">Back to Leftoff</a>.</p>
     </main>
 
@@ -226,13 +239,15 @@
       </ul>
       <ul class="footer-links">
         <li><a href="/">Home</a></li>
-        <li><a href="/faq">FAQ</a></li>
+        <li><a href="/faq/">FAQ</a></li>
         <li><a href="/guides/">Guides</a></li>
+        <li><a href="/compare/claude-md/">vs CLAUDE.md</a></li>
+        <li><a href="/compare/claude-mem/">vs claude-mem</a></li>
         <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
         <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
         <li><a href="/llms.txt">llms.txt</a></li>
-        <li><a href="/privacy">Privacy</a></li>
-        <li><a href="/terms">Terms</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
       </ul>
       <p>Leftoff. Local files, no account. MIT licensed.</p>
     </footer>

@@ -1,45 +1,53 @@
-# Leftoff AI
+# Leftoff
 
-> Your AI forgets where you left off when you switch tools, machines, or sessions. Leftoff AI keeps shared project memory in your repo as plain markdown, for Claude Code, Cursor, and Codex.
+> Leftoff is shared project memory for AI coding agents. It keeps the current plan, decisions and next steps as plain markdown in your repo, so Claude Code, Cursor, Codex and your teammates all start from the same notes. Free and open source (MIT).
 
-Leftoff writes a short handoff into the repo as markdown (`.handoff`: where you left off, decisions, notes). You commit it with the project, so the team and every AI tool share the same notes. It is free and open source (MIT), with no account, no background service, no model calls, and no telemetry in the free CLI. It lives in the repo, so you can read it and review it in a pull request.
+Leftoff writes a few short markdown files into `.handoff/` in the repo: NEXT.md (where you left off and what is next), BRIEF.md (what the project is), DECISIONS.md (choices with reasons) and SESSIONS.md (recent sessions). You commit them with the code, so they travel through git and show up in pull requests. The free CLI needs no account or API key, runs no background service, makes no model calls and sends no telemetry.
 
-How each tool connects: Claude Code, Cursor, and Codex use hooks (SessionStart, PreCompact, Stop). Notes load at session start and after compaction, there is a reminder before compaction, and a nudge at the end of a turn if the code changed but the notes did not. Codex runs its hooks from .codex/hooks.json after you trust the project and review them with /hooks. Other tools that read AGENTS.md get a short Leftoff section in that file, which is instructions rather than hooks.
+How each tool connects: Claude Code, Cursor and Codex get hooks (SessionStart, PreCompact, Stop). Notes load when a session starts and after compaction (capped at 8,000 characters), there is a check before compaction, and a nudge at the end of a turn if the code changed but the notes did not. Codex runs its hooks from .codex/hooks.json after you trust the project and review them with /hooks. Tools that only read AGENTS.md get a short Leftoff section there. An optional local MCP server (`npx leftoff-ai init --mcp`) adds six tools: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, leftoff_search and leftoff_status.
 
-Also free and local: `leftoff brief` prints a short handoff (goal, decisions, what you ruled out, next step, recent files, git status) to paste into the next tool; `leftoff check` warns when the notes have drifted from the repo; at the end of a session Leftoff records files changed, commit subjects, and a test result with no model (`"autoCapture": false` turns it off); a GitHub Action updates the notes when a pull request merges. Pro sync is end-to-end encrypted with a recovery code.
+Other free commands: `leftoff brief` prints a short handoff to paste into another tool; `leftoff check` warns when the notes drift from the repo; `leftoff search` searches the notes and the commits that touched them; `leftoff import` brings in memory from Claude Code, Cline, Cursor rules or a claude-mem JSON export (preview first); `leftoff export` writes a notes block into AGENTS.md or CLAUDE.md; `leftoff doctor` checks the setup and prints the fix.
 
-New in 0.9.0: `npx leftoff-ai` with no arguments tells you the one next step; `leftoff doctor` checks the setup and prints the exact fix, and `doctor --fix` repairs scripts an upgrade left behind; typos get a suggestion; `init --digest` prints the exact `gh secret set` commands.
+New in 0.9.4: sync never deletes or blanks notes (it stops and explains when one side is empty or much smaller, and anything a forced sync replaces is first saved under `.handoff/state/backups/`); upgrade hints show only to a person at a terminal, at most once a day, and `npx leftoff-ai hints off` turns them off for good; `leftoff import` brings in a full claude-mem export, split into parts of up to 4,000 characters, instead of the first 30 rows.
 
-New in 0.8.0: plan saves are one file each, so two sessions do not erase each other's plan; `leftoff search` looks through the notes and the commits that touched them; `leftoff import` brings in memory from Claude Code, Cline, Cursor rules, or a claude-mem export (preview first), and `leftoff export` writes a notes block into AGENTS.md or CLAUDE.md; `leftoff digest` prints a weekly digest from the repo for free, and automatic delivery to the team's own Slack or email (`npx leftoff-ai init --digest`) is part of Team. Leftoff's servers see only the license key, not the digest. In 0.8.1 the scheduled workflow delivers only when the license check confirms an active Team plan, and otherwise prints the digest in the job log.
+## Install
 
-MCP server (free, opt-in): `npx leftoff-ai mcp` is a local server with six tools: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, leftoff_search, and leftoff_status. Add it with `npx leftoff-ai init --mcp` or `npx leftoff-ai mcp install`. It works with Claude Code, Cursor, and Codex.
+Run `npx leftoff-ai init` in the root of your repo, or `npm i -g leftoff-ai` and then `leftoff init`. The npm package is `leftoff-ai`. Requires Node.js 18 or later. Works offline after init.
 
-Install with `npx leftoff-ai init`. The npm package is `leftoff-ai` (MIT license). Requires Node.js 18 or later. No account, no API key, works offline after init.
+## Pricing
+
+- Free: the CLI, hooks for Claude Code, Cursor and Codex, the MCP server, search, import and export. MIT, forever.
+- Pro: automatic sync of the notes between your computers, end-to-end encrypted (Leftoff cannot read the notes). Founding Member is $49 once for lifetime Pro, limited to the first 100 members, with a full refund within 14 days.<!--PROMONTH:ON--> Pro is also $6 a month or $60 a year.<!--PROMONTH:END-->
+- Team: $10 per seat per month, or $96 per seat per year. Shared, end-to-end encrypted sync for the team's projects; `npx leftoff-ai team invite` prints a one-line `team join` command for each teammate. Includes automatic weekly digest delivery to your own Slack or email.
 
 ## Docs
 
-- [Home](https://leftoffai.com/): Product overview and install
-- [Install](https://leftoffai.com/install): Copy-paste install steps for Claude Code, Cursor, Codex, and any MCP client, plus Pro login and adding a second machine
-- [FAQ](https://leftoffai.com/faq): How it works, files created, Claude Code and Cursor setup, privacy, commands, caps, and pricing
-- [npm package](https://www.npmjs.com/package/leftoff-ai): Install the CLI
+- [Home](https://leftoffai.com/): What Leftoff is, pricing and install
+- [Install](https://leftoffai.com/install/): Copy-paste install steps for Claude Code, Cursor, Codex and any MCP client, plus Pro login and adding a second machine
+- [FAQ](https://leftoffai.com/faq/): How it works, files created, setup, privacy, sync safety, commands, caps and pricing
+- [Changelog](https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md): What changed in each release
+- [GitHub](https://github.com/Leftoff/leftoff): Source code (MIT)
+- [npm package](https://www.npmjs.com/package/leftoff-ai): The CLI
 - [Full documentation for language models](https://leftoffai.com/llms-full.txt)
 
 ## Guides
 
 - [All guides](https://leftoffai.com/guides/): How-tos on project memory for Claude Code and Cursor
-- [How to make Claude Code remember context between sessions](https://leftoffai.com/guides/claude-code-remember-context-between-sessions/): CLAUDE.md, --continue and a handoff file, and how to automate them.
-- [Cursor keeps losing context: how to keep project memory](https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/): Why Cursor forgets, what rules can and cannot hold, and a handoff file for the rest.
-- [CLAUDE.md vs .cursor/rules vs AGENTS.md vs a handoff file](https://leftoffai.com/guides/claude-md-vs-cursor-rules-vs-handoff-file/): What goes in each instruction file, and where current state belongs.
-- [Claude Code /compact: what survives, what gets lost, and how to keep your place](https://leftoffai.com/guides/claude-code-compaction-keep-your-place/): What survives /compact, and two hooks that keep your plan through it.
-- [Cursor removed Memories: what to use instead](https://leftoffai.com/guides/cursor-memories-removed-what-to-use-instead/): How to export old memories, what rules and AGENTS.md still cover, and a repo file for the rest.
-- [Claude Code MEMORY.md 200-line limit: what loads and what to do](https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/): Why only the first 200 lines or 25KB of MEMORY.md load, how to check yours, and how to keep memory small.
-- [Use an MCP memory server for persistent project memory in AI coding agents](https://leftoffai.com/guides/mcp-memory-server/): Turn on Leftoff AI's MCP server for Claude Code, Cursor and Codex, its six tools, and its limits.
-- [Moving from claude-mem to Leftoff: what imports and what changes](https://leftoffai.com/guides/claude-mem-import/): How the two differ, how to import a claude-mem export, and what the import does not carry over.
+- [How to make Claude Code remember context between sessions](https://leftoffai.com/guides/claude-code-remember-context-between-sessions/): CLAUDE.md, --continue and a handoff file, and how to automate them
+- [Claude Code /compact and auto-compact: what survives and how to keep your place](https://leftoffai.com/guides/claude-code-compaction-keep-your-place/): What survives compaction, and two hooks that keep your plan through it
+- [Claude Code MEMORY.md 200-line limit: what loads and what to do](https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/): Why only the first 200 lines or 25KB of MEMORY.md load, and how to keep memory small
+- [Cursor keeps losing context: how to keep project memory](https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/): What rules can and cannot hold, and a handoff file for the rest
+- [Cursor removed Memories: what to use instead](https://leftoffai.com/guides/cursor-memories-removed-what-to-use-instead/): How to export old memories, and what rules and AGENTS.md still cover
+- [AGENTS.md vs CLAUDE.md vs .cursor/rules vs a handoff file](https://leftoffai.com/guides/claude-md-vs-cursor-rules-vs-handoff-file/): What goes in each file, and where current state belongs
+- [Use an MCP memory server for persistent project memory in AI coding agents](https://leftoffai.com/guides/mcp-memory-server/): Leftoff's free local MCP server, its six tools, and its limits
+- [Moving from claude-mem to Leftoff: what imports and what changes](https://leftoffai.com/guides/claude-mem-import/): How to import a claude-mem export, and what carries over
 
-## Team
+## Comparisons
 
-Team is $10 per seat per month, or $96 per seat per year ($8 per seat per month). Seats share synced notes for the team's projects, end-to-end encrypted, and Leftoff cannot read the notes. The admin runs `npx leftoff-ai team invite`; the teammate runs the printed `npx leftoff-ai team join <code>` in their clone and is syncing right away, with no recovery code to share. Invites work once, expire after 7 days by default, and can be revoked. Founding Member is $49 lifetime Pro for the first 100 members, with a full refund within 14 days. https://leftoffai.com/#team
+- [Leftoff vs a hand-maintained CLAUDE.md](https://leftoffai.com/compare/claude-md/): What each holds, when each loads, and when CLAUDE.md alone is enough
+- [Leftoff vs claude-mem](https://leftoffai.com/compare/claude-mem/): Captured observations in a local database, or short notes in the repo
 
 ## Optional
 
-- [Leftoff Pro: Founding Member](https://leftoffai.com/#pro): $49 once, lifetime Pro, limited to the first 100 members. Pro syncs your notes between your computers automatically: a session pulls notes at the start and pushes when the notes change, it stays silent offline, and `npx leftoff-ai sync auto off` turns it off. Sync is end-to-end encrypted: notes are encrypted on your machine with a key only you hold, so Leftoff cannot read them. Each project has its own key, created on the first login, with a recovery code. Add a computer with `npx leftoff-ai login <license> --recovery <code>`; `npx leftoff-ai sync key show` prints the code again on any machine that has the key. If you lose the key on every machine, the synced copy cannot be recovered, but your notes still live in .handoff and git history; `npx leftoff-ai sync key reset` starts a fresh synced copy, and the license is reissued free. More Pro features are planned, at no extra charge for Founding Members. The CLI, hooks, and MCP server stay free.
+- [Privacy Policy](https://leftoffai.com/privacy/)
+- [Terms of Service](https://leftoffai.com/terms/)
