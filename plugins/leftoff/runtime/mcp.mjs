@@ -31,11 +31,13 @@ const TOOLS = [
   {
     name: 'leftoff_read',
     description: 'Read the handoff. NEXT.md first, then brief, decisions, and recent sessions.',
+    annotations: { title: 'Read handoff', readOnlyHint: true, destructiveHint: false, idempotentHint: true },
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
     name: 'leftoff_save',
     description: 'Write the handoff. now replaces the Now list. did, next, and files record the session.',
+    annotations: { title: 'Save handoff', readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     inputSchema: {
       type: 'object',
       properties: {
@@ -53,6 +55,7 @@ const TOOLS = [
   {
     name: 'leftoff_decision',
     description: 'Append one decision.',
+    annotations: { title: 'Record decision', readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     inputSchema: {
       type: 'object',
       properties: {
@@ -67,16 +70,19 @@ const TOOLS = [
   {
     name: 'leftoff_status',
     description: 'How fresh the handoff files are, including drift from the repo.',
+    annotations: { title: 'Handoff freshness', readOnlyHint: true, destructiveHint: false, idempotentHint: true },
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
     name: 'leftoff_brief',
     description: 'Compact handoff for the next tool: goal, decisions, ruled out, next, files, and git changes.',
+    annotations: { title: 'Handoff brief', readOnlyHint: true, destructiveHint: false, idempotentHint: true },
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
     name: 'leftoff_search',
     description: 'Search notes, the archive, and commits that touched them.',
+    annotations: { title: 'Search notes', readOnlyHint: true, destructiveHint: false, idempotentHint: true },
     inputSchema: {
       type: 'object',
       properties: { query: { type: 'string' } },

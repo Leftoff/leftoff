@@ -73,3 +73,41 @@ test('plugin hooks.json and .mcp.json point at files inside the plugin', () => {
   }
   assert.ok(fs.existsSync(path.join(plugin, 'commands', 'leftoff.md')))
 })
+
+test('MCP tools carry readOnlyHint and destructiveHint annotations (CLI and plugin)', () => {
+  for (const file of [path.join(repo, 'src', 'hook', 'mcp.js'), path.join(runtime, 'mcp.mjs')]) {
+    const src = fs.readFileSync(file, 'utf8')
+    const tools = src.slice(src.indexOf('const TOOLS = ['), src.indexOf('\n]\n', src.indexOf('const TOOLS = [')))
+    const names = [...tools.matchAll(/name: '(leftoff_\w+)'/g)].map((m) => m[1])
+    assert.equal(names.length, 6, file)
+    for (const name of names) {
+      const start = tools.indexOf(`name: '${name}'`)
+      const next = names.map((n) => tools.indexOf(`name: '${n}'`)).filter((i) => i > start).sort((a, b) => a - b)[0] ?? tools.length
+      const block = tools.slice(start, next)
+      assert.match(block, /readOnlyHint: (true|false)/, `${name} in ${file}`)
+      assert.match(block, /destructiveHint: (true|false)/, `${name} in ${file}`)
+    }
+    assert.match(tools, /name: 'leftoff_read',[\s\S]*?readOnlyHint: true/)
+    assert.match(tools, /name: 'leftoff_save',[\s\S]*?readOnlyHint: false/)
+  }
+})
+
+test('plugin hook does not read the session transcript; the CLI hook still does', () => {
+  const transcript = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'leftoff-transcript-')), 'session.jsonl')
+  fs.writeFileSync(transcript, `${JSON.stringify({ type: 'user', message: { content: '$ npm test' } })}\n${JSON.stringify({ type: 'user', message: { content: 'Tests: 3 failed' } })}\n`)
+  const run = (entry, dir, sessionId) => {
+    const input = JSON.stringify({ hook_event_name: 'Stop', session_id: sessionId, cwd: dir, transcript_path: transcript })
+    const env = { ...process.env, CLAUDE_PROJECT_DIR: dir }
+    delete env.CURSOR_PROJECT_DIR
+    spawnSync('node', [entry, 'stop'], { input, encoding: 'utf8', cwd: os.tmpdir(), env })
+    return fs.readFileSync(path.join(dir, '.handoff', 'SESSIONS.md'), 'utf8')
+  }
+  const pluginDir = project()
+  fs.writeFileSync(path.join(pluginDir, 'b.txt'), 'change')
+  const pluginSessions = run(path.join(runtime, 'plugin-hook.mjs'), pluginDir, 'tp1')
+  const cliDir = project()
+  fs.writeFileSync(path.join(cliDir, 'b.txt'), 'change')
+  const cliSessions = run(path.join(cliDir, '.handoff', 'hooks', 'leftoff-hook.mjs'), cliDir, 'tc1')
+  assert.doesNotMatch(pluginSessions, /Tests:/)
+  assert.match(cliSessions, /Tests: npm test failed/)
+})

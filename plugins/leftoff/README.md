@@ -34,7 +34,7 @@ The plugin's hooks work on their own. If you also ran `npx leftoff-ai@0.9.4 init
 ## Network and data
 
 - The hooks and MCP server read and write files in the project's `.handoff/` folder and run `git` locally to see which files changed.
-- On Stop and PreCompact, Leftoff reads the tail of the current session transcript, which Claude Code passes to the hook, to note whether tests passed. It stores only a short summary in `.handoff/SESSIONS.md`.
+- The plugin's hooks do not read the session transcript or the conversation. On Stop and PreCompact, the plugin drops the transcript path Claude Code passes in before running the hook logic, so the session summary it records in `.handoff/SESSIONS.md` lists only changed files and commit subjects from `git`.
 - No network calls are made unless you have logged in to the optional paid Leftoff Pro sync. For logged-in users, auto sync is on by default: the hooks pull encrypted notes at session start and push them at stop, to Leftoff's sync service. Turn it off with `node .handoff/leftoff.mjs sync auto off`. Without a Pro login, nothing leaves your machine.
 - The `/leftoff:init` skill downloads the `leftoff-ai` package from npm once, because it runs `npx leftoff-ai@0.9.4 init`.
 
