@@ -135,7 +135,7 @@ Codex, and other tools that read AGENTS.md, read that file at the start of a ses
 
 <!--V040:END-->## MCP server
 
-`npx leftoff-ai mcp` runs a small local MCP server over stdio. It is free and opt-in. The tools are `leftoff_read` (read the handoff, NEXT.md first), `leftoff_save` (record what the session did and what is next), `leftoff_decision` (append one decision), `leftoff_brief` (a short handoff for another tool), and `leftoff_status` (how fresh the files are, including drift). It works with Claude Code, Cursor, and Codex. Add the client configs with `npx leftoff-ai init --mcp`, or run `npx leftoff-ai mcp install` in a project that already has Leftoff. With Pro sync on, `leftoff_read` pulls first and `leftoff_save` pushes after the write. `leftoff save` also accepts one JSON object on stdin when you pass no save flags.
+`npx leftoff-ai mcp` runs a small local MCP server over stdio. It is free and opt-in. There are six tools: `leftoff_read` (read the handoff, NEXT.md first), `leftoff_save` (record what the session did and what is next), `leftoff_decision` (append one decision), `leftoff_brief` (a short handoff for another tool), `leftoff_search` (search the notes, the archive, and the commits that touched .handoff), and `leftoff_status` (how fresh the files are, including drift). It works with Claude Code, Cursor, and Codex. Add the client configs with `npx leftoff-ai init --mcp`, or run `npx leftoff-ai mcp install` in a project that already has Leftoff. With Pro sync on, `leftoff_read` pulls first and `leftoff_save` pushes after the write. `leftoff save` also accepts one JSON object on stdin when you pass no save flags.
 
 ## Brief, freshness check, and auto-capture (0.7.0)
 

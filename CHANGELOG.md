@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.6
+
+- Fixed: `SessionStart` returned nothing for `compact`, `resume`, `clear` or `fork` when it came right after another SessionStart in the same session. The hook skips a repeat of the same event inside 5 seconds (Claude Code can fire a hook twice), but it matched on the session id alone, so a different source in that window was skipped as a duplicate. It now matches on session id and source: every source gets the same memory, and only an exact repeat is skipped. A compaction later in a session was never affected; this hit an event that arrived within 5 seconds of the one before it (Claude Code, Cursor and Codex hooks).
+- New: after a successful `init`, a person at a terminal sees one line about the Leftoff newsletter (https://leftoffai.com/newsletter), once. It never prints in a pipe, CI, an agent terminal, `--json`, a hook, or with `hints off` or `LEFTOFF_NO_TIPS=1`.
+- Docs: the README says every SessionStart source loads the same notes; the site's llms-full.txt now lists all six MCP tools (it was missing `leftoff_search`).
+- Tests: every Claude Code SessionStart source (startup, resume, clear, compact, fork) is covered, in one session and in fresh ones, and through the installed hook script.
+
 ## 0.9.5
 
 - Windsurf support (Windsurf is now Devin Desktop). Plain `init` finds it (a `.windsurf`, `.windsurfrules`, or `.devin` folder in the repo, Windsurf or Devin settings in your home folder, or `windsurf`/`devin` on PATH) and writes `.devin/hooks.v1.json`: `SessionStart` adds the notes to the session and `Stop` asks once for a handoff. `AGENTS.md` is already an always-on rule there. `init --windsurf` always does this and also adds the MCP server to `.devin/mcp_config.json`. Checked with Devin CLI 3000.16.16 offline (rules and MCP config, from the root and a subfolder) and against Devin's hook docs; a signed-in session and the Windsurf app were not run.

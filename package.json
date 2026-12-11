@@ -1,6 +1,6 @@
 {
   "name": "leftoff-ai",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "mcpName": "io.github.Leftoff/leftoff",
   "description": "Shared project memory in the repo for Claude Code, Cursor, and other agent tools. Commit the handoff with the code.",
   "type": "module",

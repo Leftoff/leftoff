@@ -111,7 +111,7 @@ AGENTS.md             a marked section for Codex, Windsurf, and similar tools
 
 `CLAUDE.md` holds the standing instructions. The facts themselves are injected by hooks in `.claude/settings.json`, because they change every session:
 
-- `SessionStart` (startup, resume, clear, compact, and fork) puts a capped copy of the memory into context, including after compaction. If the notes have drifted from the repo, it adds one line telling the agent to refresh them. It does not block.
+- `SessionStart` (startup, resume, clear, compact, and fork) puts a capped copy of the memory into context, including after compaction. Each of those sources gets the same memory, even if two of them arrive within a few seconds of each other; only an exact repeat of the same event in the same session within 5 seconds is skipped, so a plugin and a project hook that both fire do not inject twice. If the notes have drifted from the repo, it adds one line telling the agent to refresh them. It does not block.
 - `Stop` blocks the turn once per session when the worktree changed and `.handoff` did not. Claude keeps going long enough to write the notes, then stops.
 - `PreCompact` does the same once before context is summarized. If the notes are already current, the hook instead tells the summary to keep them.
 
@@ -358,6 +358,8 @@ The CLI can print one short hint about this, at most once a day, only to a perso
 - `status` or `init` see three or more people (bots left out) who committed in the last 30 days, which suggests Team.
 
 The checks read your local git history only. Nothing is sent anywhere, and Leftoff has no telemetry. Turn the hints off with `npx leftoff-ai hints off` (for you, in every project; `hints on` brings them back) or set `LEFTOFF_NO_TIPS=1`. They never show when you are logged in to the plan they would suggest.
+
+Separately, the first successful `init` at a terminal prints one line pointing to the newsletter (https://leftoffai.com/newsletter), once per person. The same rules apply: no output in a pipe, CI, an agent terminal, or with hints off.
 
 ## Pro sync
 

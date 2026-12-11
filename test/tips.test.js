@@ -7,6 +7,7 @@ import { saveLicense } from '../src/hook/pro.js'
 import {
   HINT_INTERVAL_MS,
   MCP_HINT,
+  NEWSLETTER_LINE,
   OPT_OUT_LINE,
   PRO_MACHINES_HINT,
   PRO_SYNC_HINT,
@@ -15,6 +16,7 @@ import {
   recentCommitters,
   setHints,
   takeHint,
+  takeNewsletterLine,
   teamHint,
 } from '../src/hook/tips.js'
 import { signLicense } from '../src/lib/pro-core.js'
@@ -276,6 +278,52 @@ test('the installed script and hooks never print a hint', async () => {
       assert.doesNotMatch(fs.readFileSync(path.join(dir, '.handoff', 'hooks', file), 'utf8'), /takeHint|takeTip|tips\.mjs/)
     }
     assert.doesNotMatch(fs.readFileSync(path.join(dir, '.handoff', 'leftoff.mjs'), 'utf8'), /takeHint|takeTip|tips\.mjs/)
+  } finally {
+    remove(dir)
+  }
+})
+
+test('init prints one newsletter line, once, only for a person at a terminal', async () => {
+  const dir = tempDir()
+  try {
+    gitRepo(dir)
+    const env = { LEFTOFF_CONFIG_DIR: path.join(dir, '.cfg') }
+    const piped = await run(dir, ['init'], { isTTY: false, env })
+    assert.equal(piped.code, 0, piped.err)
+    assert.doesNotMatch(piped.out, /newsletter/i)
+    const agent = await run(dir, ['init'], { isTTY: true, env: { ...env, CLAUDECODE: '1' } })
+    assert.doesNotMatch(agent.out, /newsletter/i)
+    const ci = await run(dir, ['init'], { isTTY: true, env: { ...env, CI: 'true' } })
+    assert.doesNotMatch(ci.out, /newsletter/i)
+    const first = await run(dir, ['init'], { isTTY: true, env })
+    assert.equal(first.code, 0, first.err)
+    const lines = first.out.split('\n').filter((line) => /newsletter/i.test(line))
+    assert.deepEqual(lines, [NEWSLETTER_LINE])
+    assert.match(NEWSLETTER_LINE, /leftoffai\.com\/newsletter/)
+    assert.ok(!NEWSLETTER_LINE.includes('\n'))
+    const second = await run(dir, ['init'], { isTTY: true, env })
+    assert.doesNotMatch(second.out, /newsletter/i)
+  } finally {
+    remove(dir)
+  }
+})
+
+test('the newsletter line respects hints off and never throws', async () => {
+  const dir = tempDir()
+  try {
+    gitRepo(dir)
+    assert.equal(takeNewsletterLine(dir, { env: { LEFTOFF_NO_TIPS: '1' }, isTTY: true }), null)
+    assert.equal(takeNewsletterLine(dir, { env: {}, isTTY: false }), null)
+    const env = { LEFTOFF_CONFIG_DIR: path.join(dir, '.cfg') }
+    await run(dir, ['hints', 'off'], { env })
+    assert.equal(takeNewsletterLine(dir, { env, isTTY: true }), null)
+    const off = await run(dir, ['init'], { isTTY: true, env })
+    assert.equal(off.code, 0, off.err)
+    assert.doesNotMatch(off.out, /newsletter/i)
+    const odd = tempDir()
+    fs.writeFileSync(path.join(odd, '.handoff'), 'a file, not a folder')
+    assert.doesNotThrow(() => takeNewsletterLine(odd, { env: {}, isTTY: true }))
+    remove(odd)
   } finally {
     remove(dir)
   }

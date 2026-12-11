@@ -219,3 +219,23 @@ export function takeHint(root, { trigger, env = process.env, isTTY = defaultTTY(
     return null
   }
 }
+
+export const NEWSLETTER_LINE = 'Weekly notes on Claude Code, Cursor and Codex changes, free: https://leftoffai.com/newsletter (hide hints: npx leftoff-ai hints off)'
+
+// One line after a successful `init`, shown once per person. Same rules as every other hint: only
+// in a real terminal, never in CI or an agent, never when hints are off, and it never fails a
+// command. It does not use up the daily hint, so callers show it only when no other hint printed.
+export function takeNewsletterLine(root, { env = process.env, isTTY = defaultTTY() } = {}) {
+  try {
+    if (!isTTY) return null
+    if (quietEnvironment(env)) return null
+    const state = readState(root, env)
+    if (state.project.hintsOff === true || state.user.hintsOff === true) return null
+    if (state.project.newsletterShown === true || state.user.newsletterShown === true) return null
+    writeJson(tipsPath(root), { ...state.project, newsletterShown: true })
+    if (state.userFile) writeJson(state.userFile, { ...state.user, newsletterShown: true })
+    return NEWSLETTER_LINE
+  } catch {
+    return null
+  }
+}

@@ -119,3 +119,86 @@ test('the installed hook runs in a CommonJS repo', async () => {
     remove(dir)
   }
 })
+
+const CLAUDE_SOURCES = ['startup', 'resume', 'clear', 'compact', 'fork']
+
+test('every Claude Code SessionStart source gets the same memory, even right after startup in one session', async () => {
+  const dir = tempDir()
+  try {
+    await run(dir, ['init'])
+    await run(dir, ['save', '--did', 'Added the form', '--next', 'Wire the API'], {
+      now: new Date('2026-04-04T10:00:00Z'),
+    })
+    const startup = hook(dir, 'session-start', { hook_event_name: 'SessionStart', session_id: 'same', source: 'startup' })
+    const expected = startup.json.hookSpecificOutput.additionalContext
+    assert.match(expected, /Wire the API/)
+    // Same session id, back to back (well inside the duplicate window): each source still injects.
+    for (const source of CLAUDE_SOURCES.slice(1)) {
+      const result = hook(dir, 'session-start', { hook_event_name: 'SessionStart', session_id: 'same', source })
+      assert.equal(result.json.hookSpecificOutput?.additionalContext, expected, `source ${source} returned no memory`)
+    }
+    // A fresh session id for every source works too.
+    for (const source of CLAUDE_SOURCES) {
+      const result = hook(dir, 'session-start', { hook_event_name: 'SessionStart', session_id: `fresh-${source}`, source })
+      assert.equal(result.json.hookSpecificOutput?.additionalContext, expected, `fresh ${source} returned no memory`)
+    }
+  } finally {
+    remove(dir)
+  }
+})
+
+test('a duplicate SessionStart with the same source is still skipped, but a later one after the window injects', async () => {
+  const dir = tempDir()
+  try {
+    await run(dir, ['init'])
+    await run(dir, ['save', '--did', 'Did it', '--next', 'Ship it'], { now: new Date('2026-04-04T10:00:00Z') })
+    const t0 = 1_800_000_000_000
+    for (const source of ['compact', 'resume', 'clear']) {
+      const id = `dup-${source}`
+      const first = hook(dir, 'session-start', { session_id: id, source }, { now: t0 })
+      assert.match(first.json.hookSpecificOutput.additionalContext, /Ship it/)
+      const duplicate = hook(dir, 'session-start', { session_id: id, source }, { now: t0 + 1000 })
+      assert.deepEqual(duplicate.json, {}, `duplicate ${source} should be skipped`)
+      const later = hook(dir, 'session-start', { session_id: id, source }, { now: t0 + 60_000 })
+      assert.match(later.json.hookSpecificOutput.additionalContext, /Ship it/)
+    }
+  } finally {
+    remove(dir)
+  }
+})
+
+test('the installed hook script returns memory for each source when run as Claude Code runs it', async () => {
+  const dir = tempDir()
+  try {
+    await run(dir, ['init'])
+    await run(dir, ['save', '--did', 'Did it', '--next', 'Resume after compaction'], { now: new Date('2026-05-05T08:00:00Z') })
+    for (const source of CLAUDE_SOURCES) {
+      const child = spawnSync(process.execPath, [path.join(dir, '.handoff', 'hooks', 'leftoff-hook.mjs'), 'session-start'], {
+        cwd: dir,
+        input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: 'one-session', source, cwd: dir }),
+        encoding: 'utf8',
+      })
+      assert.equal(child.status, 0, child.stderr)
+      const payload = JSON.parse(child.stdout)
+      assert.match(payload.hookSpecificOutput?.additionalContext || '', /Resume after compaction/, `source ${source}`)
+    }
+  } finally {
+    remove(dir)
+  }
+})
+
+test('a compaction keeps the session start point so Stop still sees earlier changes', async () => {
+  const dir = tempDir()
+  try {
+    await run(dir, ['init'])
+    hook(dir, 'session-start', { session_id: 'keep', source: 'startup' })
+    const file = path.join(dir, '.handoff', 'state', 'session.json')
+    const before = JSON.parse(fs.readFileSync(file, 'utf8'))
+    hook(dir, 'session-start', { session_id: 'keep', source: 'compact' })
+    const after = JSON.parse(fs.readFileSync(file, 'utf8'))
+    assert.equal(after.startedAt, before.startedAt)
+  } finally {
+    remove(dir)
+  }
+})
+

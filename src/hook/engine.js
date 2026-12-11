@@ -683,9 +683,14 @@ function stateDir(root) {
   return path.join(root, '.handoff', 'state')
 }
 
-export function claimInject(root, sessionId, now = Date.now()) {
+// Claude Code can fire the same SessionStart twice (for example a plugin and a project hook), so a
+// repeat within 5 seconds is skipped. The claim is per session AND per source: a compaction, resume
+// or clear is a different event from the startup before it, even when the session id is the same
+// and it lands inside that window, and it must get the memory again.
+export function claimInject(root, sessionId, now = Date.now(), source = '') {
   const stamp = now ?? Date.now()
-  const file = path.join(stateDir(root), `inject-${sanitizeId(sessionId)}`)
+  const tag = source ? `-${sanitizeId(source)}` : ''
+  const file = path.join(stateDir(root), `inject-${sanitizeId(sessionId)}${tag}`)
   fs.mkdirSync(path.dirname(file), { recursive: true })
   try {
     fs.writeFileSync(file, String(stamp), { flag: 'wx' })
@@ -835,7 +840,7 @@ export function handleHook(mode, input = {}, options = {}) {
   const config = readConfig(root)
 
   if (mode === 'session-start') {
-    if (!claimInject(root, sessionId, options.now)) return { body: jsonBody({}) }
+    if (!claimInject(root, sessionId, options.now, typeof input.source === 'string' ? input.source : '')) return { body: jsonBody({}) }
     tidyMemory(root)
     let text = renderContext(root, config)
     const drifted = inspectMemory(root).drift.length > 0

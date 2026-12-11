@@ -23,7 +23,7 @@ import {
 import { findProjectRoot, readSaveStdin, runMcp } from './hook/mcp.js'
 import { loadLicense, pullSync, runProCommand } from './hook/pro.js'
 import { runTeamCommand, teamDoctorChecks } from './hook/team.js'
-import { hintsEnabled, setHints, takeHint } from './hook/tips.js'
+import { hintsEnabled, setHints, takeHint, takeNewsletterLine } from './hook/tips.js'
 import { CODEX_GLOBAL_NOTE, WINDSURF_LEGACY_NOTE, formatMcpNotes, installMcp } from './mcp/install.js'
 import { detectCodex, detectWindsurf } from './lib/tools.js'
 import {
@@ -431,6 +431,9 @@ export async function main(argv = [], options = {}) {
         })
       }
       showHint(cwd, options, log, 'init', { mcpHint: !flags.mcp })
+      // One line, once per person, terminal only. See takeNewsletterLine in src/hook/tips.js.
+      const newsletter = takeNewsletterLine(cwd, { env: options.env, isTTY: options.isTTY })
+      if (newsletter) log(newsletter)
       return 0
     }
     if (command === 'doctor') {
