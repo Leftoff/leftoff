@@ -364,6 +364,8 @@
   ]
 }
     </script>
+    <link rel="stylesheet" href="/nav-menu.css">
+    <script src="/nav-menu.js" defer></script>
 </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
@@ -386,6 +388,19 @@
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
           <a href="/guides/">Guides</a>
+          <div class="nav-drop" data-nav-drop>
+            <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-resources-menu">Resources <span class="nav-drop-caret" aria-hidden="true"></span></button>
+            <ul class="nav-drop-menu" id="nav-resources-menu" hidden>
+              <li><a href="/hooks/">Hooks library</a></li>
+              <li><a href="/guides/">All guides</a></li>
+              <li class="nav-drop-group" aria-hidden="true">Compare</li>
+              <li class="nav-drop-sub"><a href="/compare/memory/">Claude Code memory tools</a></li>
+              <li class="nav-drop-sub"><a href="/compare/claude-md/">Leftoff vs CLAUDE.md</a></li>
+              <li class="nav-drop-sub"><a href="/compare/claude-mem/">Leftoff vs claude-mem</a></li>
+              <li class="nav-drop-sub"><a href="/compare/cursor-rules/">Leftoff vs Cursor rules</a></li>
+              <li><a href="/newsletter/">Newsletter: The Handoff</a></li>
+            </ul>
+          </div>
           <a href="#faq">FAQ</a>
           <a href="#team" data-team-nav hidden>Team</a>
           <a class="nav-cta" href="https://github.com/Leftoff/leftoff" rel="noopener">

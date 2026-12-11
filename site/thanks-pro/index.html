@@ -16,6 +16,8 @@
     <link rel="preload" href="../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="/nav-menu.css">
+    <script src="/nav-menu.js" defer></script>
   </head>
   <body>
     <header class="nav">
@@ -31,6 +33,26 @@
         </svg>
         leftoff
       </a>
+      <nav>
+        <a href="/install/">Install</a>
+        <a href="/guides/">Guides</a>
+        <div class="nav-drop" data-nav-drop>
+          <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-resources-menu">Resources <span class="nav-drop-caret" aria-hidden="true"></span></button>
+          <ul class="nav-drop-menu" id="nav-resources-menu" hidden>
+            <li><a href="/hooks/">Hooks library</a></li>
+            <li><a href="/guides/">All guides</a></li>
+            <li class="nav-drop-group" aria-hidden="true">Compare</li>
+            <li class="nav-drop-sub"><a href="/compare/memory/">Claude Code memory tools</a></li>
+            <li class="nav-drop-sub"><a href="/compare/claude-md/">Leftoff vs CLAUDE.md</a></li>
+            <li class="nav-drop-sub"><a href="/compare/claude-mem/">Leftoff vs claude-mem</a></li>
+            <li class="nav-drop-sub"><a href="/compare/cursor-rules/">Leftoff vs Cursor rules</a></li>
+            <li><a href="/newsletter/">Newsletter: The Handoff</a></li>
+          </ul>
+        </div>
+        <a href="/#pro">Pricing</a>
+        <a href="/faq/">FAQ</a>
+        <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
+      </nav>
     </header>
     <main class="thanks" id="pro-key-page">
       <p class="eyebrow">Leftoff Pro</p>

@@ -15,6 +15,8 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/newsletter/newsletter.css" />
+    <link rel="stylesheet" href="/nav-menu.css">
+    <script src="/nav-menu.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#signup">Skip to signup</a>
@@ -23,6 +25,19 @@
       <nav aria-label="Site">
         <a href="/install/">Install</a>
         <a href="/guides/">Guides</a>
+        <div class="nav-drop" data-nav-drop>
+          <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-resources-menu" aria-current="true">Resources <span class="nav-drop-caret" aria-hidden="true"></span></button>
+          <ul class="nav-drop-menu" id="nav-resources-menu" hidden>
+            <li><a href="/hooks/">Hooks library</a></li>
+            <li><a href="/guides/">All guides</a></li>
+            <li class="nav-drop-group" aria-hidden="true">Compare</li>
+            <li class="nav-drop-sub"><a href="/compare/memory/">Claude Code memory tools</a></li>
+            <li class="nav-drop-sub"><a href="/compare/claude-md/">Leftoff vs CLAUDE.md</a></li>
+            <li class="nav-drop-sub"><a href="/compare/claude-mem/">Leftoff vs claude-mem</a></li>
+            <li class="nav-drop-sub"><a href="/compare/cursor-rules/">Leftoff vs Cursor rules</a></li>
+            <li><a href="/newsletter/" aria-current="page">Newsletter: The Handoff</a></li>
+          </ul>
+        </div>
         <a href="/faq/">FAQ</a>
       </nav>
     </header>

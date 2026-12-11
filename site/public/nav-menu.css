@@ -1,0 +1,123 @@
+/* Resources dropdown in the top header. Shared by every page (styles.css, home.css and newsletter.css pages). */
+
+.nav-drop { position: relative; display: inline-flex; align-items: center; }
+
+.nav-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nav-drop-btn:hover,
+.nav-drop.is-open > .nav-drop-btn,
+.nav-drop-btn[aria-current] { color: var(--ink); border-bottom-color: var(--lime); }
+.nav-drop-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 2px; }
+
+.nav-drop-caret {
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.15em) rotate(45deg);
+  transition: transform 0.15s ease;
+}
+.nav-drop.is-open .nav-drop-caret { transform: translateY(0.1em) rotate(225deg); }
+
+.nav-drop-menu {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  min-width: 15.5rem;
+  margin-top: 0.55rem;
+  padding: 0.4rem;
+  list-style: none;
+  text-align: left;
+  background: #0c1016;
+  border: 1px solid rgba(232, 237, 242, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(188, 251, 5, 0.06);
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0;
+}
+/* Invisible bridge so the pointer can travel from the button into the menu. */
+.nav-drop-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -0.7rem; height: 0.7rem; }
+.nav-drop-menu[hidden] { display: none; }
+
+.nav-drop-menu li { margin: 0; padding: 0; }
+.nav-drop-menu .nav-drop-group {
+  margin: 0.35rem 0 0.1rem;
+  padding: 0.45rem 0.7rem 0.15rem;
+  border-top: 1px solid rgba(232, 237, 242, 0.1);
+  color: var(--muted);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.nav .nav-drop-menu a,
+.nl-nav .nav-drop-menu a {
+  display: block;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  border-radius: 8px;
+  color: #d5dde5;
+  text-decoration: none;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.nav .nav-drop-menu a:hover,
+.nav .nav-drop-menu a:focus-visible,
+.nl-nav .nav-drop-menu a:hover,
+.nl-nav .nav-drop-menu a:focus-visible { color: var(--ink); background: rgba(255, 255, 255, 0.07); }
+.nav .nav-drop-menu a[aria-current="page"],
+.nl-nav .nav-drop-menu a[aria-current="page"] { color: var(--lime); }
+.nav-drop-menu .nav-drop-sub a { padding-left: 1.3rem; }
+
+/* Homepage header uses pill-style links. */
+.nav .nav-inner .nav-drop-btn {
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+.nav .nav-inner .nav-drop-btn:hover,
+.nav .nav-inner .nav-drop.is-open > .nav-drop-btn { background: rgba(255, 255, 255, 0.06); }
+.nav .nav-inner .nav-drop-menu { left: auto; right: 0; transform: none; }
+
+/* Newsletter header. */
+.nl-nav .nav-drop-btn { font-size: inherit; }
+.nl-nav .nav-drop-menu { left: auto; right: 0; transform: none; }
+
+@media (max-width: 700px) {
+  /* The homepage hides its text links on phones; keep the Resources button and its menu links so the new pages stay reachable. */
+  .nav .nav-inner .nav-drop { display: inline-flex; }
+  .nav .nav-inner .nav-drop-menu a { display: block; }
+  .nav .nav-inner .nav-drop-menu { right: 0; }
+}
+
+@media (max-width: 700px) {
+  /* Phones: anchor the menu to the header and center it, so it never runs off either edge. */
+  /* Inner-page and newsletter headers are static; the homepage header is already sticky (positioned). */
+  .nav:not(:has(.nav-inner)), .nl-nav { position: relative; }
+  .nav .nav-drop, .nl-nav .nav-drop { position: static; }
+  .nav .nav-drop-menu, .nl-nav .nav-drop-menu,
+  .nav .nav-inner .nav-drop-menu { left: 50%; right: auto; transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-drop-caret { transition: none; }
+}
