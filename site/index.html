@@ -82,7 +82,7 @@
       "applicationSubCategory": "AI coding tools",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18 or later",
-      "softwareVersion": "0.9.4",
+      "softwareVersion": "0.9.5",
       "license": "https://opensource.org/licenses/MIT",
       "downloadUrl": "https://www.npmjs.com/package/leftoff-ai",
       "installUrl": "https://www.npmjs.com/package/leftoff-ai",
@@ -169,10 +169,10 @@
         },
         {
           "@type": "Question",
-          "name": "What is new in 0.9.4?",
+          "name": "What is new in 0.9.5?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Three things. Sync never deletes or blanks your notes, and it backs up whatever a forced sync replaces. Upgrade hints are quieter: they show only to a person at a terminal, at most once a day, never inside an agent, and npx leftoff-ai hints off turns them off for good. And leftoff import now brings in a full claude-mem export instead of the first 30 rows. The changelog has the details."
+            "text": "Codex setup is one command now. npx leftoff-ai init --codex writes the Codex hooks, adds the Leftoff MCP server to .codex/config.toml, and prints the two steps only you can do: trust the folder, then trust the hooks with /hooks. It was checked end to end with Codex CLI 0.175.0 against a local stand-in for the model API, not a live model. It also fixes the Codex MCP entry so it works when Codex starts in a subfolder, makes Codex PreCompact warn instead of counting as a failed hook, keeps files changed before a compaction in the session record, and copies a settings file you already had to a .leftoff-backup before the first change. The changelog has the details."
           }
         },
         {
@@ -236,7 +236,7 @@
           "name": "How do I turn on the Codex hooks?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Run npx leftoff-ai init. It writes .codex/hooks.json with SessionStart, PreCompact, and Stop, the same three hooks Claude Code gets. Codex runs project hooks only after you trust the project, and it asks you to review new hooks with /hooks before they run. Do that once and the hooks are live. SessionStart loads the notes, and Stop and PreCompact can ask for a note and record the session facts. Leftoff does not edit your home Codex config."
+            "text": "Run npx leftoff-ai init --codex. It writes .codex/hooks.json with SessionStart, PreCompact, and Stop, the same three hooks Claude Code gets, and adds the Leftoff MCP server to .codex/config.toml. Two steps are yours, because Codex asks a person: trust the folder when Codex asks (or run codex exec --trust once in the repo), then type /hooks and trust the three Leftoff hooks. Plain npx leftoff-ai init writes the hooks too; --codex adds the MCP server and prints those steps. Leftoff does not edit your home Codex config. Checked end to end with Codex CLI 0.175.0 against a local stand-in for the model API."
           }
         },
         {
@@ -400,7 +400,7 @@
       <section class="hero" id="top">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-          <a class="pill" href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md" rel="noopener"><b>0.9.4</b> Sync never deletes your notes <span aria-hidden="true">→</span></a>
+          <a class="pill" href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md" rel="noopener"><b>0.9.5</b> Codex setup in one command <span aria-hidden="true">→</span></a>
           <h1>Your agents remember <span class="grad-text">where you left off.</span></h1>
           <p class="sub">Leftoff keeps the plan, the decisions and what is next as plain markdown in your repo. Claude Code, Cursor and Codex read the same notes, and so does your team.</p>
 
@@ -458,7 +458,7 @@ updated .handoff/NEXT.md</span>
                 <pre class="demo-live" data-demo-live aria-hidden="true"></pre>
               </div>
               <div class="demo-foot" data-demo-foot hidden>
-                <span>Commands and output from 0.9.4, abridged. The last step condenses what the session-start hook loads.</span>
+                <span>Commands and output from 0.9.5, abridged. The last step condenses what the session-start hook loads.</span>
                 <button type="button" data-demo-replay>Replay</button>
               </div>
             </div>
@@ -917,8 +917,8 @@ NEXT · BRIEF · DECISIONS
           <p>Leftoff is shared project memory that lives in your repository as plain markdown. You commit it with the code, so the whole team has the same notes: where you left off, what you decided, and what is next. Claude Code, Cursor, and Codex read and update those files, so switching tools, machines, or sessions does not reset the context.</p>
         </details>
         <details>
-          <summary>What is new in 0.9.4?</summary>
-          <p>Three things. Sync never deletes or blanks your notes, and it backs up whatever a forced sync replaces. Upgrade hints are quieter: they show only to a person at a terminal, at most once a day, never inside an agent, and <code>npx leftoff-ai hints off</code> turns them off for good. And <code>leftoff import</code> now brings in a full claude-mem export instead of the first 30 rows. The <a href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md" rel="noopener">changelog</a> has the details.</p>
+          <summary>What is new in 0.9.5?</summary>
+          <p>Codex setup is one command now. <code>npx leftoff-ai init --codex</code> writes the Codex hooks, adds the Leftoff MCP server to <code>.codex/config.toml</code>, and prints the two steps only you can do: trust the folder, then trust the hooks with <code>/hooks</code>. It was checked end to end with Codex CLI 0.175.0 against a local stand-in for the model API, not a live model. It also fixes the Codex MCP entry so it works when Codex starts in a subfolder, makes Codex <code>PreCompact</code> warn instead of counting as a failed hook, keeps files changed before a compaction in the session record, and copies a settings file you already had to a <code>.leftoff-backup</code> before the first change. The changelog has the details.</p>
         </details>
         <details>
           <summary>Claude Code, Cursor, and Codex already have memory. Why use Leftoff?</summary>
@@ -950,7 +950,7 @@ NEXT · BRIEF · DECISIONS
         </details>
         <details>
           <summary>How do I turn on the Codex hooks?</summary>
-          <p>Run <code>npx leftoff-ai init</code>. It writes <code>.codex/hooks.json</code> with SessionStart, PreCompact, and Stop, the same three hooks Claude Code gets. Codex runs project hooks only after you trust the project, and it asks you to review new hooks with <code>/hooks</code> before they run. Do that once and the hooks are live. SessionStart loads the notes, and Stop and PreCompact can ask for a note and record the session facts. Leftoff does not edit your home Codex config.</p>
+          <p>Run <code>npx leftoff-ai init --codex</code>. It writes <code>.codex/hooks.json</code> with SessionStart, PreCompact, and Stop, the same three hooks Claude Code gets, and adds the Leftoff MCP server to <code>.codex/config.toml</code>. Two steps are yours, because Codex asks a person: trust the folder when Codex asks (or run <code>codex exec --trust</code> once in the repo), then type <code>/hooks</code> and trust the three Leftoff hooks. Plain <code>npx leftoff-ai init</code> writes the hooks too; <code>--codex</code> adds the MCP server and prints those steps. Leftoff does not edit your home Codex config. Checked end to end with Codex CLI 0.175.0 against a local stand-in for the model API.</p>
         </details>
         <details>
           <summary>What is the Leftoff MCP server, and does it cost anything?</summary>
@@ -1055,6 +1055,7 @@ NEXT · BRIEF · DECISIONS
         <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
         <li><a href="https://github.com/Leftoff/leftoff/blob/main/CHANGELOG.md">Changelog</a></li>
         <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/newsletter/">Newsletter</a></li>
         <li><a href="/privacy/">Privacy</a></li>
         <li><a href="/terms/">Terms</a></li>
       </ul>

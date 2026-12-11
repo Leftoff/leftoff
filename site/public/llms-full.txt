@@ -160,6 +160,12 @@ Codex, and other tools that read AGENTS.md, read that file at the start of a ses
 - `leftoff digest` prints a Team brief for the last week, or the last day with `--daily`. `npx leftoff-ai init --digest` adds a GitHub Actions workflow that posts it to the team's own Slack webhook (SLACK_WEBHOOK_URL) or Resend account. Automatic delivery is part of Team: since 0.8.1 the workflow posts only when the license check confirms an active Team plan, and otherwise prints the digest in the job log. If Leftoff cannot be reached, it still delivers. Repos set up earlier should re-run `npx leftoff-ai init --digest`. The workflow sends Leftoff only the license key, to check the Team subscription. Leftoff's servers never see the digest.
 - Leftoff 0.8.0 keeps two sessions from erasing each other's plan. Search looks through your notes and the commits that touched them. You can bring in memory you already have from Claude Code, Cline, or Cursor, and write a short block back into AGENTS.md or CLAUDE.md. Teams can print a weekly digest in the repo and post it to their own Slack. The notes stay in the repo. Leftoff's servers only see the license key, not the digest.
 
+## Codex setup in one command (0.9.5)
+
+- `npx leftoff-ai init --codex` sets up Codex in one step: the hooks in `.codex/hooks.json`, the Leftoff MCP server in `.codex/config.toml`, and the two steps only you can do, printed after init: trust the folder, then trust the hooks with `/hooks`. Plain `init` writes the hooks too. Checked end to end with Codex CLI 0.175.0 against a local stand-in for the model API (not a live model): a new session gets the AGENTS.md section, the notes and all six MCP tools, from the repo root or a subfolder, and the notes come back after compaction.
+- Fixed: the Codex MCP entry used a relative path, so Codex started in a subfolder had no Leftoff tools. It now uses a one-line Node launcher that finds the repo's .handoff. Fixed: Codex PreCompact now warns and lets compaction run instead of counting as a failed hook. After a compaction, Stop keeps the files changed before it.
+- `init` copies a settings file you already had to `<file>.leftoff-backup` once, before it first changes it. Init never writes to your home folder.
+
 ## Sync safety, quieter hints, and full claude-mem import (0.9.4)
 
 - Sync never deletes or blanks notes. `sync pull` and `sync push` stop, change nothing, and explain when the other side is empty or much smaller (under a third of the size and at least 400 characters shorter). Auto-sync does the same and warns once per session. `sync pull --force` and `sync push --force` say which side wins. Whatever is replaced is first saved under `.handoff/state/backups/` (git-ignored, newest 20 per file kept).
@@ -262,6 +268,16 @@ A hand-maintained CLAUDE.md is the right place for standing instructions, and Cl
 https://leftoffai.com/compare/claude-mem/
 
 claude-mem (Apache-2.0) captures tool calls with an observer model into a local database with search; Leftoff (MIT) keeps short markdown notes in the repo with no model or background process. Leftoff can import a claude-mem JSON export.
+
+### Leftoff vs Cursor rules
+
+https://leftoffai.com/compare/cursor-rules/
+
+Cursor rules (.cursor/rules/*.mdc, or AGENTS.md) are the right place for conventions that stay true, and Cursor loads them by rule type. Leftoff adds the current plan, decisions with reasons and recent sessions in .handoff/, updated through hooks and read by Claude Code and Codex too. Init adds one always-on rule, .cursor/rules/leftoff.mdc, and leaves your other rules alone.
+
+## Newsletter
+
+The Handoff is a free weekly newsletter about AI coding agents, from Leftoff. Sign up at https://leftoffai.com/newsletter/. It is double opt-in: you confirm by email before you are subscribed, and every issue has an unsubscribe link.
 
 ## Citing this project
 

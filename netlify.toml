@@ -199,3 +199,20 @@
   status = 302
   force = true
 
+
+# The Handoff newsletter: keep the post-signup status pages out of search results.
+[[headers]]
+  for = "/newsletter/check-email/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/newsletter/confirmed/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/newsletter/confirm-problem/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Referrer-Policy = "no-referrer"

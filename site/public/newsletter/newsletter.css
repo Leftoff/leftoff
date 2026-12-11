@@ -1,0 +1,65 @@
+/* The Handoff newsletter pages. Self-contained so it doesn't depend on
+   Leftoff's hashed /assets/*.css. Colors match leftoffai.com. */
+:root {
+  --bg: #07080b;
+  --bg-raise: #10141b;
+  --ink: #e8edf2;
+  --muted: #c5ced8;
+  --line: rgba(232, 237, 242, 0.14);
+  --lime: #c6f24d;
+  --danger: #ffb4a8;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 90% 45% at 50% -8%, rgba(188, 251, 5, 0.09), transparent 55%),
+    linear-gradient(rgba(232, 237, 242, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 237, 242, 0.035) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
+}
+a { color: var(--lime); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: var(--bg); padding: 0.5rem 0.8rem; z-index: 5; }
+.skip:focus { top: 1rem; }
+
+.nl-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.nl-nav .wordmark { color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: 0.01em; }
+.nl-nav nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+.nl-nav nav a { color: var(--muted); text-decoration: none; }
+.nl-nav nav a:hover { color: var(--ink); }
+
+.nl-main { max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+.nl-eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem; color: var(--lime); margin: 0 0 0.75rem; }
+h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.15; margin: 0 0 1rem; }
+h2 { font-size: 1.3rem; margin: 2.25rem 0 0.75rem; }
+.nl-deck { font-size: 1.15rem; color: var(--muted); margin: 0 0 2rem; }
+
+.nl-list { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: 0.75rem; }
+.nl-list li { background: var(--bg-raise); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; }
+.nl-list strong { display: block; }
+
+.nl-form { background: var(--bg-raise); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
+.nl-form label.nl-label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+.nl-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.nl-row input[type="email"] { flex: 1 1 16rem; min-width: 0; padding: 0.75rem 0.85rem; border-radius: 8px; border: 1px solid var(--line); background: #0b0e14; color: var(--ink); font: inherit; }
+button[type="submit"] { padding: 0.75rem 1.1rem; border-radius: 8px; border: 0; background: var(--lime); color: #07080b; font: inherit; font-weight: 700; cursor: pointer; }
+button[type="submit"]:hover { filter: brightness(1.05); }
+.nl-consent { display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 0.9rem; color: var(--muted); font-size: 0.95rem; }
+.nl-consent input { margin-top: 0.35rem; width: 1.1rem; height: 1.1rem; flex: none; }
+.nl-small { color: var(--muted); font-size: 0.9rem; }
+.nl-error { display: none; border: 1px solid var(--danger); color: var(--danger); border-radius: 8px; padding: 0.6rem 0.8rem; margin: 0 0 1rem; }
+.nl-error:target { display: block; }
+
+/* Honeypot: off-screen, not display:none (some bots skip display:none). */
+.nl-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.nl-footer { border-top: 1px solid var(--line); padding: 1.5rem 1.25rem; color: var(--muted); font-size: 0.9rem; text-align: center; }
+.nl-footer ul { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.nl-footer a { color: var(--muted); }

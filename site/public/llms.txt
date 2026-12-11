@@ -4,11 +4,11 @@
 
 Leftoff writes a few short markdown files into `.handoff/` in the repo: NEXT.md (where you left off and what is next), BRIEF.md (what the project is), DECISIONS.md (choices with reasons) and SESSIONS.md (recent sessions). You commit them with the code, so they travel through git and show up in pull requests. The free CLI needs no account or API key, runs no background service, makes no model calls and sends no telemetry.
 
-How each tool connects: Claude Code, Cursor and Codex get hooks (SessionStart, PreCompact, Stop). Notes load when a session starts and after compaction (capped at 8,000 characters), there is a check before compaction, and a nudge at the end of a turn if the code changed but the notes did not. Codex runs its hooks from .codex/hooks.json after you trust the project and review them with /hooks. Tools that only read AGENTS.md get a short Leftoff section there. An optional local MCP server (`npx leftoff-ai init --mcp`) adds six tools: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, leftoff_search and leftoff_status.
+How each tool connects: Claude Code, Cursor and Codex get hooks (SessionStart, PreCompact, Stop). Notes load when a session starts and after compaction (capped at 8,000 characters), there is a check before compaction, and a nudge at the end of a turn if the code changed but the notes did not. Codex runs its hooks from .codex/hooks.json after you trust the folder and trust the hooks with /hooks. Tools that only read AGENTS.md get a short Leftoff section there. An optional local MCP server (`npx leftoff-ai init --mcp`) adds six tools: leftoff_read, leftoff_save, leftoff_decision, leftoff_brief, leftoff_search and leftoff_status.
 
 Other free commands: `leftoff brief` prints a short handoff to paste into another tool; `leftoff check` warns when the notes drift from the repo; `leftoff search` searches the notes and the commits that touched them; `leftoff import` brings in memory from Claude Code, Cline, Cursor rules or a claude-mem JSON export (preview first); `leftoff export` writes a notes block into AGENTS.md or CLAUDE.md; `leftoff doctor` checks the setup and prints the fix.
 
-New in 0.9.4: sync never deletes or blanks notes (it stops and explains when one side is empty or much smaller, and anything a forced sync replaces is first saved under `.handoff/state/backups/`); upgrade hints show only to a person at a terminal, at most once a day, and `npx leftoff-ai hints off` turns them off for good; `leftoff import` brings in a full claude-mem export, split into parts of up to 4,000 characters, instead of the first 30 rows.
+New in 0.9.5: Codex setup in one command. `npx leftoff-ai init --codex` writes the Codex hooks, adds the Leftoff MCP server to `.codex/config.toml`, and prints the two steps only you can do (trust the folder, then trust the hooks with /hooks). It was checked end to end with Codex CLI 0.175.0 against a local stand-in for the model API. Also fixed: the Codex MCP entry works when Codex starts in a subfolder, and Codex PreCompact warns instead of counting as a failed hook. Earlier, in 0.9.4: sync never deletes or blanks notes (it stops and explains when one side is empty or much smaller, and anything a forced sync replaces is first saved under `.handoff/state/backups/`); upgrade hints show only to a person at a terminal, at most once a day, and `npx leftoff-ai hints off` turns them off for good; `leftoff import` brings in a full claude-mem export, split into parts of up to 4,000 characters, instead of the first 30 rows.
 
 ## Install
 
@@ -29,6 +29,7 @@ Run `npx leftoff-ai init` in the root of your repo, or `npm i -g leftoff-ai` and
 - [GitHub](https://github.com/Leftoff/leftoff): Source code (MIT)
 - [npm package](https://www.npmjs.com/package/leftoff-ai): The CLI
 - [Full documentation for language models](https://leftoffai.com/llms-full.txt)
+- [The Handoff newsletter](https://leftoffai.com/newsletter/): A free weekly newsletter on AI coding agents from Leftoff (double opt-in)
 
 ## Guides
 
@@ -46,6 +47,7 @@ Run `npx leftoff-ai init` in the root of your repo, or `npm i -g leftoff-ai` and
 
 - [Leftoff vs a hand-maintained CLAUDE.md](https://leftoffai.com/compare/claude-md/): What each holds, when each loads, and when CLAUDE.md alone is enough
 - [Leftoff vs claude-mem](https://leftoffai.com/compare/claude-mem/): Captured observations in a local database, or short notes in the repo
+- [Leftoff vs Cursor rules](https://leftoffai.com/compare/cursor-rules/): Rules for conventions, a handoff file for the current plan, and when rules alone are enough
 
 ## Optional
 

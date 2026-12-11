@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Leftoff vs Cursor rules: what each one is for</title>
+    <meta name="description" content="Leftoff vs Cursor rules: what rules hold, when they load, and what a handoff file adds for the current plan. Compared from the Cursor rules documentation." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://leftoffai.com/compare/cursor-rules/" />
+    <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
+    <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
+    <meta name="application-name" content="Leftoff AI" />
+    <meta name="author" content="The Leftoff team" />
+    <meta name="keywords" content="Leftoff vs Cursor rules, Cursor rules, .cursor/rules, Cursor memory, handoff file, leftoff-ai" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Leftoff AI" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Leftoff vs Cursor rules: what each one is for" />
+    <meta property="og:description" content="Leftoff vs Cursor rules: what rules hold, when they load, and what a handoff file adds for the current plan. Compared from the Cursor rules documentation." />
+    <meta property="og:url" content="https://leftoffai.com/compare/cursor-rules/" />
+    <meta property="og:image" content="https://leftoffai.com/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
+    <meta property="article:published_time" content="2026-12-10" />
+    <meta property="article:modified_time" content="2026-12-10" />
+    <meta property="article:author" content="The Leftoff team" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@LeftoffAI" />
+    <meta name="twitter:title" content="Leftoff vs Cursor rules: what each one is for" />
+    <meta name="twitter:description" content="Leftoff vs Cursor rules: what rules hold, when they load, and what a handoff file adds for the current plan. Compared from the Cursor rules documentation." />
+    <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
+    <meta name="twitter:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
+    <meta name="theme-color" content="#07080b" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="../../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://leftoffai.com/#org",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
+      "url": "https://leftoffai.com/",
+      "logo": "https://leftoffai.com/icon-512.png",
+      "sameAs": [
+        "https://x.com/LeftoffAI",
+        "https://www.tiktok.com/@leftoffai",
+        "https://github.com/Leftoff/leftoff",
+        "https://www.npmjs.com/package/leftoff-ai"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://leftoffai.com/#website",
+      "url": "https://leftoffai.com/",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://leftoffai.com/#org"
+      }
+    },
+    {
+      "@type": "Article",
+      "@id": "https://leftoffai.com/compare/cursor-rules/#article",
+      "headline": "Leftoff vs Cursor rules",
+      "description": "Leftoff vs Cursor rules: what rules hold, when they load, and what a handoff file adds for the current plan. Compared from the Cursor rules documentation.",
+      "url": "https://leftoffai.com/compare/cursor-rules/",
+      "mainEntityOfPage": "https://leftoffai.com/compare/cursor-rules/",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "en",
+      "image": "https://leftoffai.com/og.jpg",
+      "wordCount": 700,
+      "author": {
+        "@id": "https://leftoffai.com/#org"
+      },
+      "publisher": {
+        "@id": "https://leftoffai.com/#org"
+      },
+      "isPartOf": {
+        "@id": "https://leftoffai.com/#website"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Leftoff AI",
+          "item": "https://leftoffai.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://leftoffai.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Leftoff vs Cursor rules",
+          "item": "https://leftoffai.com/compare/cursor-rules/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://leftoffai.com/compare/cursor-rules/#faq",
+      "url": "https://leftoffai.com/compare/cursor-rules/",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Leftoff replace Cursor rules?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Init adds one always-on rule, .cursor/rules/leftoff.mdc, that tells each chat to read the .handoff notes first and update them last. It leaves your other rules alone. Keep conventions in rules and AGENTS.md, and the current plan in .handoff/."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a Cursor rule hold the current plan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can write the plan into an always-on rule, but rules are meant for facts that stay true, so the plan goes stale and nothing reminds you to update it. A common pattern is a rule that points at a notes file, which is what Leftoff sets up, with hooks that nudge for the update."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do Cursor rules work in Claude Code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Cursor reads .cursor/rules and AGENTS.md, and Claude Code reads CLAUDE.md. Leftoff keeps the state in .handoff/ and connects both tools to it, so the same notes load in each."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="nav">
+      <a class="wordmark" href="/">
+        <svg class="logo-mark" viewBox="-4 -4 216 298" width="21" height="29" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="leftoffNavGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#BCFB05"/>
+              <stop offset="1" stop-color="#00B4FB"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#leftoffNavGrad)" d="M 17.5,0 H 190.5 A 17.5 17.5 0 0 1 208,17.5 V 279.5 A 10.5 10.5 0 0 1 190.6441,287.4528 L 111.1823,218.9513 A 11 11 0 0 0 96.8177,218.9513 L 17.3559,287.4528 A 10.5 10.5 0 0 1 0,279.5 V 17.5 A 17.5 17.5 0 0 1 17.5,0 Z"/>
+        </svg>
+        leftoff
+      </a>
+      <nav>
+        <a href="/install/">Install</a>
+        <a href="/guides/">Guides</a>
+        <a href="/#pro">Pricing</a>
+        <a href="/faq/">FAQ</a>
+        <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
+      </nav>
+    </header>
+
+    <main id="content" class="faq-page guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Leftoff</a> / <a href="/guides/">Guides</a></nav>
+      <p class="eyebrow">Comparison</p>
+      <h1>Leftoff vs Cursor rules</h1>
+      <p class="deck">Cursor rules are the right place for conventions that stay true, such as how to build, test and name things, and Cursor loads them from <code>.cursor/rules</code> and <code>AGENTS.md</code>. Leftoff adds what rules are not built for, the current plan, decisions with reasons and recent sessions, kept in <code>.handoff/</code>, updated through hooks, and read by Claude Code and Codex as well.</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-10">December 10, 2026</time> · 5 min read</p>
+
+<p>This page compares Leftoff with what many Cursor users already do: write project rules. The facts about Cursor rules come from Cursor's <a href="https://cursor.com/docs/context/rules" rel="noopener">rules documentation</a>, checked on December 10, 2026. Leftoff is our product, so weigh our side accordingly.</p>
+
+<h2>What Cursor rules do well</h2>
+<ul>
+  <li><strong>They are built in and versioned.</strong> Project rules are <code>.mdc</code> files in <code>.cursor/rules/</code>, committed with the repo, so the whole team gets them.</li>
+  <li><strong>They can be scoped.</strong> Frontmatter (<code>description</code>, <code>globs</code>, <code>alwaysApply</code>) makes a rule always on, attached when a matching file is in context, chosen by the agent from its description, or used only when you @-mention it.</li>
+  <li><strong>They reach the model every time.</strong> Per the docs, models do not keep memory between completions, so rule contents are placed at the start of the model context.</li>
+  <li><strong>There is a plain alternative.</strong> <code>AGENTS.md</code>, including nested copies in subfolders, is supported as a simple markdown option, and other tools read it too.</li>
+</ul>
+<p>For conventions, such as which package manager to use, which folders not to edit and how to run the tests, rules are the right tool, with or without Leftoff.</p>
+
+<h2>Where rules run out</h2>
+<ul>
+  <li><strong>They hold instructions, not state.</strong> A rule is meant to stay true. Where you left off, what you decided an hour ago and why, and what is next change every session, and no rule asks you to write them down before a chat ends.</li>
+  <li><strong>Nothing reminds you to update them.</strong> If a rule that holds the plan goes stale, the next chat follows the stale plan, and nothing tells you.</li>
+  <li><strong>They are one tool's files.</strong> Cursor reads <code>.cursor/rules</code>, and Claude Code reads <code>CLAUDE.md</code>. If you switch tools mid-task, the state has to live somewhere they all read.</li>
+  <li><strong>Memories is gone.</strong> Cursor's earlier Memories feature, which saved notes from chats, was removed starting with 2.1.x, so what carries from one chat to the next is what you put in rules, <code>AGENTS.md</code> or repo files.</li>
+</ul>
+
+<h2>Side by side</h2>
+<table>
+  <thead>
+    <tr><th></th><th>Cursor rules</th><th>Leftoff</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Best for</td><td>Conventions and scoped guidance</td><td>Current plan, decisions with reasons, recent sessions</td></tr>
+    <tr><td>Where it lives</td><td><code>.cursor/rules/*.mdc</code>, or <code>AGENTS.md</code></td><td><code>.handoff/</code> in the repo (<code>NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code>, <code>SESSIONS.md</code>)</td></tr>
+    <tr><td>Who updates it</td><td>You, by hand</td><td>The agent or you, prompted by hooks</td></tr>
+    <tr><td>When it loads</td><td>By rule type: always, by file pattern, by description, or on @-mention</td><td>Session start, resume and after compaction, capped at 8,000 characters</td></tr>
+    <tr><td>Reminders to update</td><td>None</td><td>One follow-up per conversation when files changed but the notes did not</td></tr>
+    <tr><td>Other tools</td><td>Cursor (and <code>AGENTS.md</code> readers)</td><td>Claude Code, Cursor and Codex hooks, plus an <code>AGENTS.md</code> section and an optional MCP server</td></tr>
+    <tr><td>Cost</td><td>Included with Cursor</td><td>Free and MIT; optional paid encrypted sync</td></tr>
+  </tbody>
+</table>
+
+<h2>You do not have to choose</h2>
+<p>Leftoff does not replace your rules. <code>npx leftoff-ai init</code> adds one always-on rule, <code>.cursor/rules/leftoff.mdc</code>, that tells each chat to read the <code>.handoff</code> notes first and update them when a task finishes, plus <code>.cursor/hooks.json</code> hooks and a <code>/leftoff</code> command. It leaves your other rules alone, and a file of yours without a Leftoff marker is not overwritten. Keep conventions in rules and <code>AGENTS.md</code>, and let the handoff carry the state.</p>
+
+<h2>When rules alone are enough</h2>
+<p>If you use only Cursor, work in short chats, and are happy to keep a note file and one always-on rule up to date yourself, rules are enough. Leftoff earns its place when chats run long or compact often, when you move between Cursor, Claude Code and Codex, or when a teammate needs to pick up where you stopped.</p>
+
+<h2>What Leftoff does not do</h2>
+<p>It cannot make a model write good notes, and stale notes give you stale context back. <code>leftoff check</code> warns when the notes drift from the repo, but someone still has to fix them. In Cursor, the <code>preCompact</code> hook can only tell you the notes are stale, because Cursor does not let it block compaction, and cloud agents do not run <code>sessionStart</code>, though they still get the always-on rule. It also adds a few files and hooks to the repo, which a rules folder alone does not.</p>
+
+<section class="get-started" aria-labelledby="get-started-cursor-rules">
+  <h2 id="get-started-cursor-rules">Try it in your repo</h2>
+  <p>Free and MIT licensed. No account, no API key. Run it from the root of your project:</p>
+  <div class="install">
+    <code id="gs-cursor-rules"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init</code>
+    <button type="button" data-copy data-target="gs-cursor-rules" aria-label="Copy the init command">Copy</button>
+  </div>
+  <p>Something not wired up? <code>npx leftoff-ai doctor</code> checks the setup and prints the exact fix.</p>
+</section>
+
+<section class="faq" id="questions">
+  <h2>Common questions</h2>
+  <details>
+    <summary>Does Leftoff replace Cursor rules?</summary>
+    <p>No. Init adds one always-on rule, .cursor/rules/leftoff.mdc, that tells each chat to read the .handoff notes first and update them last. It leaves your other rules alone. Keep conventions in rules and AGENTS.md, and the current plan in .handoff/.</p>
+  </details>
+  <details>
+    <summary>Can a Cursor rule hold the current plan?</summary>
+    <p>You can write the plan into an always-on rule, but rules are meant for facts that stay true, so the plan goes stale and nothing reminds you to update it. A common pattern is a rule that points at a notes file, which is what Leftoff sets up, with hooks that nudge for the update.</p>
+  </details>
+  <details>
+    <summary>Do Cursor rules work in Claude Code?</summary>
+    <p>No. Cursor reads .cursor/rules and AGENTS.md, and Claude Code reads CLAUDE.md. Leftoff keeps the state in .handoff/ and connects both tools to it, so the same notes load in each.</p>
+  </details>
+</section>
+
+<p class="fine">Related: <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">AGENTS.md vs CLAUDE.md vs .cursor/rules vs a handoff file</a>, <a href="/guides/cursor-keeps-losing-context-project-memory/">why Cursor loses context</a> and <a href="/guides/cursor-memories-removed-what-to-use-instead/">what to use after Memories was removed</a>. Compare: <a href="/compare/claude-md/">Leftoff vs a hand-maintained CLAUDE.md</a>, <a href="/compare/claude-mem/">Leftoff vs claude-mem</a> and <a href="/compare/cursor-rules/">Leftoff vs Cursor rules</a>. More in the <a href="/faq/">FAQ</a>.</p>
+<p class="signoff">The Leftoff team</p>
+
+      <p class="fine"><a href="/guides/">All guides</a> · <a href="/">Back to Leftoff</a> · <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a></p>
+    </main>
+
+    <footer>
+      <ul class="footer-social" aria-label="Leftoff on the web">
+        <li><a href="https://x.com/LeftoffAI" rel="me noopener" aria-label="Leftoff on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+        <li><a href="https://www.tiktok.com/@leftoffai" rel="me noopener" aria-label="Leftoff on TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li>
+        <li><a href="https://github.com/Leftoff/leftoff" rel="me noopener" aria-label="Leftoff on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai" rel="me noopener" aria-label="leftoff-ai on npm"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a></li>
+      </ul>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/compare/cursor-rules/">vs CLAUDE.md</a></li>
+        <li><a href="/compare/claude-mem/">vs claude-mem</a></li>
+        <li><a href="/compare/cursor-rules/">vs Cursor rules</a></li>
+        <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/newsletter/">Newsletter</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+      </ul>
+      <p>Leftoff. Local files, no account. MIT licensed.</p>
+    </footer>
+      <script type="module" src="/attribution.js"></script>
+      <script type="module" src="/copy.js"></script>
+  </body>
+</html>

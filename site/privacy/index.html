@@ -42,7 +42,7 @@
     <main id="content" class="faq-page">
       <p class="eyebrow">Privacy</p>
       <h1>Privacy Policy</h1>
-      <p class="deck">Leftoff is the operator of this site and of Leftoff Pro. Effective December 4, 2026, updated December 8, 2026. This page describes what the software does with data. It is not a promise about tools we do not run, such as Claude Code, Cursor, or Stripe, beyond the fields our code actually stores.</p>
+      <p class="deck">Leftoff is the operator of this site and of Leftoff Pro. Effective December 4, 2026, updated December 10, 2026. This page describes what the software does with data. It is not a promise about tools we do not run, such as Claude Code, Cursor, or Stripe, beyond the fields our code actually stores.</p>
 
       <h2>Free CLI and local hooks</h2>
       <p>The free commands <code>init</code>, <code>status</code>, <code>save</code>, and <code>tidy</code> read and write files on your computer, inside the repository. They do not contact Leftoff. They do not include telemetry.</p>
@@ -70,6 +70,11 @@
       <h2>Waitlist</h2>
       <p>The homepage form is a Netlify Form named <code>waitlist</code>. It submits the email address you type, plus a hidden form name, a honeypot field that people are asked to leave empty, and the campaign details described under Analytics, cookies, and logs (utm_source, utm_medium, utm_campaign, the referring site, and the page you landed on) when you arrived through a tagged link. Leftoff's functions do not store that submission. Netlify Forms does. The form does not ask for a name.</p>
 
+      <h2>Newsletter (The Handoff)</h2>
+      <p>Leftoff publishes The Handoff, a free weekly newsletter about AI coding agents. Signing up at <a href="/newsletter/">leftoffai.com/newsletter</a> is double opt-in: you enter your email address and tick a consent box, we send one confirmation email, and you are subscribed only after you open the link in it, which expires after 48 hours, and click the Confirm button on the page it opens.</p>
+      <p>What we store: your email address, kept at Resend, our email provider. Until you confirm, the address is a contact marked unsubscribed, and it receives nothing but that one confirmation email. After you confirm, it is added to The Handoff list. For rate limiting, a Netlify Blobs store also keeps short counters keyed by a one-way hash of your IP address and of your email address, plus how many confirmation emails went out that day. They hold no readable address. We use the address only to send The Handoff and its confirmation, and we do not sell or share it. Every issue has an unsubscribe link, and you can unsubscribe at any time with one click, or email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>. The footer of each email shows our name, Leftoff, and our postal address, PO Box 1909, Rincon, GA 31326.</p>
+      <p>If you never confirm, the pending contact stays in our email provider until it is cleaned out. Ask us and we will delete it.</p>
+
       <h2>Analytics, cookies, and logs</h2>
       <p>The site scripts do not load analytics, advertising, or error-tracking services. They do not set cookies. They copy install commands, play the demo video from this site, submit the waitlist, and, on the Pro thanks page, fetch a license key.</p>
       <p>To learn which channels bring visitors, the site saves the <code>utm_source</code>, <code>utm_medium</code>, and <code>utm_campaign</code> values from the link you arrived on, the host of the site that referred you, and the first page you landed on, in your browser's local storage for up to 30 days. This stays on your device until it is sent. It is sent only with the waitlist form, and with a Founding Member or Team checkout as a Stripe reference, so we can see which channel a signup or sale came from. It is not shared with any advertising or analytics service, and it does not include your email address. You can clear it by clearing this site's data in your browser.</p>
@@ -80,7 +85,7 @@
 
       <h2>How long it is kept, and deletion</h2>
       <p>The software has no expiry timer. License records, revocation records, and synced files remain until they are deleted. <code>logout</code> removes the license file on that machine only. It does not delete the server copy.</p>
-      <p>To ask Leftoff to delete a license record, synced files, or a waitlist email, email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>. Say which checkout email, session, or project you mean. Leftoff does not operate a self-serve deletion button.</p>
+      <p>To ask Leftoff to delete a license record, synced files, a waitlist email, or a newsletter address, email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>. Say which checkout email, session, or project you mean. Leftoff does not operate a self-serve deletion button.</p>
 
       <h2>Contact</h2>
       <p>Email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>.</p>
@@ -98,6 +103,8 @@
         <li><a href="/guides/">Guides</a></li>
         <li><a href="/compare/claude-md/">vs CLAUDE.md</a></li>
         <li><a href="/compare/claude-mem/">vs claude-mem</a></li>
+        <li><a href="/compare/cursor-rules/">vs Cursor rules</a></li>
+        <li><a href="/newsletter/">Newsletter</a></li>
         <li><a href="/privacy/">Privacy</a></li>
         <li><a href="/terms/">Terms</a></li>
       </ul>

@@ -34,6 +34,7 @@ export default defineConfig({
         guide8: resolve(rootDir, 'site/guides/claude-mem-import/index.html'),
         compareClaudeMd: resolve(rootDir, 'site/compare/claude-md/index.html'),
         compareClaudeMem: resolve(rootDir, 'site/compare/claude-mem/index.html'),
+        compareCursorRules: resolve(rootDir, 'site/compare/cursor-rules/index.html'),
         notFound: resolve(rootDir, 'site/404.html'),
         privacy: resolve(rootDir, 'site/privacy/index.html'),
         terms: resolve(rootDir, 'site/terms/index.html'),

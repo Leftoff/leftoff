@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Handoff: a weekly newsletter on AI coding agents · by Leftoff</title>
+    <meta name="description" content="The Handoff is a free weekly newsletter for developers about AI coding agents: what changed in Claude Code, Cursor / Grok Build, Codex and similar tools, one workflow, and one hands-on tip." />
+    <link rel="canonical" href="https://leftoffai.com/newsletter/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Leftoff" />
+    <meta property="og:title" content="The Handoff: a weekly newsletter on AI coding agents" />
+    <meta property="og:description" content="What changed in Claude Code, Cursor / Grok Build, Codex and similar tools, one workflow, and one hands-on tip. Weekly, free." />
+    <meta property="og:url" content="https://leftoffai.com/newsletter/" />
+    <meta name="theme-color" content="#07080b" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/newsletter/newsletter.css" />
+  </head>
+  <body>
+    <a class="skip" href="#signup">Skip to signup</a>
+    <header class="nl-nav">
+      <a class="wordmark" href="/">leftoff</a>
+      <nav aria-label="Site">
+        <a href="/install/">Install</a>
+        <a href="/guides/">Guides</a>
+        <a href="/faq/">FAQ</a>
+      </nav>
+    </header>
+
+    <main class="nl-main">
+      <p class="nl-eyebrow">The Handoff · by Leftoff</p>
+      <h1>Keep up with AI coding agents, once a week.</h1>
+      <p class="nl-deck">A free weekly newsletter for developers who use coding agents. It covers what changed, what's worth trying, and one tip you can use the same day.</p>
+
+      <h2>Every issue</h2>
+      <ul class="nl-list">
+        <li><strong>What changed</strong> Release notes and announcements from Claude Code, Cursor / Grok Build, OpenAI Codex, GitHub Copilot and similar tools, with a link to the source for every item.</li>
+        <li><strong>One workflow or tool</strong> A new way of working, or a tool worth knowing about, explained plainly.</li>
+        <li><strong>One hands-on tip</strong> Something you can try in a few minutes, like keeping your plan through compaction or sharing plugins with your team.</li>
+      </ul>
+
+      <section id="signup" aria-labelledby="signup-heading">
+        <h2 id="signup-heading">Subscribe</h2>
+
+        <p class="nl-error" id="error-invalid" role="alert">That email address doesn't look right. Check it and try again.</p>
+        <p class="nl-error" id="error-consent" role="alert">Please tick the box to confirm you want the weekly email.</p>
+        <p class="nl-error" id="error-rate" role="alert">Too many attempts from your connection. Please try again in a little while.</p>
+        <p class="nl-error" id="error-unavailable" role="alert">Signup isn't available right now. Please try again later.</p>
+
+        <form class="nl-form" method="post" action="/api/newsletter/subscribe">
+          <div class="nl-hp" aria-hidden="true">
+            <label>Leave this field empty <input type="text" name="bot-field" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <label class="nl-label" for="nl-email">Email address</label>
+          <div class="nl-row">
+            <input id="nl-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="you@company.com" />
+            <button type="submit">Subscribe</button>
+          </div>
+          <label class="nl-consent">
+            <input type="checkbox" name="consent" value="yes" required />
+            <span>Yes, send me The Handoff every week. I'll confirm by clicking a link in the first email. I can unsubscribe at any time.</span>
+          </label>
+          <p class="nl-small">We use your email only to send The Handoff. See the <a href="/privacy/">Privacy Policy</a>.</p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="nl-footer">
+      <ul>
+        <li><a href="/">Leftoff</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+        <li><a href="mailto:support@leftoffai.com">Contact</a></li>
+      </ul>
+      <p>The Handoff, by Leftoff.</p>
+    </footer>
+  </body>
+</html>

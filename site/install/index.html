@@ -85,7 +85,7 @@
         {
           "@type": "HowToStep",
           "name": "Trust the project in Codex and review the hooks",
-          "text": "Init writes .codex/hooks.json with SessionStart, PreCompact and Stop. Codex runs project hooks only after you trust the project. Open /hooks in Codex and review the Leftoff hooks once."
+          "text": "Init writes .codex/hooks.json with SessionStart, PreCompact and Stop (npx leftoff-ai init --codex also adds the MCP server). Codex runs project hooks only after you trust the folder. Answer yes when Codex asks, then type /hooks and trust the three Leftoff hooks once."
         },
         {
           "@type": "HowToStep",
@@ -222,7 +222,8 @@
 
       <h2>Codex</h2>
       <p>Init adds a Leftoff section to <code>AGENTS.md</code>, which Codex reads at the start of a session. It tells the agent to read the notes first and update them when a task finishes. Init also writes <code>.codex/hooks.json</code> with SessionStart, PreCompact, and Stop, the same hooks Claude Code gets.</p>
-      <p><strong>To turn the hooks on:</strong> open the repo in Codex, trust the project, then run <code>/hooks</code> and review the Leftoff hooks. Codex runs project hooks only after both steps. Leftoff does not edit your home <code>~/.codex</code> files. For a more reliable read and save, add the MCP server too:</p>
+      <p><strong>One command:</strong> <code>npx leftoff-ai init --codex</code> writes the hooks and also adds the MCP server to <code>.codex/config.toml</code>, then prints the two steps only you can do. Checked end to end with Codex CLI 0.175.0 against a local stand-in for the model API, from the repo root and from a subfolder.</p>
+      <p><strong>To turn the hooks on:</strong> open the repo in Codex and answer yes when it asks to trust the folder (or run <code>codex exec --trust</code> once there), then type <code>/hooks</code> and trust the three Leftoff hooks. Codex runs project hooks only after both steps. Leftoff does not edit your home <code>~/.codex</code> files. If you only ran plain <code>init</code>, you can add the MCP server later:</p>
       <div class="install">
         <code id="ic4"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init --mcp</code>
         <button type="button" data-copy data-target="ic4" aria-label="Copy the init with MCP command">Copy</button>
@@ -315,9 +316,11 @@ args = [".handoff/leftoff.mjs", "mcp"]</code>
         <li><a href="/guides/">Guides</a></li>
         <li><a href="/compare/claude-md/">vs CLAUDE.md</a></li>
         <li><a href="/compare/claude-mem/">vs claude-mem</a></li>
+        <li><a href="/compare/cursor-rules/">vs Cursor rules</a></li>
         <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
         <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
         <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/newsletter/">Newsletter</a></li>
         <li><a href="/privacy/">Privacy</a></li>
         <li><a href="/terms/">Terms</a></li>
       </ul>
