@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>claude-mem alternatives: memory options for coding agents</title>
+    <meta name="description" content="claude-mem alternatives compared: CLAUDE.md and auto memory, a hand-kept handoff file, AGENTS.md, or Leftoff's short notes in the repo. What each is good for." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://leftoffai.com/guides/claude-mem-alternatives/" />
+    <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
+    <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
+    <meta name="application-name" content="Leftoff AI" />
+    <meta name="author" content="The Leftoff team" />
+    <meta name="keywords" content="claude-mem, claude-mem alternatives, claude-mem alternative, claude code memory, agent memory, persistent memory, leftoff-ai" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Leftoff AI" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="claude-mem alternatives: memory options for coding agents" />
+    <meta property="og:description" content="claude-mem alternatives compared: CLAUDE.md and auto memory, a hand-kept handoff file, AGENTS.md, or Leftoff's short notes in the repo. What each is good for." />
+    <meta property="og:url" content="https://leftoffai.com/guides/claude-mem-alternatives/" />
+    <meta property="og:image" content="https://leftoffai.com/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
+    <meta property="article:published_time" content="2026-12-10" />
+    <meta property="article:modified_time" content="2026-12-10" />
+    <meta property="article:author" content="The Leftoff team" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@LeftoffAI" />
+    <meta name="twitter:title" content="claude-mem alternatives: memory options for coding agents" />
+    <meta name="twitter:description" content="claude-mem alternatives compared: CLAUDE.md and auto memory, a hand-kept handoff file, AGENTS.md, or Leftoff's short notes in the repo. What each is good for." />
+    <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
+    <meta name="twitter:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
+    <meta name="theme-color" content="#07080b" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="../../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://leftoffai.com/#org",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
+      "url": "https://leftoffai.com/",
+      "logo": "https://leftoffai.com/icon-512.png",
+      "sameAs": [
+        "https://x.com/LeftoffAI",
+        "https://www.tiktok.com/@leftoffai",
+        "https://github.com/Leftoff/leftoff",
+        "https://www.npmjs.com/package/leftoff-ai"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://leftoffai.com/#website",
+      "url": "https://leftoffai.com/",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://leftoffai.com/#org"
+      }
+    },
+    {
+      "@type": "Article",
+      "@id": "https://leftoffai.com/guides/claude-mem-alternatives/#article",
+      "headline": "claude-mem alternatives: memory options for coding agents",
+      "description": "claude-mem alternatives compared: CLAUDE.md and auto memory, a hand-kept handoff file, AGENTS.md, or Leftoff's short notes in the repo. What each is good for.",
+      "url": "https://leftoffai.com/guides/claude-mem-alternatives/",
+      "mainEntityOfPage": "https://leftoffai.com/guides/claude-mem-alternatives/",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "en",
+      "image": "https://leftoffai.com/og.jpg",
+      "wordCount": 900,
+      "author": {
+        "@id": "https://leftoffai.com/#org"
+      },
+      "publisher": {
+        "@id": "https://leftoffai.com/#org"
+      },
+      "isPartOf": {
+        "@id": "https://leftoffai.com/#website"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Leftoff AI",
+          "item": "https://leftoffai.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://leftoffai.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "claude-mem alternatives: memory options for coding agents",
+          "item": "https://leftoffai.com/guides/claude-mem-alternatives/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://leftoffai.com/guides/claude-mem-alternatives/#faq",
+      "url": "https://leftoffai.com/guides/claude-mem-alternatives/",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a good alternative to claude-mem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on what you want. If you want a captured, searchable history, claude-mem fits. If you want a short note of the plan and decisions that lives in the repo and travels through git, a handoff file or Leftoff fits. Claude Code's CLAUDE.md and auto memory are built in for standing instructions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use claude-mem and Leftoff together?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Leftoff reads a claude-mem JSON export and writes the notes into .handoff/BRIEF.md with a preview first. It only reads the export, so claude-mem keeps working as before."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Leftoff run a background service?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Leftoff is a CLI and a set of hooks that run when a session starts, ends or compacts. It has no background worker, makes no model calls and sends no telemetry."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Leftoff free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The CLI, the hooks and the MCP server are free and MIT licensed. Optional encrypted sync between machines is a paid plan."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="nav">
+      <a class="wordmark" href="/">
+        <svg class="logo-mark" viewBox="-4 -4 216 298" width="21" height="29" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="leftoffNavGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#BCFB05"/>
+              <stop offset="1" stop-color="#00B4FB"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#leftoffNavGrad)" d="M 17.5,0 H 190.5 A 17.5 17.5 0 0 1 208,17.5 V 279.5 A 10.5 10.5 0 0 1 190.6441,287.4528 L 111.1823,218.9513 A 11 11 0 0 0 96.8177,218.9513 L 17.3559,287.4528 A 10.5 10.5 0 0 1 0,279.5 V 17.5 A 17.5 17.5 0 0 1 17.5,0 Z"/>
+        </svg>
+        leftoff
+      </a>
+      <nav>
+        <a href="/install/">Install</a>
+        <a href="/guides/" aria-current="page">Guides</a>
+        <a href="/#pro">Pricing</a>
+        <a href="/faq/">FAQ</a>
+        <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
+      </nav>
+    </header>
+
+    <main id="content" class="faq-page guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Leftoff</a> / <a href="/guides/">Guides</a></nav>
+      <p class="eyebrow">Guide</p>
+      <h1>claude-mem alternatives: memory options for coding agents</h1>
+      <p class="deck">The main claude-mem alternatives are Claude Code's own CLAUDE.md and auto memory, a hand-kept handoff file, AGENTS.md for tools that read it, and Leftoff, which keeps a few short markdown notes in the repo. Pick claude-mem if you want a captured, searchable history. Pick files in the repo if you want a short, reviewable note that travels with your code.</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-10">December 10, 2026</time> · 5 min read</p>
+
+<p>People look for a <code>claude-mem</code> alternative for a few reasons: they want something lighter, they do not want a background process, or they want the memory committed and shared through git. Here is an honest map of the choices. claude-mem is a separate open-source project, and Leftoff is ours, so weigh our side accordingly. claude-mem changes quickly, so check its own documentation for what it does today.</p>
+
+<h2>What claude-mem does</h2>
+<p>claude-mem (Apache-2.0) keeps persistent memory for coding agents. From its public docs, it runs a background worker and stores memories in a database that the worker manages. Its strengths are the captured history: a record of what the agent did, which you can search later.</p>
+
+<h2>The alternatives</h2>
+<table>
+  <thead>
+    <tr><th>Option</th><th>Where memory lives</th><th>Good for</th><th>Watch out for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>claude-mem</td><td>A database managed by its worker</td><td>A deep, searchable record of what the agent did</td><td>A background service to run; see its docs for sync</td></tr>
+    <tr><td>CLAUDE.md and auto memory</td><td>CLAUDE.md in the repo, plus auto memory that Claude Code writes</td><td>Standing instructions and preferences, built in</td><td>Built for instructions, not for "where did we leave off"</td></tr>
+    <tr><td>A hand-kept handoff file</td><td>A markdown file such as NEXT.md in the repo</td><td>The current plan, in your own format</td><td>Nothing reminds you or the agent to update it</td></tr>
+    <tr><td>AGENTS.md</td><td>A markdown file in the repo</td><td>Standing instructions read by several tools</td><td>Same as other instruction files: state goes stale</td></tr>
+    <tr><td>Leftoff</td><td>Four short markdown files in <code>.handoff/</code>, committed with the code</td><td>Current plan, decisions with reasons and recent sessions, read by Claude Code, Cursor and Codex</td><td>It cannot make a model write good notes; stale notes give stale context</td></tr>
+  </tbody>
+</table>
+
+<h2>When to keep claude-mem</h2>
+<ul>
+  <li>You want to search a long history of what the agent did, not just the current plan.</li>
+  <li>You like automatic capture and do not mind a background worker.</li>
+</ul>
+<p>You do not have to choose. Leftoff reads a claude-mem JSON export and writes it into <code>.handoff/BRIEF.md</code>, so the two can sit side by side. The <a href="/guides/claude-mem-import/">import guide</a> has the steps and what carries over.</p>
+
+<h2>When a repo file is the better fit</h2>
+<ul>
+  <li>You want the memory in git, so it shows up in pull requests and a teammate gets it on pull.</li>
+  <li>You want no background service and no model calls to build the memory.</li>
+  <li>You switch between Claude Code, Cursor and Codex and want one set of notes they all read.</li>
+</ul>
+
+<h2>What Leftoff gives you as an alternative</h2>
+<ul>
+  <li><code>npx leftoff-ai init</code> creates <code>.handoff/NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code> and <code>SESSIONS.md</code> and connects them to Claude Code, Cursor and Codex with hooks and marked sections in <code>CLAUDE.md</code> and <code>AGENTS.md</code>.</li>
+  <li>The notes load when a session starts and after compaction, capped at 8,000 characters. A nudge at the end of a turn asks for a note when the code changed but the notes did not.</li>
+  <li><code>leftoff brief</code> prints a short handoff for another tool, and <code>leftoff check</code> warns when the notes drift from the repo.</li>
+  <li>It is free and MIT licensed. There is no background service, no model call and no telemetry.</li>
+</ul>
+<p>What it does not do: it does not capture everything the agent did, and it cannot force a model to write notes after a session has ended. For a guaranteed note, run <code>/leftoff</code> or <code>save</code> yourself.</p>
+
+<section class="get-started" aria-labelledby="get-started-cmem">
+  <h2 id="get-started-cmem">Try it in your repo</h2>
+  <p>Free and MIT licensed. No account, no API key. Run it from the root of your project:</p>
+  <div class="install">
+    <code id="gs-cmem"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init</code>
+    <button type="button" data-copy data-target="gs-cmem" aria-label="Copy the command">Copy</button>
+  </div>
+  <p>Something not wired up? <code>npx leftoff-ai doctor</code> checks the setup and prints the exact fix.</p>
+  <p class="star-ask">If it saves you a recap, a star helps other developers find it. <a class="star-link" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star Leftoff on GitHub</a></p>
+</section>
+
+<section class="faq" id="questions">
+  <h2>Common questions</h2>
+  <details>
+    <summary>What is a good alternative to claude-mem?</summary>
+    <p>It depends on what you want. If you want a captured, searchable history, claude-mem fits. If you want a short note of the plan and decisions that lives in the repo and travels through git, a handoff file or Leftoff fits. Claude Code's CLAUDE.md and auto memory are built in for standing instructions.</p>
+  </details>
+  <details>
+    <summary>Can I use claude-mem and Leftoff together?</summary>
+    <p>Yes. Leftoff reads a claude-mem JSON export and writes the notes into .handoff/BRIEF.md with a preview first. It only reads the export, so claude-mem keeps working as before.</p>
+  </details>
+  <details>
+    <summary>Does Leftoff run a background service?</summary>
+    <p>No. Leftoff is a CLI and a set of hooks that run when a session starts, ends or compacts. It has no background worker, makes no model calls and sends no telemetry.</p>
+  </details>
+  <details>
+    <summary>Is Leftoff free?</summary>
+    <p>Yes. The CLI, the hooks and the MCP server are free and MIT licensed. Optional encrypted sync between machines is a paid plan.</p>
+  </details>
+</section>
+
+<p class="fine">Related: <a href="/guides/claude-mem-import/">moving from claude-mem to Leftoff</a>, <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context between sessions</a> and <a href="/guides/mcp-memory-server/">Leftoff as an MCP memory server</a>. Compare: <a href="/compare/claude-mem/">Leftoff vs claude-mem</a>. More in the <a href="/faq/">FAQ</a>.</p>
+<p class="signoff">The Leftoff team</p>
+
+      <p class="fine"><a href="/guides/">All guides</a> · <a href="/">Back to Leftoff</a> · <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a></p>
+    </main>
+
+    <footer>
+      <ul class="footer-social" aria-label="Leftoff on the web">
+        <li><a href="https://x.com/LeftoffAI" rel="me noopener" aria-label="Leftoff on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+        <li><a href="https://www.tiktok.com/@leftoffai" rel="me noopener" aria-label="Leftoff on TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li>
+        <li><a href="https://github.com/Leftoff/leftoff" rel="me noopener" aria-label="Leftoff on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai" rel="me noopener" aria-label="leftoff-ai on npm"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a></li>
+      </ul>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/compare/claude-md/">vs CLAUDE.md</a></li>
+        <li><a href="/compare/claude-mem/">vs claude-mem</a></li>
+        <li><a href="/compare/cursor-rules/">vs Cursor rules</a></li>
+        <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/newsletter/">Newsletter</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+      </ul>
+      <p>Leftoff. Local files, no account. MIT licensed.</p>
+    </footer>
+      <script type="module" src="/attribution.js"></script>
+      <script type="module" src="/copy.js"></script>
+  </body>
+</html>

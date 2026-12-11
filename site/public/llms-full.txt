@@ -255,6 +255,24 @@ https://leftoffai.com/guides/claude-mem-import/
 
 How claude-mem and Leftoff AI differ, how to import a claude-mem JSON export with leftoff import, and exactly what carries over and what does not.
 
+### claude-mem alternatives: memory options for coding agents
+
+https://leftoffai.com/guides/claude-mem-alternatives/
+
+Compares claude-mem (a captured, searchable history kept by a background worker) with Claude Code's CLAUDE.md and auto memory, a hand-kept handoff file, AGENTS.md and Leftoff (short markdown notes in .handoff/, committed with the code, no background service). Leftoff can import a claude-mem JSON export.
+
+### CLAUDE.md examples: what to put in your CLAUDE.md file
+
+https://leftoffai.com/guides/claude-md-examples/
+
+Short, specific CLAUDE.md examples: commands, layout, conventions, what to avoid, and how to import AGENTS.md. Keep the current plan out of CLAUDE.md and in a handoff file. Aim for under about 200 lines.
+
+### Claude Code sessions: how to resume one and keep context across them
+
+https://leftoffai.com/guides/claude-code-sessions/
+
+Resume with claude --continue or claude --resume. A new session starts with a fresh context window and only knows what is on disk, so keep the plan in a handoff file. Leftoff loads its notes at SessionStart, including resume.
+
 ## Comparisons
 
 ### Leftoff vs a hand-maintained CLAUDE.md

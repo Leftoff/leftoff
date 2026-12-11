@@ -42,6 +42,9 @@ Run `npx leftoff-ai init` in the root of your repo, or `npm i -g leftoff-ai` and
 - [AGENTS.md vs CLAUDE.md vs .cursor/rules vs a handoff file](https://leftoffai.com/guides/claude-md-vs-cursor-rules-vs-handoff-file/): What goes in each file, and where current state belongs
 - [Use an MCP memory server for persistent project memory in AI coding agents](https://leftoffai.com/guides/mcp-memory-server/): Leftoff's free local MCP server, its six tools, and its limits
 - [Moving from claude-mem to Leftoff: what imports and what changes](https://leftoffai.com/guides/claude-mem-import/): How to import a claude-mem export, and what carries over
+- [claude-mem alternatives: memory options for coding agents](https://leftoffai.com/guides/claude-mem-alternatives/): claude-mem, CLAUDE.md and auto memory, a handoff file, AGENTS.md or Leftoff, and what each is good for
+- [CLAUDE.md examples: what to put in your CLAUDE.md file](https://leftoffai.com/guides/claude-md-examples/): Short, specific examples to copy, and what to leave out
+- [Claude Code sessions: how to resume one and keep context across them](https://leftoffai.com/guides/claude-code-sessions/): --continue, --resume, what carries over to a new session, and a handoff file for the plan
 
 ## Comparisons
 
