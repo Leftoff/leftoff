@@ -51,6 +51,19 @@ Run `npx leftoff-ai init` in the root of your repo, or `npm i -g leftoff-ai` and
 - [Leftoff vs a hand-maintained CLAUDE.md](https://leftoffai.com/compare/claude-md/): What each holds, when each loads, and when CLAUDE.md alone is enough
 - [Leftoff vs claude-mem](https://leftoffai.com/compare/claude-mem/): Captured observations in a local database, or short notes in the repo
 - [Leftoff vs Cursor rules](https://leftoffai.com/compare/cursor-rules/): Rules for conventions, a handoff file for the current plan, and when rules alone are enough
+- [Claude Code memory tools compared](https://leftoffai.com/compare/memory/): claude-mem vs Basic Memory, Serena, Claude Code auto memory and Leftoff: price, where data lives, setup, agents and license
+
+## Claude Code hooks
+
+- [Claude Code hooks: 8 tested examples to copy](https://leftoffai.com/hooks/): Hooks for Claude Code, each tested by piping documented hook input into the script
+- [Save where you left off when a session ends](https://leftoffai.com/hooks/save-where-you-left-off/): Stop hook. A Stop hook that asks the agent to write down the plan and next steps before it stops. Installed with npx leftoff-ai init for Claude Code, Cursor and Codex.
+- [Show the branch and recent commits at session start](https://leftoffai.com/hooks/git-context-on-session-start/): SessionStart hook. A Claude Code SessionStart hook that adds the current branch, the last five commits and uncommitted files to context. Tested script, install steps and removal.
+- [Block rm -rf](https://leftoffai.com/hooks/block-rm-rf/): PreToolUse hook. A Claude Code PreToolUse hook that denies Bash commands using rm with recursive and force flags, and tells Claude why. Tested script, install and removal steps.
+- [Protect .env files from edits](https://leftoffai.com/hooks/protect-env-files/): PreToolUse hook. A Claude Code PreToolUse hook that stops the Edit and Write tools from changing .env files, while .env.example stays editable. Tested script and install steps.
+- [Run tests before Claude finishes](https://leftoffai.com/hooks/run-tests-on-stop/): Stop hook. A Claude Code Stop hook that runs your tests when Claude finishes and sends it back to fix failures, without looping. Tested script, install steps and removal.
+- [Format files after each edit with Prettier](https://leftoffai.com/hooks/format-on-edit-prettier/): PostToolUse hook. A Claude Code PostToolUse hook that runs your project's Prettier on each file Claude edits or writes. Never downloads it. Tested script, install and removal.
+- [Desktop alert when Claude Code needs you](https://leftoffai.com/hooks/desktop-notifications/): Notification hook. A Claude Code Notification hook that shows a desktop alert on Linux or macOS when Claude needs permission or has gone idle. Tested script, install and removal.
+- [Log why each session ended](https://leftoffai.com/hooks/log-session-end/): SessionEnd hook. A Claude Code SessionEnd hook that appends the time, session id and exit reason to .claude/session-log.txt. Tested script, install steps and how to remove it.
 
 ## Optional
 

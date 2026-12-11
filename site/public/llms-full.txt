@@ -293,6 +293,27 @@ https://leftoffai.com/compare/cursor-rules/
 
 Cursor rules (.cursor/rules/*.mdc, or AGENTS.md) are the right place for conventions that stay true, and Cursor loads them by rule type. Leftoff adds the current plan, decisions with reasons and recent sessions in .handoff/, updated through hooks and read by Claude Code and Codex too. Init adds one always-on rule, .cursor/rules/leftoff.mdc, and leaves your other rules alone.
 
+### Claude Code memory tools compared
+
+https://leftoffai.com/compare/memory/
+
+A side-by-side spec sheet checked December 10, 2026. Leftoff: free (MIT), optional Pro sync from $6/mo, markdown in .handoff/ in the repo, one command (npx leftoff-ai init), Claude Code, Cursor and Codex. claude-mem: free (Apache-2.0) locally, optional Cloud Sync $12/mo or $99/yr and hosted tokens from $30/mo, SQLite in ~/.claude-mem with an observer model. Basic Memory: free locally (AGPL-3.0), Cloud from $19/mo, markdown notes over MCP. Serena: free (GPL-3.0-or-later), markdown in .serena/memories/, mainly a code toolkit over MCP. Claude Code auto memory: built in, ~/.claude/projects/<project>/memory/, Claude Code only.
+
+## Claude Code hooks
+
+https://leftoffai.com/hooks/
+
+Eight Claude Code hooks to copy. Each script was tested on December 10, 2026 by piping the hook input Claude Code documents into it and checking the exit code, output and changed files; none was run in a live Claude Code session. Only the Leftoff hook is set up and tested for Cursor and Codex as well.
+
+- Save where you left off when a session ends (Stop): https://leftoffai.com/hooks/save-where-you-left-off/
+- Show the branch and recent commits at session start (SessionStart): https://leftoffai.com/hooks/git-context-on-session-start/
+- Block rm -rf (PreToolUse): https://leftoffai.com/hooks/block-rm-rf/
+- Protect .env files from edits (PreToolUse): https://leftoffai.com/hooks/protect-env-files/
+- Run tests before Claude finishes (Stop): https://leftoffai.com/hooks/run-tests-on-stop/
+- Format files after each edit with Prettier (PostToolUse): https://leftoffai.com/hooks/format-on-edit-prettier/
+- Desktop alert when Claude Code needs you (Notification): https://leftoffai.com/hooks/desktop-notifications/
+- Log why each session ended (SessionEnd): https://leftoffai.com/hooks/log-session-end/
+
 ## Newsletter
 
 The Handoff is a free weekly newsletter about AI coding agents, from Leftoff. Sign up at https://leftoffai.com/newsletter/. It is double opt-in: you confirm by email before you are subscribed, and every issue has an unsubscribe link.
