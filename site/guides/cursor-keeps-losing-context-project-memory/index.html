@@ -250,7 +250,7 @@ with the current next steps. Keep it under 40 lines. No history.</pre>
 <span class="prompt">$</span> node .handoff/leftoff.mjs status</pre>
 <p>Files stay small on purpose: 40 lines for <code>NEXT.md</code>, 100 for <code>BRIEF.md</code>, 15 decisions and 8 sessions, with older entries folded into <code>.handoff/archive/</code>, which is never loaded. Commit <code>.handoff/</code> and the rest of the team gets the same notes. Init is safe to re-run, and a file of yours without a leftoff marker is left alone.</p>
 
-<p>If you would rather the agent read and save through tools, <code>npx leftoff-ai init --mcp</code> adds a free local MCP server with six tools to Cursor's MCP config. When you switch to another tool or a fresh chat, <code>npx leftoff-ai brief</code> prints a short handoff to paste in.</p>
+<p>If you would rather the agent read and save through tools, <code>npx leftoff-ai init --mcp</code> adds a free local MCP server with six tools to Cursor's MCP config (see the <a href="/guides/mcp-memory-server/">local MCP memory server setup</a>). When you switch to another tool or a fresh chat, <code>npx leftoff-ai brief</code> prints a short handoff to paste in.</p>
 
 <h2>What it does not do</h2>
 <p>Cursor cloud agents do not run <code>sessionStart</code>. They still get the always-on rule, which tells them to read the files. Leftoff cannot force a model to write notes after a session has ended, so for a guaranteed note run <code>/leftoff</code> or <code>save</code>. And two sessions that save together each keep their plan, because every save is its own file in <code>.handoff/next/</code>. The CLI itself is free.</p>
@@ -282,7 +282,7 @@ with the current next steps. Keep it under 40 lines. No history.</pre>
   </details>
 </section>
 
-<p class="fine">Related: <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs a handoff file</a> and <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a>. If you used Cursor Memories, see <a href="/guides/cursor-memories-removed-what-to-use-instead/">what to use now that Memories is gone</a>. Cursor can also read and save the handoff over MCP: see <a href="/guides/mcp-memory-server/">using Leftoff as an MCP memory server</a>. Claude Code users: <a href="/guides/claude-code-compaction-keep-your-place/">what survives /compact</a>. Compare: <a href="/compare/claude-md/">Leftoff vs a hand-maintained CLAUDE.md</a> and <a href="/compare/claude-mem/">Leftoff vs claude-mem</a>.</p>
+<p class="fine">Related: <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs a handoff file</a> and <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a>. If you used Cursor Memories, see <a href="/guides/cursor-memories-removed-what-to-use-instead/">what to use now that Memories is gone</a>. Cursor can also read and save the handoff over MCP: see <a href="/guides/mcp-memory-server/">Leftoff's local MCP memory server</a>. Claude Code users: <a href="/guides/claude-code-compaction-keep-your-place/">what survives /compact</a>. Compare: <a href="/compare/claude-md/">Leftoff vs a hand-maintained CLAUDE.md</a> and <a href="/compare/claude-mem/">Leftoff vs claude-mem</a>.</p>
 <p class="signoff">The Leftoff team</p>
 
       <p class="fine"><a href="/guides/">All guides</a> · <a href="/">Back to Leftoff</a> · <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a></p>

@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MCP memory server for Claude Code and Cursor</title>
-    <meta name="description" content="Use Leftoff&#x27;s free, local MCP server as persistent memory for Claude Code, Cursor and Codex: setup, the six tools, and where the notes live." />
+    <title>Local MCP memory server for Claude Code and Cursor</title>
+    <meta name="description" content="Set up a local MCP memory server for Claude Code, Cursor and Codex: six free tools over markdown in your repo, with no database and no account." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/guides/mcp-memory-server/" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
@@ -15,8 +15,8 @@
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Leftoff AI" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="MCP memory server for Claude Code and Cursor" />
-    <meta property="og:description" content="Use Leftoff&#x27;s free, local MCP server as persistent memory for Claude Code, Cursor and Codex: setup, the six tools, and where the notes live." />
+    <meta property="og:title" content="Local MCP memory server for Claude Code and Cursor" />
+    <meta property="og:description" content="Set up a local MCP memory server for Claude Code, Cursor and Codex: six free tools over markdown in your repo, with no database and no account." />
     <meta property="og:url" content="https://leftoffai.com/guides/mcp-memory-server/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -24,12 +24,12 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta property="article:published_time" content="2026-12-08" />
-    <meta property="article:modified_time" content="2026-12-09" />
+    <meta property="article:modified_time" content="2026-12-12" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@LeftoffAI" />
-    <meta name="twitter:title" content="MCP memory server for Claude Code and Cursor" />
-    <meta name="twitter:description" content="Use Leftoff&#x27;s free, local MCP server as persistent memory for Claude Code, Cursor and Codex: setup, the six tools, and where the notes live." />
+    <meta name="twitter:title" content="Local MCP memory server for Claude Code and Cursor" />
+    <meta name="twitter:description" content="Set up a local MCP memory server for Claude Code, Cursor and Codex: six free tools over markdown in your repo, with no database and no account." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta name="theme-color" content="#07080b" />
@@ -73,12 +73,12 @@
     {
       "@type": "Article",
       "@id": "https://leftoffai.com/guides/mcp-memory-server/#article",
-      "headline": "Use an MCP memory server for persistent project memory in AI coding agents",
-      "description": "Use Leftoff's free, local MCP server as persistent memory for Claude Code, Cursor and Codex: setup, the six tools, and where the notes live.",
+      "headline": "Local MCP memory server for Claude Code, Cursor and Codex",
+      "description": "Set up a local MCP memory server for Claude Code, Cursor and Codex: six free tools over markdown in your repo, with no database and no account.",
       "url": "https://leftoffai.com/guides/mcp-memory-server/",
       "mainEntityOfPage": "https://leftoffai.com/guides/mcp-memory-server/",
       "datePublished": "2026-12-08",
-      "dateModified": "2026-12-09",
+      "dateModified": "2026-12-12",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 1111,
@@ -110,7 +110,7 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Use an MCP memory server for persistent project memory in AI coding agents",
+          "name": "Local MCP memory server for Claude Code, Cursor and Codex",
           "item": "https://leftoffai.com/guides/mcp-memory-server/"
         }
       ]
@@ -200,17 +200,17 @@
     <main id="content" class="faq-page guide">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Leftoff</a> / <a href="/guides/">Guides</a></nav>
       <p class="eyebrow">Guide</p>
-      <h1>Use an MCP memory server for persistent project memory in AI coding agents</h1>
-      <p class="deck">An MCP memory server gives a coding agent tools to read what the last session left and save what this one learned. Leftoff's is free and local: <code>npx leftoff-ai init --mcp</code> adds a server with six tools over plain markdown files in your repo, and it works with Claude Code, Cursor and Codex.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-09">December 9, 2026</time> · 5 min read</p>
+      <h1>Local MCP memory server for Claude Code, Cursor and Codex</h1>
+      <p class="deck">A local MCP memory server gives a coding agent tools to read what the last session left and save what this one learned, on your machine. Leftoff's is free: <code>npx leftoff-ai init --mcp</code> adds a server with six tools over plain markdown files in your repo, and it works with Claude Code, Cursor and Codex.</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-12">December 12, 2026</time> · 5 min read</p>
 
-<p>Coding agents forget. A new session starts blank, and the usual fix is to paste a recap or hope a rules file covers it. An MCP memory server gives the agent a better route: it can read what the last session left and write what this one learned, as tool calls, without you in the middle.</p>
-<p>Leftoff AI ships a small MCP server for exactly this. It reads and writes a few markdown files in your repo. There is no database, no background service and no account. This guide covers how to turn it on, what its six tools do, and where it stops.</p>
+<p>To give Claude Code, Cursor or Codex a local MCP memory server, run <code>npx leftoff-ai init --mcp</code> from the root of your repo. It adds Leftoff's free server, which runs on your machine over stdio and reads and writes plain markdown files in <code>.handoff/</code>, with no database, no background service and no account.</p>
+<p>Coding agents forget. A new session starts blank, and the usual fix is to paste a recap or hope a rules file covers it. A memory server gives the agent a better route: it can read what the last session left and write what this one learned, as tool calls, without you in the middle. This guide covers how to turn Leftoff's local server on, what its six tools do, and where it stops.</p>
 
-<h2>What "MCP memory" means here</h2>
+<h2>What a local MCP memory server is</h2>
 <p>The Model Context Protocol lets an agent call tools that a local program provides. A memory server is one of those programs, with tools to read and save notes. Many are built around a database or a vector index. Leftoff takes the opposite route: the memory is plain markdown under <code>.handoff/</code>, so you can read it, edit it, review it in a pull request and commit it with the code. The server is a thin way for the agent to reach those files.</p>
 
-<h2>Turn it on</h2>
+<h2>Set up a local MCP memory server in Claude Code, Cursor and Codex</h2>
 <p>From the root of your repo:</p>
 <pre><span class="prompt">$</span> npx leftoff-ai init --mcp</pre>
 <p>If you already ran plain <code>init</code>, add the server with <code>npx leftoff-ai mcp install</code>. Plain <code>init</code> does not write any MCP client config on its own. With the server enabled, three project files are written or merged:</p>
@@ -235,7 +235,7 @@
 }</pre>
 <p>Leftoff only touches these project files. It never edits a file in your home directory, including <code>~/.codex/config.toml</code>; if you want the server in every Codex project, <code>mcp install</code> prints the block to paste there yourself. Existing entries in <code>.mcp.json</code> and <code>.cursor/mcp.json</code> are kept, and a file that is not valid JSON is skipped rather than overwritten.</p>
 
-<h2>The six tools</h2>
+<h2>The six tools in Leftoff's local MCP memory server</h2>
 <table>
   <thead>
     <tr><th>Tool</th><th>What it does</th></tr>
@@ -262,7 +262,7 @@
 }</pre>
 <p>The reply lists what changed, for example <code>updated .handoff/NEXT.md</code> and <code>saved .handoff/SESSIONS.md</code>. A decision goes in with <code>leftoff_decision</code>, for example <code>{"decision": "Use JWT", "why": "stateless", "rejected": "sessions"}</code>. The next session, in any tool that reads the same repo, starts from that.</p>
 
-<h2>Where the memory lives</h2>
+<h2>Where the memory lives: markdown files in your repo</h2>
 <p>Four files in <code>.handoff/</code>: <code>NEXT.md</code> for the current plan, <code>BRIEF.md</code> for what the project is and how to run it, <code>DECISIONS.md</code> for choices with their reasons, and <code>SESSIONS.md</code> for a short log. They are capped on purpose (40 lines for <code>NEXT.md</code>, 100 for <code>BRIEF.md</code>, 15 decisions and 8 sessions), and older entries move to <code>.handoff/archive/</code>, which is never loaded. The caps keep the agent from reading a wall of old text.</p>
 <p>Because the files are in the repo, a teammate who pulls your branch gets the same memory. That is the main reason to prefer files over a per-machine database: the context follows the code.</p>
 
@@ -272,7 +272,7 @@
 <h2>Syncing between machines</h2>
 <p>With no key, every tool stays local. If you have a Pro or Team key, are logged in and auto-sync is on, <code>leftoff_read</code> pulls first and <code>leftoff_save</code> pushes after the write, each with a 1.5 second limit. If you are offline or the sync is slow, the tool carries on with the files on disk. Sync is the paid part; see <a href="/#pro">Pro and Team</a>. The server and everything else in this guide are free.</p>
 
-<h2>What it does not do</h2>
+<h2>What this local memory server does not do</h2>
 <ul>
   <li><strong>No automatic capture.</strong> Leftoff does not record everything the agent does. The agent, or you, writes short notes. That keeps the memory readable, and it means the notes are only as good as what gets saved.</li>
   <li><strong>No semantic search.</strong> <code>leftoff_search</code> matches words and quoted phrases in the notes, the archive and the related commits. It does not use embeddings.</li>
@@ -314,7 +314,7 @@
   </details>
 </section>
 
-<p class="fine">Related: <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a>, <a href="/guides/claude-code-compaction-keep-your-place/">what happens when Claude Code compacts</a> and <a href="/guides/claude-mem-import/">moving from claude-mem to Leftoff</a>. More in the <a href="/faq/">FAQ</a>. Compare: <a href="/compare/claude-md/">Leftoff vs a hand-maintained CLAUDE.md</a> and <a href="/compare/claude-mem/">Leftoff vs claude-mem</a>.</p>
+<p class="fine">Related: <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a>, <a href="/guides/claude-code-compaction-keep-your-place/">what happens when Claude Code compacts</a> and <a href="/guides/claude-mem-import/">moving from claude-mem to Leftoff</a>. More in the <a href="/faq/">FAQ</a>. Compare: <a href="/compare/claude-md/">Leftoff vs a hand-maintained CLAUDE.md</a>, <a href="/compare/claude-mem/">Leftoff vs claude-mem</a> and <a href="/compare/memory/">Claude Code memory tools compared</a>.</p>
 <p class="signoff">The Leftoff team</p>
 
       <p class="fine"><a href="/guides/">All guides</a> · <a href="/">Back to Leftoff</a> · <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a></p>

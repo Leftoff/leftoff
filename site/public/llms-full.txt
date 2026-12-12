@@ -243,7 +243,7 @@ https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/
 
 Claude Code loads only the first 200 lines or 25KB of auto memory's MEMORY.md at session start (per the Claude Code memory docs). How to check yours, how to trim it, why must-follow rules belong in CLAUDE.md, and how Leftoff keeps capped project notes in the repo.
 
-### Use an MCP memory server for persistent project memory in AI coding agents
+### Local MCP memory server for Claude Code, Cursor and Codex
 
 https://leftoffai.com/guides/mcp-memory-server/
 
