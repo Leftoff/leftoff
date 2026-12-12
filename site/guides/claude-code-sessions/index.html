@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Claude Code sessions: resume and keep context across them</title>
+    <title>Pick up where you left off in Claude Code sessions</title>
     <meta name="description" content="Claude Code sessions explained: how to resume one with --continue or --resume, what carries over to a new session, and how to keep the plan across sessions." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/guides/claude-code-sessions/" />
@@ -15,7 +15,7 @@
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Leftoff AI" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Claude Code sessions: resume and keep context across them" />
+    <meta property="og:title" content="Pick up where you left off in Claude Code sessions" />
     <meta property="og:description" content="Claude Code sessions explained: how to resume one with --continue or --resume, what carries over to a new session, and how to keep the plan across sessions." />
     <meta property="og:url" content="https://leftoffai.com/guides/claude-code-sessions/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
@@ -28,7 +28,7 @@
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@LeftoffAI" />
-    <meta name="twitter:title" content="Claude Code sessions: resume and keep context across them" />
+    <meta name="twitter:title" content="Pick up where you left off in Claude Code sessions" />
     <meta name="twitter:description" content="Claude Code sessions explained: how to resume one with --continue or --resume, what carries over to a new session, and how to keep the plan across sessions." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
@@ -204,7 +204,7 @@
       <p class="deck">To resume a Claude Code session, run claude --continue for the most recent one in the project, or claude --resume to pick from a list. To keep context across separate sessions, resume is not enough on its own: write the current plan to a file in the repo, such as CLAUDE.md for standing facts or a handoff file for current state, so the next session reads it.</p>
       <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-10">December 10, 2026</time> · 5 min read</p>
 
-<p>A Claude Code session is one conversation. You can come back to it, but a new session starts with a fresh context window, so it only knows what is on disk: <code>CLAUDE.md</code>, Claude Code's auto memory, and anything a hook loads. This guide covers both jobs: getting back into a session, and keeping the plan when you start a new one.</p>
+<p>A Claude Code session is one conversation. You can come back to it, but a new session starts with a fresh context window, so it only knows what is on disk: <code>CLAUDE.md</code>, Claude Code's auto memory, and anything a hook loads. This guide covers both jobs: getting back into a session, and keeping the plan so you can pick up where you left off in Claude Code next time.</p>
 
 <h2>Resume a session</h2>
 <p>Claude Code saves each conversation locally. From the project directory:</p>
@@ -220,8 +220,8 @@ $ claude --resume      # pick from a list of sessions</pre>
   <li><strong>Not the conversation.</strong> What you decided, what you tried and dropped, and what is next only survive if they are written down somewhere Claude reads.</li>
 </ul>
 
-<h2>Keep the plan across sessions</h2>
-<p>Keep a small handoff file that holds only what is true right now:</p>
+<h2>Pick up where you left off in Claude Code</h2>
+<p>To pick up where you left off in Claude Code when you start a new session, keep a small handoff file that holds only what is true right now:</p>
 <pre># Next
 ## Now
 - Add refresh tokens to the auth middleware
@@ -269,7 +269,7 @@ When you finish a task or I say "hand off", replace the Now list in NEXT.md.</pr
   </details>
 </section>
 
-<p class="fine">Related: <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context between sessions</a>, <a href="/guides/claude-code-compaction-keep-your-place/">Claude Code /compact and what survives</a> and <a href="/guides/claude-md-examples/">CLAUDE.md examples</a>. To let the agent read and save the notes itself, see the <a href="/guides/mcp-memory-server/">local MCP memory server</a>. More in the <a href="/faq/">FAQ</a>.</p>
+<p class="fine">Related: <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context between sessions</a>, <a href="/guides/claude-code-compaction-keep-your-place/">Claude Code /compact and what survives</a> and <a href="/guides/claude-md-examples/">CLAUDE.md examples</a>. See how to <a href="/hooks/save-where-you-left-off/">save where you left off with a Stop hook</a>. To let the agent read and save the notes itself, see the <a href="/guides/mcp-memory-server/">local MCP memory server</a>. More in the <a href="/faq/">FAQ</a>.</p>
 <p class="signoff">The Leftoff team</p>
 
       <p class="fine"><a href="/guides/">All guides</a> · <a href="/">Back to Leftoff</a> · <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a></p>

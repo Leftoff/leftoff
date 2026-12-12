@@ -256,7 +256,7 @@ When you finish a task or I say "hand off", replace the Now list in NEXT.md.</pr
 <p>After that, the hooks do the work you were doing by hand:</p>
 <ul>
   <li><code>SessionStart</code> injects a capped copy of the memory (8,000 characters at most) at startup, resume, clear, compact and fork.</li>
-  <li><code>Stop</code> checks whether files changed but <code>.handoff</code> did not. If so, it asks Claude to update the notes once per session, then lets it stop.</li>
+  <li><code>Stop</code> checks whether files changed but <code>.handoff</code> did not. If so, it asks Claude to update the notes once per session, then lets it stop. See how to <a href="/hooks/save-where-you-left-off/">save where you left off with a Stop hook</a>.</li>
   <li>You can also save by hand, with no agent involved:</li>
 </ul>
 <pre><span class="prompt">$</span> node .handoff/leftoff.mjs save --did "Auth middleware" --next "Add refresh tokens"
