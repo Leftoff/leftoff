@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { inspectRulesSync } from './rules.js'
 
 function isInitialized(dir) {
   return fs.existsSync(path.join(dir, '.handoff', 'NEXT.md'))
@@ -9,7 +10,7 @@ function isInitialized(dir) {
 
 export const COMMANDS = [
   'init', 'mcp', 'status', 'check', 'brief', 'search', 'import', 'export',
-  'digest', 'save', 'handoff', 'tidy', 'login', 'logout', 'sync', 'team', 'doctor',
+  'digest', 'save', 'handoff', 'tidy', 'login', 'logout', 'sync', 'sync-rules', 'team', 'doctor',
 ]
 
 const HELP = {
@@ -44,6 +45,10 @@ const HELP = {
 
   npx leftoff-ai export
   npx leftoff-ai export --write`,
+  'sync-rules': `Sync shared rules from .handoff/RULES.md into CLAUDE.md, AGENTS.md, and .cursor/rules/leftoff-rules.mdc.
+
+  npx leftoff-ai sync-rules
+  npx leftoff-ai sync-rules --check   # exit non-zero if any rule file has drifted`,
   digest: `Print a weekly brief from notes already in the repo.
 
   npx leftoff-ai digest
@@ -77,7 +82,7 @@ export function commandHelp(name) {
 const FLAGS = [
   'help', 'json', 'yes', 'fix', 'mcp', 'digest', 'write', 'daily', 'did', 'title',
   'next', 'now', 'blocked', 'dont', 'files', 'decision', 'why', 'rejected', 'recovery', 'force',
-  'codex', 'windsurf',
+  'codex', 'windsurf', 'check',
 ]
 
 export function suggestCommand(input) {
@@ -288,6 +293,18 @@ export function inspectDoctor(dir, { version, nodeVersion = process.versions.nod
         title: text ? `${label} has no Leftoff server` : `${label} is not installed`,
         detail: 'Optional. Run npx leftoff-ai mcp install. Other servers in that file stay.',
       })
+    }
+
+    const rulesCheck = inspectRulesSync(project)
+    if (rulesCheck.sourceExists) {
+      if (rulesCheck.inSync) {
+        checks.push({ id: 'rules', ok: true, title: 'Rules are synced across CLAUDE.md, AGENTS.md, and .cursor/rules/leftoff-rules.mdc' })
+      } else if (rulesCheck.anySynced) {
+        const drifted = rulesCheck.results.filter((r) => r.status !== 'in-sync').map((r) => r.file).join(', ')
+        checks.push({ id: 'rules', ok: false, title: `Synced rules have drifted (${drifted})`, detail: 'Run npx leftoff-ai sync-rules' })
+      } else {
+        checks.push({ id: 'rules', ok: true, level: 'info', title: 'Rules in .handoff/RULES.md are not synced yet', detail: 'Edit .handoff/RULES.md and run npx leftoff-ai sync-rules to update CLAUDE.md, AGENTS.md, and .cursor/rules/leftoff-rules.mdc.' })
+      }
     }
 
     const digest = readText(path.join(project, '.github', 'workflows', 'leftoff-digest.yml'))

@@ -22,6 +22,7 @@ import {
 import { readSaveStdin, runMcp } from './hooks/mcp.mjs'
 import { runProCommand } from './hooks/pro.mjs'
 import { runTeamCommand } from './hooks/team.mjs'
+import { formatSyncRules, syncRules } from './hooks/rules.mjs'
 import {
   commandHelp,
   formatDoctor,
@@ -45,6 +46,7 @@ Usage
   ${LOCAL_CMD} search <query> [--json]
   ${LOCAL_CMD} import [--write]
   ${LOCAL_CMD} export [--write]
+  ${LOCAL_CMD} sync-rules [--check] [--json]
   ${LOCAL_CMD} digest [--daily]
   ${LOCAL_CMD} doctor
   ${LOCAL_CMD} save --did "what changed" --next "what is next"
@@ -121,7 +123,7 @@ function asList(value) {
 const KNOWN_FLAGS = new Set([
   'help', 'h', 'json', 'yes', 'fix', 'write', 'daily', 'did', 'title', 'next', 'now',
   'blocked', 'dont', 'files', 'decision', 'why', 'rejected', 'recovery', 'agents', 'claude',
-  'email', 'claude-mem', 'no-color', 'color', 'body', 'status', 'no-license', 'network-error', 'force',
+  'email', 'claude-mem', 'no-color', 'color', 'body', 'status', 'no-license', 'network-error', 'force', 'check',
 ])
 // Team invite flags: `team invite --expires 7d`, `team remove <member> --rotate`.
 for (const flag of ['expires', 'rotate']) KNOWN_FLAGS.add(flag)
@@ -221,6 +223,12 @@ async function main() {
         ? `Imported ${plan.count} source${plan.count === 1 ? '' : 's'}.`
         : 'Nothing changed.')
       return 0
+    }
+    if (command === 'sync-rules') {
+      const report = syncRules(root, { check: Boolean(flags.check) })
+      if (flags.json) log(JSON.stringify(report, null, 2))
+      else log(formatSyncRules(report, { fixCommand: `${INIT_CMD} sync-rules` }).trimEnd())
+      return report.inSync ? 0 : 1
     }
     if (command === 'export') {
       const targets = []

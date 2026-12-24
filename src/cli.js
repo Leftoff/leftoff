@@ -26,6 +26,7 @@ import { runTeamCommand, teamDoctorChecks } from './hook/team.js'
 import { hintsEnabled, setHints, takeHint, takeNewsletterLine } from './hook/tips.js'
 import { CODEX_GLOBAL_NOTE, WINDSURF_LEGACY_NOTE, formatMcpNotes, installMcp } from './mcp/install.js'
 import { detectCodex, detectWindsurf } from './lib/tools.js'
+import { formatSyncRules, inspectRulesSync, syncRules } from './lib/rules.js'
 import {
   commandHelp,
   detectTools,
@@ -57,6 +58,7 @@ Usage
   ${LOCAL_CMD} search <query> [--json]
   ${LOCAL_CMD} import [--write]
   ${LOCAL_CMD} export [--write]
+  ${LOCAL_CMD} sync-rules [--check] [--json]
   ${LOCAL_CMD} digest [--daily]
   ${LOCAL_CMD} doctor [--fix]
   ${LOCAL_CMD} save --did "what changed" --next "what is next"
@@ -277,7 +279,7 @@ const KNOWN_FLAGS = new Set([
   'help', 'h', 'version', 'v', 'json', 'yes', 'fix', 'mcp', 'digest', 'write', 'daily',
   'did', 'title', 'next', 'now', 'blocked', 'dont', 'files', 'decision', 'why', 'rejected',
   'recovery', 'agents', 'claude', 'email', 'claude-mem', 'no-color', 'color',
-  'body', 'status', 'no-license', 'network-error', 'force', 'codex', 'windsurf',
+  'body', 'status', 'no-license', 'network-error', 'force', 'codex', 'windsurf', 'check',
 ])
 
 function unknownFlag(flags) {
@@ -438,7 +440,10 @@ export async function main(argv = [], options = {}) {
     }
     if (command === 'doctor') {
       const color = useColor(tty, options.env || process.env)
-      if (flags.fix) initProject(cwd, {})
+      if (flags.fix) {
+        initProject(cwd, {})
+        if (inspectRulesSync(cwd).anySynced) syncRules(cwd)
+      }
       const checks = inspectDoctor(cwd, { version: pkg.version })
       checks.push(...await teamDoctorChecks(cwd, { fetchImpl: options.fetchImpl }))
       if (flags.json) log(JSON.stringify(checks, null, 2))
@@ -510,6 +515,12 @@ export async function main(argv = [], options = {}) {
         ? `Imported ${plan.count} source${plan.count === 1 ? '' : 's'}.`
         : 'Nothing changed.')
       return 0
+    }
+    if (command === 'sync-rules') {
+      const report = syncRules(cwd, { check: Boolean(flags.check) })
+      if (flags.json) log(JSON.stringify(report, null, 2))
+      else log(formatSyncRules(report, { fixCommand: `${INIT_CMD} sync-rules` }).trimEnd())
+      return report.inSync ? 0 : 1
     }
     if (command === 'export') {
       const targets = []

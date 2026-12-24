@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.7
+
+- Added `sync-rules` (`npx leftoff-ai sync-rules` and `node .handoff/leftoff.mjs sync-rules`) to keep shared project rules in one plain Markdown file (`.handoff/RULES.md`) and sync a managed block (`<!-- leftoff:rules:start -->` ... `<!-- leftoff:rules:end -->`) into `CLAUDE.md`, `AGENTS.md`, and `.cursor/rules/leftoff-rules.mdc` without overwriting custom content outside the markers.
+- `sync-rules` creates `.handoff/RULES.md` automatically if missing (seeding from existing custom rules in `CLAUDE.md` or `AGENTS.md` when present) and supports `--check` (exits non-zero with drift details and fix command for CI or pre-commit) and `--json`.
+- `init` now creates a starter `.handoff/RULES.md` when missing, and `doctor` detects rules drift (`doctor --fix` re-syncs automatically).
+
 ## 0.9.6
 
 - Fixed: `SessionStart` returned nothing for `compact`, `resume`, `clear` or `fork` when it came right after another SessionStart in the same session. The hook skips a repeat of the same event inside 5 seconds (Claude Code can fire a hook twice), but it matched on the session id alone, so a different source in that window was skipped as a duplicate. It now matches on session id and source: every source gets the same memory, and only an exact repeat is skipped. A compaction later in a session was never affected; this hit an event that arrived within 5 seconds of the one before it (Claude Code, Cursor and Codex hooks).

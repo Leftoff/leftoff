@@ -12,6 +12,7 @@ import {
 import { mergeClaudeHooks, mergeCodexHooks, mergeCursorHooks, mergeDevinHooks, mergeHashBlock, mergeJsonFile, mergeMarked, removeMarked } from '../lib/merge.js'
 import { mcpAlreadyInstalled } from '../mcp/install.js'
 import { DEFAULT_CONFIG, TEMPLATES } from '../hook/engine.js'
+import { RULES_TEMPLATE } from '../lib/rules.js'
 
 const HOOK_SOURCE = fileURLToPath(new URL('../hook/', import.meta.url))
 
@@ -95,7 +96,10 @@ function installHooks(root, actions, warnings) {
     .replaceAll("from '../lib/sync-key.js'", "from './sync-key.mjs'")
     .replace("const BUNDLED_VERSION = '0.0.0-dev'", `const BUNDLED_VERSION = '${packageVersion()}'`)
   actions.push({ file: path.join(destDir, 'mcp.mjs'), action: writeManaged(path.join(destDir, 'mcp.mjs'), mcpSrc) })
+  const rulesSrc = fs.readFileSync(path.join(HOOK_SOURCE, '..', 'lib', 'rules.js'), 'utf8')
+  actions.push({ file: path.join(destDir, 'rules.mjs'), action: writeManaged(path.join(destDir, 'rules.mjs'), rulesSrc) })
   const guideSrc = fs.readFileSync(path.join(HOOK_SOURCE, '..', 'lib', 'guide.js'), 'utf8')
+    .replaceAll("from './rules.js'", "from './rules.mjs'")
   actions.push({ file: path.join(destDir, 'guide.mjs'), action: writeManaged(path.join(destDir, 'guide.mjs'), guideSrc) })
   if (hookOwned || engineOwned) {
     actions.push({ file: hookFile, action: 'skipped' }, { file: engineFile, action: 'skipped' })
@@ -152,6 +156,7 @@ export function initProject(root, options = {}) {
     [path.join(root, '.handoff', 'DECISIONS.md'), TEMPLATES.decisions],
     [path.join(root, '.handoff', 'SESSIONS.md'), TEMPLATES.sessions],
     [path.join(root, '.handoff', 'NEXT.md'), TEMPLATES.next],
+    [path.join(root, '.handoff', 'RULES.md'), RULES_TEMPLATE],
     [path.join(root, '.handoff', 'config.json'), `${JSON.stringify(DEFAULT_CONFIG, null, 2)}\n`],
   ]
   for (const [file, contents] of memory) {
