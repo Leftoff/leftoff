@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Leftoff vs Cursor rules: what each one is for</title>
-    <meta name="description" content="Leftoff vs Cursor rules: what rules hold, when they load, and what a handoff file adds for the current plan. Compared from the Cursor rules documentation." />
+    <title>Leftoff vs Cursor / Grok Build rules: what each one is for</title>
+    <meta name="description" content="Leftoff vs Cursor (now Grok Build) rules: what .cursor/rules holds, when it loads, how sync-rules shares rules across tools, and what .handoff/ adds for the current plan." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/compare/cursor-rules/" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
     <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
     <meta name="application-name" content="Leftoff AI" />
     <meta name="author" content="The Leftoff team" />
-    <meta name="keywords" content="Leftoff vs Cursor rules, Cursor rules, .cursor/rules, Cursor memory, handoff file, leftoff-ai" />
+    <meta name="keywords" content="Leftoff vs Cursor rules, Grok Build rules, Cursor rules, .cursor/rules, Grok Build memory, Cursor memory, sync-rules, handoff file, leftoff-ai" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Leftoff AI" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Leftoff vs Cursor rules: what each one is for" />
-    <meta property="og:description" content="Leftoff vs Cursor rules: what rules hold, when they load, and what a handoff file adds for the current plan. Compared from the Cursor rules documentation." />
+    <meta property="og:title" content="Leftoff vs Cursor / Grok Build rules: what each one is for" />
+    <meta property="og:description" content="Leftoff vs Cursor (now Grok Build) rules: what .cursor/rules holds, when it loads, how sync-rules shares rules across tools, and what .handoff/ adds for the current plan." />
     <meta property="og:url" content="https://leftoffai.com/compare/cursor-rules/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -24,12 +24,12 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta property="article:published_time" content="2026-12-10" />
-    <meta property="article:modified_time" content="2026-12-10" />
+    <meta property="article:modified_time" content="2026-12-24" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@LeftoffAI" />
-    <meta name="twitter:title" content="Leftoff vs Cursor rules: what each one is for" />
-    <meta name="twitter:description" content="Leftoff vs Cursor rules: what rules hold, when they load, and what a handoff file adds for the current plan. Compared from the Cursor rules documentation." />
+    <meta name="twitter:title" content="Leftoff vs Cursor / Grok Build rules: what each one is for" />
+    <meta name="twitter:description" content="Leftoff vs Cursor (now Grok Build) rules: what .cursor/rules holds, when it loads, how sync-rules shares rules across tools, and what .handoff/ adds for the current plan." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta name="theme-color" content="#07080b" />
@@ -73,12 +73,12 @@
     {
       "@type": "Article",
       "@id": "https://leftoffai.com/compare/cursor-rules/#article",
-      "headline": "Leftoff vs Cursor rules",
-      "description": "Leftoff vs Cursor rules: what rules hold, when they load, and what a handoff file adds for the current plan. Compared from the Cursor rules documentation.",
+      "headline": "Leftoff vs Cursor / Grok Build rules",
+      "description": "Leftoff vs Cursor (now Grok Build) rules: what .cursor/rules holds, when it loads, how sync-rules shares rules across tools, and what .handoff/ adds for the current plan.",
       "url": "https://leftoffai.com/compare/cursor-rules/",
       "mainEntityOfPage": "https://leftoffai.com/compare/cursor-rules/",
       "datePublished": "2026-12-10",
-      "dateModified": "2026-12-10",
+      "dateModified": "2026-12-24",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 700,
@@ -192,11 +192,11 @@
     <main id="content" class="faq-page guide">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Leftoff</a> / <a href="/guides/">Guides</a></nav>
       <p class="eyebrow">Comparison</p>
-      <h1>Leftoff vs Cursor rules</h1>
-      <p class="deck">Cursor rules are the right place for conventions that stay true, such as how to build, test and name things, and Cursor loads them from <code>.cursor/rules</code> and <code>AGENTS.md</code>. Leftoff adds what rules are not built for, the current plan, decisions with reasons and recent sessions, kept in <code>.handoff/</code>, updated through hooks, and read by Claude Code and Codex as well.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-10">December 10, 2026</time> · 5 min read</p>
+      <h1>Leftoff vs Cursor / Grok Build rules</h1>
+      <p class="deck">Cursor (now Grok Build) rules are the right place for conventions that stay true, such as how to build, test and name things, loaded from <code>.cursor/rules</code> and <code>AGENTS.md</code>. Leftoff adds what rules are not built for: the current plan, decisions with reasons and recent sessions in <code>.handoff/</code>, plus <code>sync-rules</code> to keep shared rules in sync across <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and <code>.cursor/rules/leftoff-rules.mdc</code>.</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-24">December 24, 2026</time> · 5 min read</p>
 
-<p>This page compares Leftoff with what many Cursor users already do: write project rules. The facts about Cursor rules come from Cursor's <a href="https://cursor.com/docs/context/rules" rel="noopener">rules documentation</a>, checked on December 10, 2026. Leftoff is our product, so weigh our side accordingly.</p>
+<p>This page compares Leftoff with what many Cursor / Grok Build users already do: write project rules. The facts about Cursor rules come from Cursor's <a href="https://cursor.com/docs/context/rules" rel="noopener">rules documentation</a>, checked on December 10, 2026. Leftoff is our product, so weigh our side accordingly.</p>
 
 <h2>What Cursor rules do well</h2>
 <ul>
@@ -218,7 +218,7 @@
 <h2>Side by side</h2>
 <table>
   <thead>
-    <tr><th></th><th>Cursor rules</th><th>Leftoff</th></tr>
+    <tr><th></th><th>Cursor / Grok Build rules</th><th>Leftoff</th></tr>
   </thead>
   <tbody>
     <tr><td>Best for</td><td>Conventions and scoped guidance</td><td>Current plan, decisions with reasons, recent sessions</td></tr>
@@ -226,13 +226,14 @@
     <tr><td>Who updates it</td><td>You, by hand</td><td>The agent or you, prompted by hooks</td></tr>
     <tr><td>When it loads</td><td>By rule type: always, by file pattern, by description, or on @-mention</td><td>Session start, resume and after compaction, capped at 8,000 characters</td></tr>
     <tr><td>Reminders to update</td><td>None</td><td>One follow-up per conversation when files changed but the notes did not</td></tr>
-    <tr><td>Other tools</td><td>Cursor (and <code>AGENTS.md</code> readers)</td><td>Claude Code, Cursor and Codex hooks, plus an <code>AGENTS.md</code> section and an optional MCP server</td></tr>
+    <tr><td>Other tools</td><td>Cursor / Grok Build (and <code>AGENTS.md</code> readers)</td><td>Claude Code, Cursor / Grok Build, and Codex hooks, plus <code>sync-rules</code>, an <code>AGENTS.md</code> section, and an optional MCP server</td></tr>
     <tr><td>Cost</td><td>Included with Cursor</td><td>Free and MIT; optional paid encrypted sync</td></tr>
   </tbody>
 </table>
 
 <h2>You do not have to choose</h2>
-<p>Leftoff does not replace your rules. <code>npx leftoff-ai init</code> adds one always-on rule, <code>.cursor/rules/leftoff.mdc</code>, that tells each chat to read the <code>.handoff</code> notes first and update them when a task finishes, plus <code>.cursor/hooks.json</code> hooks and a <code>/leftoff</code> command. It leaves your other rules alone, and a file of yours without a Leftoff marker is not overwritten. Keep conventions in rules and <code>AGENTS.md</code>, and let the handoff carry the state.</p>
+<p>Leftoff does not replace your rules. <code>npx leftoff-ai init</code> adds one always-on rule, <code>.cursor/rules/leftoff.mdc</code>, that tells each chat to read the <code>.handoff</code> notes first and update them when a task finishes, plus <code>.cursor/hooks.json</code> hooks and a <code>/leftoff</code> command. It leaves your other rules alone, and a file of yours without a Leftoff marker is not overwritten.</p>
+<p>If your team uses both Cursor / Grok Build and Claude Code or Codex, <code>npx leftoff-ai sync-rules</code> (added in v0.9.7) lets you edit shared conventions once in <code>.handoff/RULES.md</code> and sync a managed block into <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and <code>.cursor/rules/leftoff-rules.mdc</code> without overwriting tool-specific rules outside the markers. Use <code>--check</code> in CI, <code>--json</code> for scripts, or <code>npx leftoff-ai doctor --fix</code> to repair drift.</p>
 
 <h2>When rules alone are enough</h2>
 <p>If you use only Cursor, work in short chats, and are happy to keep a note file and one always-on rule up to date yourself, rules are enough. Leftoff earns its place when chats run long or compact often, when you move between Cursor, Claude Code and Codex, or when a teammate needs to pick up where you stopped.</p>

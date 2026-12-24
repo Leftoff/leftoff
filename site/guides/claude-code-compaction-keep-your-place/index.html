@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta property="article:published_time" content="2026-12-04" />
-    <meta property="article:modified_time" content="2026-12-23" />
+    <meta property="article:modified_time" content="2026-12-24" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@LeftoffAI" />
@@ -78,7 +78,7 @@
       "url": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/",
       "mainEntityOfPage": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/",
       "datePublished": "2026-12-04",
-      "dateModified": "2026-12-23",
+      "dateModified": "2026-12-24",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 923,
@@ -194,7 +194,7 @@
       <p class="eyebrow">Guide</p>
       <h1>Claude Code /compact and auto-compact: what survives and how to keep your place</h1>
       <p class="deck">When Claude Code compacts, either because you ran <code>/compact</code> or because auto-compact kicked in near the context limit, the conversation is replaced by a summary while files on disk such as <code>CLAUDE.md</code> are reloaded. Anything that lived only in the chat, like the current plan or an approach you rejected, can be lost, so write it to a file first and restore it with a <code>SessionStart</code> hook that matches <code>compact</code>.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-23">December 23, 2026</time> · 5 min read</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-24">December 24, 2026</time> · 6 min read</p>
 
 <p>You are two hours into a refactor when Claude Code compacts the conversation. The next reply is a little off. It re-reads a file it already understood, or proposes something you rejected an hour ago. Compaction is working as designed, but it is lossy. Knowing exactly what comes through it lets you keep your place.</p>
 
@@ -283,7 +283,25 @@
 <pre><span class="prompt">$</span> node .handoff/leftoff.mjs status
 <span class="prompt">$</span> node .handoff/leftoff.mjs save --did "Auth middleware" --next "Add refresh tokens"</pre>
 <p>If you do not want the automatic nudge, set <code>"compactNudge": false</code> in <code>.handoff/config.json</code>. Leftoff will not overwrite that file once it exists.</p>
-<p>Cursor has compaction too. Its <code>preCompact</code> hook cannot block it, so Leftoff only tells you when the notes are stale, and you ask the agent to update <code>NEXT.md</code>.</p>
+<p>Cursor (now Grok Build) has compaction too. Its <code>preCompact</code> hook cannot block it, so Leftoff only tells you when the notes are stale, and you ask the agent to update <code>NEXT.md</code>.</p>
+
+<h2>How many tokens a handoff file actually costs</h2>
+<p>Instead of carrying a long conversation through auto-compaction, many developers save a short handoff and start clean with <code>/clear</code> or a fresh session. To show what a real Leftoff handoff weighs without guessing, we initialized a repo with <code>leftoff-ai@0.9.7</code>, ran one <code>save</code> (one completed task and three next steps) plus <code>sync-rules</code>, and measured the files on disk with <code>wc</code>. Estimated tokens use the standard <code>chars / 4</code> rule of thumb for English Markdown (not a live Claude Code API run; exact counts vary by tokenizer):</p>
+<table>
+  <thead>
+    <tr><th>Payload</th><th>Lines</th><th>Words</th><th>Bytes</th><th>Est. tokens (~chars/4)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>.handoff/NEXT.md</code></td><td>19</td><td>55</td><td>333</td><td>~84</td></tr>
+    <tr><td><code>.handoff/RULES.md</code></td><td>8</td><td>44</td><td>291</td><td>~73</td></tr>
+    <tr><td><code>NEXT.md</code> + <code>RULES.md</code></td><td>27</td><td>99</td><td>624</td><td>~156</td></tr>
+    <tr><td>All 4 <code>SessionStart</code> files (<code>NEXT</code>, <code>BRIEF</code>, <code>DECISIONS</code>, <code>SESSIONS</code>)</td><td>57</td><td>224</td><td>1,367</td><td>~342</td></tr>
+    <tr><td>Leftoff <code>SessionStart</code> hard cap (mature repo ceiling)</td><td>capped</td><td>capped</td><td>8,000 max</td><td>~2,000 max</td></tr>
+  </tbody>
+</table>
+<p>Even in a long-running repo with every file full, Leftoff's <code>SessionStart</code> hook caps injection at 8,000 characters (~2,000 tokens), keeping it under Claude Code's 10,000-character hook limit (~2,500 tokens). That is a fixed, predictable startup cost compared to letting a multi-hour transcript accumulate and auto-compact repeatedly. You can measure your own repo's exact handoff cost in two commands:</p>
+<pre><span class="prompt">$</span> wc -lcw .handoff/NEXT.md .handoff/RULES.md .handoff/BRIEF.md .handoff/DECISIONS.md .handoff/SESSIONS.md
+<span class="prompt">$</span> awk '{c+=length($0)+1} END {printf "bytes=%d est_tokens(~chars/4)=%d\n", c, int((c+3)/4)}' .handoff/NEXT.md .handoff/RULES.md</pre>
 
 <h2>What it does not do</h2>
 <p>The update is only as good as the model's summary of its own work, and Leftoff cannot write notes after a session is over. For a guaranteed note before a risky compaction, run <code>/leftoff</code> or <code>save</code> yourself. The CLI is free.</p>

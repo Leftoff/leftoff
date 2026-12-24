@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Claude Code memory: the MEMORY.md 200-line limit</title>
-    <meta name="description" content="Claude Code loads only the first 200 lines or 25KB of MEMORY.md. How to check yours, what to trim, and where must-follow rules belong." />
+    <meta name="description" content="Claude Code v2.1.354 warns when MEMORY.md passes 200 lines or 25KB and drops lines past the cap. How to check yours, trim it, and move project memory into git." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
@@ -16,7 +16,7 @@
     <meta property="og:site_name" content="Leftoff AI" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Claude Code memory: the MEMORY.md 200-line limit" />
-    <meta property="og:description" content="Claude Code loads only the first 200 lines or 25KB of MEMORY.md. How to check yours, what to trim, and where must-follow rules belong." />
+    <meta property="og:description" content="Claude Code v2.1.354 warns when MEMORY.md passes 200 lines or 25KB and drops lines past the cap. How to check yours, trim it, and move project memory into git." />
     <meta property="og:url" content="https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -24,12 +24,12 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta property="article:published_time" content="2026-12-07" />
-    <meta property="article:modified_time" content="2026-12-09" />
+    <meta property="article:modified_time" content="2026-12-24" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@LeftoffAI" />
     <meta name="twitter:title" content="Claude Code memory: the MEMORY.md 200-line limit" />
-    <meta name="twitter:description" content="Claude Code loads only the first 200 lines or 25KB of MEMORY.md. How to check yours, what to trim, and where must-follow rules belong." />
+    <meta name="twitter:description" content="Claude Code v2.1.354 warns when MEMORY.md passes 200 lines or 25KB and drops lines past the cap. How to check yours, trim it, and move project memory into git." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta name="theme-color" content="#07080b" />
@@ -78,7 +78,7 @@
       "url": "https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/",
       "mainEntityOfPage": "https://leftoffai.com/guides/claude-code-memory-md-200-line-limit/",
       "datePublished": "2026-12-07",
-      "dateModified": "2026-12-09",
+      "dateModified": "2026-12-24",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 1214,
@@ -202,9 +202,18 @@
       <p class="eyebrow">Guide</p>
       <h1>Claude Code MEMORY.md 200-line limit: what loads and what to do</h1>
       <p class="deck">Claude Code loads only the first 200 lines or 25KB of <code>MEMORY.md</code> when a session starts, so anything below that line is not in context. Keep <code>MEMORY.md</code> a short index that points at topic files, and put rules Claude must always follow in <code>CLAUDE.md</code> instead.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-09">December 9, 2026</time> · 6 min read</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-24">December 24, 2026</time> · 6 min read</p>
 
 <p>You told Claude Code something weeks ago, it said it would remember, and now it acts like it never heard. If your auto memory has grown, there is a simple reason: Claude Code only loads the start of <code>MEMORY.md</code>. Everything after the cutoff stays on disk, but it is not in the session.</p>
+
+<h2>What changed in Claude Code v2.1.348 and v2.1.354</h2>
+<p>Two December 2026 releases made the <code>MEMORY.md</code> limits much harder to ignore:</p>
+<ul>
+  <li><strong>v2.1.354 (Dec 21, 2026) added a startup and <code>/status</code> warning.</strong> When <code>MEMORY.md</code> exceeds 200 lines or 25KB and silently drops content past the cap, Claude Code now surfaces a warning at startup and in <code>/status</code> instead of failing quietly.</li>
+  <li><strong>v2.1.354 also warns on concurrent sessions.</strong> Resuming a session that is already open in another terminal or desktop window now shows a warning, because parallel sessions can race on state and notes.</li>
+  <li><strong>v2.1.354 reset <code>/autocompact</code> on Opus 5.6 and Sonnet 5.6.</strong> If you changed auto-compaction settings earlier, check <code>/status</code> or <code>/autocompact</code> so compaction does not catch you off guard mid-task.</li>
+  <li><strong>v2.1.348 softened how <code>MEMORY.md</code> is framed.</strong> Auto memory is no longer presented to Claude as strict must-follow instructions. Any rule Claude must obey every session belongs in <code>CLAUDE.md</code> (or synced from <code>.handoff/RULES.md</code>), not in auto memory.</li>
+</ul>
 
 <h2>What the limit is</h2>
 <p>Auto memory is the set of notes Claude writes for itself in <code>~/.claude/projects/&lt;project&gt;/memory/</code>. <code>MEMORY.md</code> is the index, and topic files sit beside it. The <a href="https://code.claude.com/docs/en/memory" rel="noopener">Claude Code memory docs</a> say that while auto memory is on, the first 200 lines or 25KB of <code>MEMORY.md</code>, whichever comes first, load at session start.</p>
@@ -248,9 +257,10 @@
 </table>
 <ul>
   <li><strong>Small on purpose.</strong> Older entries move to <code>.handoff/archive/</code>, which is never loaded into a session but stays searchable with <code>npx leftoff-ai search</code>.</li>
-  <li><strong>In the repo.</strong> Commit <code>.handoff/</code> and teammates, other machines, Cursor and Codex all read the same notes. Since 0.8.0, each save writes its own plan file, so two sessions saving at once do not overwrite each other.</li>
+  <li><strong>In the repo.</strong> Commit <code>.handoff/</code> and teammates, other machines, Cursor (now Grok Build), and Codex all read the same notes. Since 0.8.0, each save writes its own plan file in <code>.handoff/next/</code>, so two terminals saving at once do not overwrite each other.</li>
   <li><strong>Loaded by hooks.</strong> In Claude Code, a <code>SessionStart</code> hook loads the notes at the start of a session and again after compaction, and a stop hook nudges Claude if the code changed but the notes did not.</li>
-  <li><strong>Bring your memory with you.</strong> <code>npx leftoff-ai import</code> previews what it would copy from your Claude Code memory folder into <code>BRIEF.md</code>. It also reads a Cline <code>memory-bank/</code> folder and a claude-mem JSON export (<code>claude-mem-export.json</code>, or pass <code>--claude-mem &lt;file&gt;</code>). Add <code>--write</code> to do it, then trim it to what the project needs.</li>
+  <li><strong>Move private auto memory into git in two commands.</strong> Run <code>npx leftoff-ai init</code> to create <code>.handoff/</code>, then run <code>npx leftoff-ai import</code> to preview everything it finds in <code>~/.claude/projects/&lt;project&gt;/memory/</code> (or your custom <code>autoMemoryDirectory</code>), <code>CLAUDE.md</code> memory sections, Cline <code>memory-bank/</code>, Cursor rules, or a <code>claude-mem-export.json</code> file. Pass <code>--write</code> (<code>npx leftoff-ai import --write</code>) to copy those notes into <code>.handoff/BRIEF.md</code>, then trim what you do not want in git.</li>
+  <li><strong>Keep must-follow rules out of <code>MEMORY.md</code>.</strong> Since v2.1.348 stopped presenting <code>MEMORY.md</code> as strict instructions, keep project rules in <code>.handoff/RULES.md</code> and run <code>npx leftoff-ai sync-rules</code> to sync a managed block into <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and <code>.cursor/rules/leftoff-rules.mdc</code> without touching your custom rules.</li>
 </ul>
 <p>Leftoff does not replace auto memory, and you can keep both. A good split is personal preferences in auto memory, rules in <code>CLAUDE.md</code>, and the project's current state in <code>.handoff/</code>.</p>
 
@@ -276,7 +286,7 @@
   </details>
   <details>
     <summary>What happens to lines after 200 in MEMORY.md?</summary>
-    <p>They stay on disk but are not loaded at session start. Claude Code warns Claude when the index is near or over the limit and asks it to rewrite the index, but the cut lines are not in the session unless Claude goes and reads the file.</p>
+    <p>They stay on disk but are not loaded at session start. As of Claude Code v2.1.354, Claude Code shows a startup warning and a <code>/status</code> line when <code>MEMORY.md</code> exceeds 200 lines or 25KB and drops content past the cap, but the cut lines are still not in context unless Claude reads the file.</p>
   </details>
   <details>
     <summary>Does CLAUDE.md have the same 200-line limit?</summary>

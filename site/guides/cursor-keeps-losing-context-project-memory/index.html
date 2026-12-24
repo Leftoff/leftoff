@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>How to keep Cursor from losing your context between chats</title>
-    <meta name="description" content="Keep Cursor from losing context between chats with a handoff file in your repo, plus what .cursor/rules and AGENTS.md can hold. A free, open-source fix." />
+    <title>How to keep Cursor (Grok Build) from losing context between chats</title>
+    <meta name="description" content="Keep Cursor (now Grok Build) from losing context between chats with a handoff file in your repo, plus .cursor/rules, AGENTS.md, and sync-rules. Free and open source." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
     <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
     <meta name="application-name" content="Leftoff AI" />
     <meta name="author" content="The Leftoff team" />
-    <meta name="keywords" content="Leftoff AI, Cursor loses context, Cursor memory between chats, .cursor/rules, AGENTS.md, memory bank, Cursor project memory, handoff file, leftoff-ai" />
+    <meta name="keywords" content="Leftoff AI, Cursor loses context, Grok Build loses context, Grok Build memory, Cursor memory between chats, .cursor/rules, AGENTS.md, memory bank, Cursor project memory, handoff file, leftoff-ai" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Leftoff AI" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="How to keep Cursor from losing your context between chats" />
-    <meta property="og:description" content="Keep Cursor from losing context between chats with a handoff file in your repo, plus what .cursor/rules and AGENTS.md can hold. A free, open-source fix." />
+    <meta property="og:title" content="How to keep Cursor (Grok Build) from losing context between chats" />
+    <meta property="og:description" content="Keep Cursor (now Grok Build) from losing context between chats with a handoff file in your repo, plus .cursor/rules, AGENTS.md, and sync-rules. Free and open source." />
     <meta property="og:url" content="https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -24,12 +24,12 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta property="article:published_time" content="2026-12-04" />
-    <meta property="article:modified_time" content="2026-12-09" />
+    <meta property="article:modified_time" content="2026-12-24" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@LeftoffAI" />
-    <meta name="twitter:title" content="How to keep Cursor from losing your context between chats" />
-    <meta name="twitter:description" content="Keep Cursor from losing context between chats with a handoff file in your repo, plus what .cursor/rules and AGENTS.md can hold. A free, open-source fix." />
+    <meta name="twitter:title" content="How to keep Cursor (Grok Build) from losing context between chats" />
+    <meta name="twitter:description" content="Keep Cursor (now Grok Build) from losing context between chats with a handoff file in your repo, plus .cursor/rules, AGENTS.md, and sync-rules. Free and open source." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta name="theme-color" content="#07080b" />
@@ -73,12 +73,12 @@
     {
       "@type": "Article",
       "@id": "https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/#article",
-      "headline": "How to keep Cursor from losing your context between chats",
-      "description": "Keep Cursor from losing context between chats with a handoff file in your repo, plus what .cursor/rules and AGENTS.md can hold. A free, open-source fix.",
+      "headline": "How to keep Cursor (Grok Build) from losing context between chats",
+      "description": "Keep Cursor (now Grok Build) from losing context between chats with a handoff file in your repo, plus .cursor/rules, AGENTS.md, and sync-rules. Free and open source.",
       "url": "https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/",
       "mainEntityOfPage": "https://leftoffai.com/guides/cursor-keeps-losing-context-project-memory/",
       "datePublished": "2026-12-04",
-      "dateModified": "2026-12-12",
+      "dateModified": "2026-12-24",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 967,
@@ -192,11 +192,11 @@
     <main id="content" class="faq-page guide">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Leftoff</a> / <a href="/guides/">Guides</a></nav>
       <p class="eyebrow">Guide</p>
-      <h1>Cursor keeps losing context: how to keep project memory</h1>
-      <p class="deck">Cursor does not carry one chat into the next, so a new chat only knows what is on disk, mainly <code>.cursor/rules</code> and <code>AGENTS.md</code>. Keep fixed instructions in rules, and keep the current plan in a short handoff file in the repo that each new chat reads first.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-09">December 9, 2026</time> · 5 min read</p>
+      <h1>Cursor (now Grok Build) keeps losing context: how to keep project memory</h1>
+      <p class="deck">Cursor (now rebranded as Grok Build) does not carry one chat into the next, so a new chat only knows what is on disk, mainly <code>.cursor/rules</code> and <code>AGENTS.md</code>. Keep fixed instructions in rules, and keep the current plan in a short handoff file in the repo that each new chat reads first.</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-24">December 24, 2026</time> · 5 min read</p>
 
-<p>You tell Cursor in one chat that the billing folder is off limits until a refactor lands. In the next chat it edits the billing folder. "Cursor keeps losing context" covers two different problems, and they have different fixes: the agent forgetting things <em>between</em> chats, and the agent drifting <em>inside</em> a long one.</p>
+<p>You tell Cursor / Grok Build in one chat that the billing folder is off limits until a refactor lands. In the next chat it edits the billing folder. "Cursor keeps losing context" (and now "Grok Build keeps losing context") covers two different problems, and they have different fixes: the agent forgetting things <em>between</em> chats, and the agent drifting <em>inside</em> a long one.</p>
 
 <h2>Why it forgets</h2>
 <p>Cursor's rules documentation puts it plainly: language models do not retain memory between completions, so persistent context has to be supplied at the start of the prompt. A new chat does not read your old chats. Cursor's earlier Memories feature, which saved notes from conversations, was removed starting with version 2.1.x, according to a Cursor team member on the official forum (the 2.1 changelog does not mention it). In the editor today, what lasts from one chat to the next is what you put in rules, in an <code>AGENTS.md</code> file, or in files in the repo.</p>
@@ -250,7 +250,8 @@ with the current next steps. Keep it under 40 lines. No history.</pre>
 <span class="prompt">$</span> node .handoff/leftoff.mjs status</pre>
 <p>Files stay small on purpose: 40 lines for <code>NEXT.md</code>, 100 for <code>BRIEF.md</code>, 15 decisions and 8 sessions, with older entries folded into <code>.handoff/archive/</code>, which is never loaded. Commit <code>.handoff/</code> and the rest of the team gets the same notes. Init is safe to re-run, and a file of yours without a leftoff marker is left alone.</p>
 
-<p>If you would rather the agent read and save through tools, <code>npx leftoff-ai init --mcp</code> adds a free local MCP server with six tools to Cursor's MCP config (see the <a href="/guides/mcp-memory-server/">local MCP memory server setup</a>). When you switch to another tool or a fresh chat, <code>npx leftoff-ai brief</code> prints a short handoff to paste in.</p>
+<p>If you also use Claude Code or Codex on the same repo, <code>npx leftoff-ai sync-rules</code> keeps shared rules in <code>.handoff/RULES.md</code> and syncs them into managed blocks in <code>.cursor/rules/leftoff-rules.mdc</code>, <code>CLAUDE.md</code>, and <code>AGENTS.md</code> without overwriting your custom rules. Run <code>npx leftoff-ai sync-rules --check</code> in CI or <code>npx leftoff-ai doctor --fix</code> to catch and repair drift.</p>
+<p>If you would rather the agent read and save through tools, <code>npx leftoff-ai init --mcp</code> adds a free local MCP server with six tools to Cursor / Grok Build's MCP config (see the <a href="/guides/mcp-memory-server/">local MCP memory server setup</a>). When you switch to another tool or a fresh chat, <code>npx leftoff-ai brief</code> prints a short handoff to paste in.</p>
 
 <h2>What it does not do</h2>
 <p>Cursor cloud agents do not run <code>sessionStart</code>. They still get the always-on rule, which tells them to read the files. Leftoff cannot force a model to write notes after a session has ended, so for a guaranteed note run <code>/leftoff</code> or <code>save</code>. And two sessions that save together each keep their plan, because every save is its own file in <code>.handoff/next/</code>. The CLI itself is free.</p>

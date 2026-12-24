@@ -4,19 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Claude Code memory tools compared: claude-mem vs others</title>
-    <meta name="description" content="claude-mem vs Basic Memory, Serena, Claude Code auto memory and Leftoff: price, where data lives, setup, agents and license, from each tool&#x27;s docs." />
+    <meta name="description" content="claude-mem vs Monomem, GitHub Copilot Memory, Basic Memory, Serena, Claude Code auto memory and Leftoff: price, storage, setup, agents and license." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://leftoffai.com/compare/memory/" />
     <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
     <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
     <meta name="application-name" content="Leftoff AI" />
     <meta name="author" content="The Leftoff team" />
-    <meta name="keywords" content="Claude Code memory tools, claude-mem vs, claude-mem, Basic Memory, Serena memory, Claude Code auto memory, Leftoff AI" />
+    <meta name="keywords" content="Claude Code memory tools, claude-mem vs, claude-mem, Monomem, GitHub Copilot Memory, Basic Memory, Serena memory, Claude Code auto memory, Leftoff AI" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Leftoff AI" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Claude Code memory tools compared: claude-mem vs others" />
-    <meta property="og:description" content="claude-mem vs Basic Memory, Serena, Claude Code auto memory and Leftoff: price, where data lives, setup, agents and license, from each tool&#x27;s docs." />
+    <meta property="og:description" content="claude-mem vs Monomem, GitHub Copilot Memory, Basic Memory, Serena, Claude Code auto memory and Leftoff: price, storage, setup, agents and license." />
     <meta property="og:url" content="https://leftoffai.com/compare/memory/" />
     <meta property="og:image" content="https://leftoffai.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -24,12 +24,12 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta property="article:published_time" content="2026-12-10" />
-    <meta property="article:modified_time" content="2026-12-23" />
+    <meta property="article:modified_time" content="2026-12-24" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@LeftoffAI" />
     <meta name="twitter:title" content="Claude Code memory tools compared: claude-mem vs others" />
-    <meta name="twitter:description" content="claude-mem vs Basic Memory, Serena, Claude Code auto memory and Leftoff: price, where data lives, setup, agents and license, from each tool&#x27;s docs." />
+    <meta name="twitter:description" content="claude-mem vs Monomem, GitHub Copilot Memory, Basic Memory, Serena, Claude Code auto memory and Leftoff: price, storage, setup, agents and license." />
     <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
     <meta name="twitter:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta name="theme-color" content="#07080b" />
@@ -74,11 +74,11 @@
       "@type": "Article",
       "@id": "https://leftoffai.com/compare/memory/#article",
       "headline": "Claude Code memory tools compared",
-      "description": "claude-mem vs Basic Memory, Serena, Claude Code auto memory and Leftoff: price, where data lives, setup, agents and license, from each tool's docs.",
+      "description": "claude-mem vs Monomem, GitHub Copilot Memory, Basic Memory, Serena, Claude Code auto memory and Leftoff: price, storage, setup, agents and license.",
       "url": "https://leftoffai.com/compare/memory/",
       "mainEntityOfPage": "https://leftoffai.com/compare/memory/",
       "datePublished": "2026-12-10",
-      "dateModified": "2026-12-23",
+      "dateModified": "2026-12-24",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 1363,
@@ -250,8 +250,8 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Leftoff</a> / <a href="/guides/">Guides</a></nav>
       <p class="eyebrow">Comparison</p>
       <h1>Claude Code memory tools compared</h1>
-      <p class="deck">The main memory tools for Claude Code are claude-mem, Basic Memory, Serena, Claude Code's built-in auto memory and Leftoff, and the biggest differences are where the memory lives and who writes it. claude-mem has a model capture everything into a local database, Basic Memory and Serena keep markdown notes the agent writes through MCP, auto memory is built in and local to Claude Code, and Leftoff keeps a short plan and decisions in your repo.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-23">December 23, 2026</time> · 6 min read</p>
+      <p class="deck">The main memory tools for coding agents are claude-mem, Monomem, GitHub Copilot Memory, Basic Memory, Serena, Claude Code's built-in auto memory and Leftoff, and the biggest differences are where the memory lives, whether a background server runs, and whether it locks you into one tool. Leftoff keeps a short plan, decisions and shared rules as plain markdown in your repo.</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-24">December 24, 2026</time> · 7 min read</p>
 
 <p>This is a spec sheet: the same six facts for each tool, taken from each project's own README, docs or pricing page and checked on December 10, 2026. Leftoff is our product, so weigh our side accordingly. These tools change quickly, so check the linked sources before you decide. Looking for what to use <em>instead of</em> claude-mem, including plain files? See <a href="/guides/claude-mem-alternatives/">claude-mem alternatives</a>. For a closer look at two approaches, see <a href="/compare/claude-mem/">Leftoff vs claude-mem</a>.</p>
 <h2>Side by side</h2>
@@ -259,11 +259,13 @@
 <table class="compare-table">
   <thead><tr><th>Tool</th><th>Price</th><th>Where data lives</th><th>Setup</th><th>Agents</th><th>Open source</th><th>Last checked</th></tr></thead>
   <tbody>
-    <tr><td><a href="https://github.com/Leftoff/leftoff" rel="noopener">Leftoff</a></td><td>Free (MIT). Optional encrypted Pro sync from $6/mo; Team $10/seat/mo</td><td>Markdown in <code>.handoff/</code> inside your repo, committed with the code</td><td>One command: <code>npx leftoff-ai init</code> (needs Node.js)</td><td>Claude Code, Cursor and Codex; tools that read <code>AGENTS.md</code></td><td>Yes, MIT</td><td>Dec 10, 2026</td></tr>
+    <tr><td><a href="https://github.com/Leftoff/leftoff" rel="noopener">Leftoff</a></td><td>Free (MIT). Optional encrypted Pro sync from $6/mo; Team $10/seat/mo</td><td>Zero-daemon markdown in <code>.handoff/</code> inside your repo, committed with the code</td><td>One command: <code>npx leftoff-ai init</code> (needs Node.js)</td><td>Claude Code, Cursor (now Grok Build), Codex, Windsurf / Devin Desktop, and tools that read <code>AGENTS.md</code></td><td>Yes, MIT</td><td>Dec 24, 2026</td></tr>
     <tr><td><a href="https://github.com/thedotmack/claude-mem" rel="noopener">claude-mem</a></td><td>Free (Apache-2.0) on your machine. Optional Cloud Sync $12/mo or $99/yr (30-day trial on monthly); hosted tokens from $30/mo</td><td>SQLite database in <code>~/.claude-mem</code> with keyword and vector search; Cloud Sync is opt-in</td><td><code>npx claude-mem install</code>, then choose a model provider in the browser</td><td>Claude Code, Codex, Cursor, OpenCode and 11 more, per its README</td><td>Yes, Apache-2.0</td><td>Dec 10, 2026</td></tr>
     <tr><td><a href="https://github.com/basicmachines-co/basic-memory" rel="noopener">Basic Memory</a></td><td>Free locally (AGPL-3.0). Cloud from $19/mo per workspace (7-day trial)</td><td>Markdown files on your disk; on their cloud if you choose Cloud</td><td>Local about 2 minutes, needs Python via uv; Cloud about 30 seconds (their figures)</td><td>Any MCP client, including Claude Code, Codex and Cursor</td><td>Yes, AGPL-3.0</td><td>Dec 10, 2026</td></tr>
     <tr><td><a href="https://github.com/oraios/serena" rel="noopener">Serena</a></td><td>Free. Optional paid JetBrains plugin</td><td>Markdown in <code>.serena/memories/</code> in the project; global memories in <code>~/.serena/memories/global/</code></td><td>Not stated in its docs. Install uv, then <code>uv tool install serena-agent</code>, then connect your MCP client</td><td>Claude Code, Codex, Cursor and other MCP clients</td><td>Yes, GPL-3.0-or-later (its SolidLSP part is MIT)</td><td>Dec 10, 2026</td></tr>
     <tr><td><a href="https://code.claude.com/docs/en/memory" rel="noopener">Claude Code auto memory</a></td><td>Included with Claude Code</td><td><code>~/.claude/projects/&lt;project&gt;/memory/</code> on your machine</td><td>None. On by default in local sessions</td><td>Claude Code only</td><td>No, built into Claude Code</td><td>Dec 10, 2026</td></tr>
+    <tr><td><a href="https://github.com/calasdan-sketch/onememory" rel="noopener">Monomem 1.11</a></td><td>Free (MIT). Optional paid team setup and support</td><td>Local SQLite file (<code>node:sqlite</code> + FTS5), served over MCP stdio or local HTTP/REST on <code>127.0.0.1</code></td><td><code>npx monomem setup</code> (needs Node.js 22.16+ or Windows zip)</td><td>Claude Code, Cursor / Grok Build, Codex, Gemini CLI, Claude Desktop and other MCP clients</td><td>Yes, MIT</td><td>Dec 24, 2026</td></tr>
+    <tr><td><a href="https://github.blog/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/" rel="noopener">GitHub Copilot Memory</a></td><td>Included with GitHub Copilot plans</td><td>GitHub-hosted per-repository memory store (vendor-locked to GitHub/Copilot)</td><td>Opt-in toggle in GitHub Copilot settings (off by default)</td><td>GitHub Copilot only (coding agent, CLI, code review)</td><td>No, built into GitHub Copilot</td><td>Dec 24, 2026</td></tr>
   </tbody>
 </table>
 </div>
@@ -275,6 +277,8 @@
   <li><strong>Basic Memory.</strong> An MCP server over a folder of markdown notes that you and the AI both read and write, with links between notes and semantic search. Cloud sync is optional.</li>
   <li><strong>Serena.</strong> Mainly a code navigation and editing toolkit served over MCP. Its memories are plain markdown files the agent is told about at the start and reads when a file name looks relevant. Serena's docs say you should tell the agent when to update them.</li>
   <li><strong>Claude Code auto memory.</strong> Claude writes its own notes as it works, in a per-project folder in your home directory. The first 200 lines or 25KB of <code>MEMORY.md</code> load at the start of each session.</li>
+  <li><strong>Monomem 1.11.</strong> A local SQLite memory store with FTS5 keyword search, provenance tracking, and write guardrails, exposed through an MCP server (stdio or local HTTP on <code>127.0.0.1:8791/mcp</code>) and a local REST dashboard on <code>127.0.0.1:8790</code>. Unlike Leftoff's git-tracked markdown files, notes live in a local database rather than inside your repository history.</li>
+  <li><strong>GitHub Copilot Memory.</strong> An opt-in, GitHub-hosted memory system that lets Copilot's coding agent, CLI, and code review share repository conventions across GitHub workflows. It is managed for you inside GitHub, but it is locked to Copilot and cannot be read by Claude Code, Cursor / Grok Build, or Codex.</li>
 </ul>
 <h2>Pick this if…</h2>
 <ul class="pick-grid">
@@ -282,7 +286,9 @@
   <li class="pick-card"><h3>claude-mem <span class="hook-tag">may suit you better</span></h3><p>You want a deep, searchable history of everything the agent did, captured automatically by an observer model, and you are fine with a local worker process. For recalling past work, it does more than Leftoff.</p></li>
   <li class="pick-card"><h3>Basic Memory <span class="hook-tag">may suit you better</span></h3><p>You want a personal knowledge base of linked markdown notes with semantic search, used from any MCP client, including chat apps outside coding, with an optional hosted cloud.</p></li>
   <li class="pick-card"><h3>Serena</h3><p>You mainly want Serena's code navigation and editing tools for your agent. Its simple markdown memories come with them and live in the project.</p></li>
-  <li class="pick-card"><h3>Claude Code auto memory</h3><p>You only use Claude Code and want it to remember your corrections and preferences with no setup. It stays on your machine and does not reach Cursor, Codex or teammates.</p></li>
+  <li class="pick-card"><h3>Claude Code auto memory</h3><p>You only use Claude Code and want it to remember your corrections and preferences with no setup. It stays on your machine and does not reach Cursor / Grok Build, Codex or teammates.</p></li>
+  <li class="pick-card"><h3>Monomem 1.11</h3><p>You want a local SQLite server with a browser dashboard, provenance per writer, and MCP access across desktop and coding apps (including Gemini CLI and Claude Desktop), and you do not need the notes committed as markdown in git.</p></li>
+  <li class="pick-card"><h3>GitHub Copilot Memory</h3><p>Your team works entirely inside GitHub Copilot (coding agent, CLI, and code review) and wants hosted cross-agent memory with no local files to maintain, and you do not need to share that memory with non-Copilot agents.</p></li>
 </ul>
 <section class="nl-block" aria-labelledby="nl-cta-compare-memory-mid">
   <p class="eyebrow">The Handoff · by Leftoff</p>
@@ -337,7 +343,7 @@
   </details>
   <details>
     <summary>How is this page different from the claude-mem alternatives guide?</summary>
-    <p>This page is a side-by-side spec sheet of five tools: price, where data lives, setup, supported agents and license. The claude-mem alternatives guide covers what to use instead of claude-mem, including plain files like CLAUDE.md, AGENTS.md and a handoff file.</p>
+    <p>This page is a side-by-side spec sheet of seven tools: price, where data lives, setup, supported agents and license. The claude-mem alternatives guide covers what to use instead of claude-mem, including plain files like CLAUDE.md, AGENTS.md and a handoff file.</p>
   </details>
 </section>
 <h2>Sources</h2>
@@ -351,6 +357,8 @@
   <li><a href="https://oraios.github.io/serena/02-usage/045_memories.html" rel="noopener">Serena memories docs</a></li>
   <li><a href="https://github.com/oraios/serena" rel="noopener">Serena README</a></li>
   <li><a href="https://code.claude.com/docs/en/memory" rel="noopener">Claude Code memory docs</a></li>
+  <li><a href="https://github.com/calasdan-sketch/onememory" rel="noopener">Monomem README</a> (checked December 24, 2026)</li>
+  <li><a href="https://github.blog/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/" rel="noopener">GitHub Copilot Memory engineering blog</a> (checked December 24, 2026)</li>
 </ul>
 <section class="nl-block" aria-labelledby="nl-cta-compare-memory-end">
   <p class="eyebrow">The Handoff · by Leftoff</p>

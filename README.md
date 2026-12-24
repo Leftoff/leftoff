@@ -1,6 +1,6 @@
 # leftoff
 
-**Shared project memory in the repo — where we left off, for the whole team.** Works with Claude Code, Cursor, Codex, Windsurf (now Devin Desktop), and any agent tool that reads `AGENTS.md`.
+**Shared project memory in the repo: where we left off, for the whole team.** Works with Claude Code, Cursor (now Grok Build), Codex, Windsurf (now Devin Desktop), and any agent tool that reads `AGENTS.md`.
 
 [Website](https://leftoffai.com) · [GitHub](https://github.com/Leftoff/leftoff) · [npm](https://www.npmjs.com/package/leftoff-ai) · [FAQ](https://leftoffai.com/faq) · MIT licensed
 
@@ -10,7 +10,7 @@
 npx leftoff-ai init
 ```
 
-Leftoff is shared project memory that lives in the repo. You commit the handoff with the code, so the whole team has the same notes. The same files work in Claude Code, Cursor, Codex, and other tools that read `AGENTS.md`. It is a clear record of where you left off.
+Leftoff is shared project memory that lives in the repo. You commit the handoff with the code, so the whole team has the same notes. The same files work in Claude Code, Cursor / Grok Build, Codex, and other tools that read `AGENTS.md`. It is a clear record of where you left off.
 
 Claude Code's auto memory is private to your machine and to Claude. Leftoff's handoff lives in the repo, is shared through git, and works across tools. They can be used together.
 
@@ -77,6 +77,7 @@ Open the repo in Claude Code, Cursor, or another agent. It should know the next 
   DECISIONS.md        choices already made
   SESSIONS.md         the last few sessions
   NEXT.md             start here next time
+  RULES.md            shared rules synced to CLAUDE.md, AGENTS.md, and Cursor rules
   config.json         caps and nudge switches
   leftoff.mjs         offline status, save, and tidy
   hooks/              node scripts the agents run
@@ -121,7 +122,7 @@ The hook scripts are `.mjs` files under `.handoff/hooks`, so they run with `node
 
 Cursor can also load `.claude/settings.json` when third-party config import is on. The hooks claim a per-session lock, so a double fire does not inject the memory twice or nag twice.
 
-## How Cursor picks it up
+## How Cursor (now Grok Build) picks it up
 
 `.cursor/rules/leftoff.mdc` is `alwaysApply: true`, so every chat is told to read the four memory files before exploring the repo, and to update them when a task finishes or you say to hand off.
 
@@ -246,6 +247,7 @@ node .handoff/leftoff.mjs status [--json]
 node .handoff/leftoff.mjs check [--json]
 node .handoff/leftoff.mjs brief [--json]
 node .handoff/leftoff.mjs search <query>
+node .handoff/leftoff.mjs sync-rules [--check] [--json]
 node .handoff/leftoff.mjs import
 node .handoff/leftoff.mjs export
 node .handoff/leftoff.mjs digest
@@ -261,6 +263,8 @@ node .handoff/leftoff.mjs tidy                            # rotate logs past the
 `search` looks through `.handoff`, the archive, and commit subjects that touched `.handoff`. Every word has to appear. A quoted query is one phrase. `--json` prints the hits. There is no index.
 
 `import` reads memory that is already on this machine: a Memory heading in `CLAUDE.md`, Claude Code auto memory under `~/.claude/projects/<path>/memory/` (or `autoMemoryDirectory` in `.claude/settings.json`), a Cline `memory-bank/` folder, Cursor rules in `.cursor/rules` and `.cursorrules`, and a claude-mem JSON export named `claude-mem-export.json` or passed with `--claude-mem`. It prints a dry run unless you pass `--write`. Running it again replaces the same marked block. Nothing is cut off: long notes and every claude-mem row are brought in, split into parts of at most 4,000 characters, and `import` prints a warning if a file cannot be read, rows had no text, or the result is very large.
+
+`sync-rules` keeps shared project rules in one plain Markdown file (`.handoff/RULES.md`) and syncs a managed block (`<!-- leftoff:rules:start -->` ... `<!-- leftoff:rules:end -->`) into `CLAUDE.md`, `AGENTS.md`, and `.cursor/rules/leftoff-rules.mdc` without overwriting custom rules outside the markers. Pass `--check` in CI (exits non-zero on drift), `--json` for machine-readable output, or run `npx leftoff-ai doctor --fix` to repair drift automatically.
 
 `export` prints a short notes block for `AGENTS.md` and `CLAUDE.md`. It writes only with `--write`, and only inside `<!-- leftoff:notes -->` markers, so text outside that block stays put. A second write with the same notes changes nothing.
 
