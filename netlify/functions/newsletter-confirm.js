@@ -180,7 +180,11 @@ export async function handleConfirm(req, {
       }
     }
 
-    if (store) await writeJson(store, `confirmed/${eKey}`, { at: now })
+    if (store) {
+      const recorded = await readJson(store, `source/${eKey}`)
+      const source = typeof recorded?.source === 'string' ? recorded.source : 'direct'
+      await writeJson(store, `confirmed/${eKey}`, { at: now, source })
+    }
 
     if (wantsJson(req)) return json({ ok: true, outcome: 'confirmed' })
     return redirect(`${cfg.siteUrl}/newsletter/confirmed/`)

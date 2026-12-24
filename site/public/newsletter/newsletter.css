@@ -63,3 +63,7 @@ button[type="submit"]:hover { filter: brightness(1.05); }
 .nl-footer { border-top: 1px solid var(--line); padding: 1.5rem 1.25rem; color: var(--muted); font-size: 0.9rem; text-align: center; }
 .nl-footer ul { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
 .nl-footer a { color: var(--muted); }
+
+/* Compaction survival kit on /newsletter/confirmed/. */
+.nl-kit { margin-top: 2.5rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.nl-kit pre { background: var(--bg-raise); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; overflow-x: auto; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; line-height: 1.5; white-space: pre; }

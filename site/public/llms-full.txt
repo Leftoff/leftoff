@@ -313,6 +313,7 @@ Eight Claude Code hooks to copy. Each script was tested on December 10, 2026 by 
 - Format files after each edit with Prettier (PostToolUse): https://leftoffai.com/hooks/format-on-edit-prettier/
 - Desktop alert when Claude Code needs you (Notification): https://leftoffai.com/hooks/desktop-notifications/
 - Log why each session ended (SessionEnd): https://leftoffai.com/hooks/log-session-end/
+- Claude Code Stop hooks: how they work, with examples (explainer): https://leftoffai.com/hooks/claude-code-stop-hooks/
 
 ## Newsletter
 

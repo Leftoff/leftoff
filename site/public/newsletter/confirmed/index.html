@@ -38,6 +38,45 @@
       <h1>You're subscribed.</h1>
       <p class="nl-deck">Thanks for confirming. The next issue of The Handoff will arrive in your inbox: what changed in Claude Code, Cursor, Codex and similar tools, one workflow, and one hands-on tip.</p>
       <p>Every issue has an unsubscribe link. You can also email <a href="mailto:support@leftoffai.com">support@leftoffai.com</a>.</p>
+      <section class="nl-kit" aria-labelledby="kit-heading">
+        <h2 id="kit-heading">Your compaction survival kit</h2>
+        <p>Two hooks bracket compaction. PreCompact runs just before, and its plain-text output becomes instructions for the summary. SessionStart with the compact matcher runs right after and adds its output to the new context.</p>
+        <p><strong>1. Create a short NEXT.md in your repo root:</strong></p>
+        <pre># NEXT
+- Open task: finish refresh-token rotation
+- Decision: sessions stay in Redis (simpler ops)
+- Ruled out: storing sessions in Postgres</pre>
+        <p><strong>2. Add both hooks to .claude/settings.json:</strong></p>
+        <pre>{
+  "hooks": {
+    "PreCompact": [
+      {"hooks": [
+        {"type": "command",
+         "command": "echo 'Keep the open task and decisions'"}
+      ]}
+    ],
+    "SessionStart": [
+      {"matcher": "compact",
+       "hooks": [
+        {"type": "command",
+         "command": "cat NEXT.md 2&gt;/dev/null || true"}
+      ]}
+    ]
+  }
+}</pre>
+        <p><strong>3. Checklist: what survives compaction</strong></p>
+        <ul>
+          <li>Comes back: project-root CLAUDE.md, auto memory, and up to five recently read or edited files.</li>
+          <li>Comes back: output of SessionStart hooks matching compact.</li>
+          <li>At risk: instructions you gave only in conversation, and context that hooks added earlier.</li>
+          <li>Before a long task grows, write the plan and decisions, with reasons, to NEXT.md.</li>
+          <li>When you choose the moment, run /compact with a focus line that names the task.</li>
+          <li>Keep must-keep rules in the root CLAUDE.md, not in rules with paths: frontmatter.</li>
+          <li>After compaction, ask Claude to read NEXT.md and say what it understood before continuing.</li>
+          <li>Keep NEXT.md current. Stale notes restore stale context.</li>
+        </ul>
+        <p class="nl-small">Tested: the JSON parses, and both hook commands run in a shell and print what they should. Not tested inside a live Claude Code session. Hook behavior is from the <a href="https://code.claude.com/docs/en/hooks">Claude Code hooks docs</a>.</p>
+      </section>
       <p>While you wait: <a href="/">Leftoff</a> keeps a shared project memory in your repo for Claude Code, Cursor and other agent tools. It's free and MIT licensed: <code>npx leftoff-ai init</code>.</p>
     </main>
     <footer class="nl-footer"><p>The Handoff, by Leftoff.</p></footer>

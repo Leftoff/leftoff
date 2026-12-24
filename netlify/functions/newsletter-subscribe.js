@@ -36,6 +36,11 @@ export const config = { path: '/api/newsletter/subscribe' }
 
 const HONEYPOT_FIELD = 'bot-field'
 
+export function normalizeSource(value) {
+  const v = typeof value === 'string' ? value.trim().toLowerCase() : ''
+  return /^[a-z0-9-]{1,40}$/.test(v) ? v : 'direct'
+}
+
 function reply(req, cfg, outcome, status = 200) {
   if (wantsJson(req)) return json({ ok: outcome === 'check-email', outcome }, status)
   if (outcome === 'check-email') return redirect(`${cfg.siteUrl}/newsletter/check-email/`)
@@ -77,6 +82,10 @@ export async function handleSubscribe(req, {
 
   const consent = (form.consent || '').toLowerCase()
   if (!['yes', 'on', 'true', '1'].includes(consent)) return reply(req, cfg, 'consent', 400)
+
+  // Which page the signup came from (hidden field on the inline guide forms).
+  // Only a short slug is kept; anything else counts as a direct signup.
+  const source = normalizeSource(form.source)
 
   const missing = missingConfig(cfg)
   if (missing.length) {
@@ -141,6 +150,13 @@ export async function handleSubscribe(req, {
     }
 
     await recordEmailSent(store, eKey, { now })
+    if (store) {
+      try {
+        await store.setJSON(`source/${eKey}`, { source, at: now })
+      } catch {
+        // Tracking only. A failed write never blocks the signup.
+      }
+    }
     await recordBudgetUse(store, { now })
     return reply(req, cfg, 'check-email')
   } catch (error) {

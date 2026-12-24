@@ -64,6 +64,7 @@ Run `npx leftoff-ai init` in the root of your repo, or `npm i -g leftoff-ai` and
 - [Format files after each edit with Prettier](https://leftoffai.com/hooks/format-on-edit-prettier/): PostToolUse hook. A Claude Code PostToolUse hook that runs your project's Prettier on each file Claude edits or writes. Never downloads it. Tested script, install and removal.
 - [Desktop alert when Claude Code needs you](https://leftoffai.com/hooks/desktop-notifications/): Notification hook. A Claude Code Notification hook that shows a desktop alert on Linux or macOS when Claude needs permission or has gone idle. Tested script, install and removal.
 - [Log why each session ended](https://leftoffai.com/hooks/log-session-end/): SessionEnd hook. A Claude Code SessionEnd hook that appends the time, session id and exit reason to .claude/session-log.txt. Tested script, install steps and how to remove it.
+- [Claude Code Stop hooks: how they work, with examples](https://leftoffai.com/hooks/claude-code-stop-hooks/): Explainer. When Stop hooks run, how they keep Claude working, stop_hook_active and loops, and tested examples.
 
 ## Optional
 

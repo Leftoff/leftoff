@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Claude Code Stop hooks: how they work, with examples</title>
+    <meta name="description" content="How Claude Code Stop hooks work: when they run, how they keep Claude working with decision block or exit 2, stop_hook_active and loops, plus tested examples for to-dos, tests and saving your place." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://leftoffai.com/hooks/claude-code-stop-hooks/" />
+    <link rel="sitemap" type="application/xml" href="https://leftoffai.com/sitemap.xml" />
+    <link rel="alternate" type="text/plain" href="https://leftoffai.com/llms.txt" title="LLM-readable description of Leftoff" />
+    <meta name="application-name" content="Leftoff AI" />
+    <meta name="author" content="The Leftoff team" />
+    <meta name="keywords" content="Claude Code Stop hook, Claude Code Stop hooks, stop_hook_active, Claude Code hooks, .claude/settings.json, leftoff-ai" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Leftoff AI" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Claude Code Stop hooks: how they work, with examples" />
+    <meta property="og:description" content="How Claude Code Stop hooks work: when they run, how they keep Claude working with decision block or exit 2, stop_hook_active and loops, plus tested examples for to-dos, tests and saving your place." />
+    <meta property="og:url" content="https://leftoffai.com/hooks/claude-code-stop-hooks/" />
+    <meta property="og:image" content="https://leftoffai.com/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
+    <meta property="article:published_time" content="2026-12-23" />
+    <meta property="article:modified_time" content="2026-12-23" />
+    <meta property="article:author" content="The Leftoff team" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@LeftoffAI" />
+    <meta name="twitter:title" content="Claude Code Stop hooks: how they work, with examples" />
+    <meta name="twitter:description" content="How Claude Code Stop hooks work: when they run, how they keep Claude working with decision block or exit 2, stop_hook_active and loops, plus tested examples for to-dos, tests and saving your place." />
+    <meta name="twitter:image" content="https://leftoffai.com/og.jpg" />
+    <meta name="twitter:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
+    <meta name="theme-color" content="#07080b" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="../../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://leftoffai.com/#org",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
+      "url": "https://leftoffai.com/",
+      "logo": "https://leftoffai.com/icon-512.png",
+      "sameAs": [
+        "https://x.com/LeftoffAI",
+        "https://www.tiktok.com/@leftoffai",
+        "https://github.com/Leftoff/leftoff",
+        "https://www.npmjs.com/package/leftoff-ai"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://leftoffai.com/#website",
+      "url": "https://leftoffai.com/",
+      "name": "Leftoff AI",
+      "alternateName": "Leftoff",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://leftoffai.com/#org"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://leftoffai.com/hooks/claude-code-stop-hooks/#article",
+      "headline": "Claude Code Stop hooks: how they work, with examples",
+      "description": "How Claude Code Stop hooks work: when they run, how they keep Claude working with decision block or exit 2, stop_hook_active and loops, plus tested examples for to-dos, tests and saving your place.",
+      "url": "https://leftoffai.com/hooks/claude-code-stop-hooks/",
+      "mainEntityOfPage": "https://leftoffai.com/hooks/claude-code-stop-hooks/",
+      "datePublished": "2026-12-23",
+      "dateModified": "2026-12-23",
+      "inLanguage": "en",
+      "image": "https://leftoffai.com/og.jpg",
+      "author": {
+        "@id": "https://leftoffai.com/#org"
+      },
+      "publisher": {
+        "@id": "https://leftoffai.com/#org"
+      },
+      "isPartOf": {
+        "@id": "https://leftoffai.com/#website"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Leftoff AI",
+          "item": "https://leftoffai.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Claude Code hooks",
+          "item": "https://leftoffai.com/hooks/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Claude Code Stop hooks",
+          "item": "https://leftoffai.com/hooks/claude-code-stop-hooks/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://leftoffai.com/hooks/claude-code-stop-hooks/#faq",
+      "url": "https://leftoffai.com/hooks/claude-code-stop-hooks/",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a Stop hook in Claude Code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A command Claude Code runs when Claude finishes responding. It can let Claude stop, or keep Claude working by returning \"decision\": \"block\" or exiting with code 2."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is stop_hook_active?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A field in the Stop hook input. It is true when Claude is already continuing because a Stop hook blocked. A Stop hook that blocks should check it and exit 0 when it is true, so Claude can stop."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I stop a Stop hook from looping?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Check stop_hook_active at the top of the script, or only block once per session. Claude Code also ends the turn after eight Stop hook continuations in a row."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between Stop and SessionEnd?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Stop runs at the end of every turn. SessionEnd runs when the session ends, and it cannot block."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are good Claude Code hooks to start with?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A Stop hook that runs your tests, a PostToolUse hook that formats edited files, and a Stop hook that saves where you left off. The hooks library has tested scripts for each."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <link rel="stylesheet" href="/nav-menu.css">
+    <script src="/nav-menu.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="nav">
+      <a class="wordmark" href="/">
+        <svg class="logo-mark" viewBox="-4 -4 216 298" width="21" height="29" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="leftoffNavGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#BCFB05"/>
+              <stop offset="1" stop-color="#00B4FB"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#leftoffNavGrad)" d="M 17.5,0 H 190.5 A 17.5 17.5 0 0 1 208,17.5 V 279.5 A 10.5 10.5 0 0 1 190.6441,287.4528 L 111.1823,218.9513 A 11 11 0 0 0 96.8177,218.9513 L 17.3559,287.4528 A 10.5 10.5 0 0 1 0,279.5 V 17.5 A 17.5 17.5 0 0 1 17.5,0 Z"/>
+        </svg>
+        leftoff
+      </a>
+      <nav>
+        <a href="/install/">Install</a>
+        <a href="/guides/">Guides</a>
+        <div class="nav-drop" data-nav-drop>
+          <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-resources-menu" aria-current="true">Resources <span class="nav-drop-caret" aria-hidden="true"></span></button>
+          <ul class="nav-drop-menu" id="nav-resources-menu" hidden>
+            <li><a href="/hooks/">Hooks library</a></li>
+            <li><a href="/guides/">All guides</a></li>
+            <li class="nav-drop-group" aria-hidden="true">Compare</li>
+            <li class="nav-drop-sub"><a href="/compare/memory/">Claude Code memory tools</a></li>
+            <li class="nav-drop-sub"><a href="/compare/claude-md/">Leftoff vs CLAUDE.md</a></li>
+            <li class="nav-drop-sub"><a href="/compare/claude-mem/">Leftoff vs claude-mem</a></li>
+            <li class="nav-drop-sub"><a href="/compare/cursor-rules/">Leftoff vs Cursor rules</a></li>
+            <li><a href="/newsletter/">Newsletter: The Handoff</a></li>
+          </ul>
+        </div>
+        <a href="/#pro">Pricing</a>
+        <a href="/faq/">FAQ</a>
+        <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
+      </nav>
+    </header>
+
+        <main id="content" class="faq-page guide hook-page">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Leftoff</a> / <a href="/hooks/">Claude Code hooks</a></nav>
+      <p class="eyebrow">Stop hook</p>
+      <h1>Claude Code Stop hooks: how they work, with examples</h1>
+      <p class="deck">A Claude Code Stop hook runs every time Claude finishes responding to you, and it can keep Claude working by returning <code>"decision": "block"</code> with a reason, or by exiting with code 2 and writing the reason to stderr. People use Stop hooks to run the tests before a turn ends, or to save where the session left off. The one thing every Stop hook that blocks has to handle is <code>stop_hook_active</code>, so it does not keep Claude going forever.</p>
+      <p class="hook-tags"><span class="hook-tag hook-event">Stop</span><span class="hook-tag">Claude Code</span><span class="hook-tag hook-tested" title="Tested December 21, 2026">Tested</span></p>
+      <p class="byline">By The Leftoff team · Tested <time datetime="2026-12-21">December 21, 2026</time></p>
+
+<h2>What a Stop hook does</h2>
+<ul>
+  <li>It runs when Claude finishes a turn, not when the session ends. For the end of a session there is a separate <code>SessionEnd</code> event.</li>
+  <li>It gets JSON on stdin. Besides the common fields, a Stop hook receives <code>stop_hook_active</code>, which is <code>true</code> when Claude is already continuing because of a Stop hook, and <code>last_assistant_message</code>, the text of Claude's final reply.</li>
+  <li>It can let Claude stop by exiting 0 and printing nothing.</li>
+  <li>It can keep Claude working in two ways: print <code>{"decision": "block", "reason": "..."}</code>, or exit 2 with the reason on stderr. Both send the reason to Claude as the explanation.</li>
+  <li>It can also return <code>hookSpecificOutput.additionalContext</code> to hand Claude one more instruction. Claude keeps working and receives that text.</li>
+</ul>
+<p>If the turn ends because of an API error, Claude Code runs <code>StopFailure</code> instead, and ignores that hook's output.</p>
+
+<h2>Where Stop hooks go</h2>
+<p>In a settings file under <code>"hooks"</code>: <code>.claude/settings.json</code> for a project you share, <code>.claude/settings.local.json</code> for yourself only, or <code>~/.claude/settings.json</code> for all your projects. Stop takes no matcher, so leave it out.</p>
+<div class="code-wrap">
+<pre id="sh-settings"><code>{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/todo-on-stop.sh",
+            "args": [],
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+<button type="button" class="code-copy" data-copy data-target="sh-settings" aria-label="Copy the settings entry">Copy</button>
+</div>
+<p>Claude Code normally picks up edits to settings files on its own. Type <code>/hooks</code> to check that the hook is listed.</p>
+
+<h2>Example: finish the to-do list before stopping</h2>
+<p>Save as <code>.claude/hooks/todo-on-stop.sh</code>:</p>
+<div class="code-wrap">
+<pre id="sh-todo"><code>#!/bin/bash
+# Stop hook: if TODO.md still has unchecked items, keep Claude working once
+# so it finishes them or says why it can't. Needs jq.
+INPUT=$(cat)
+[ "$(echo "$INPUT" | jq -r '.stop_hook_active // false')" = "true" ] &amp;&amp; exit 0
+cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
+[ -f TODO.md ] || exit 0
+OPEN=$(grep -c '^- \[ \]' TODO.md)
+[ "$OPEN" -gt 0 ] || exit 0
+echo "TODO.md still has $OPEN unchecked item(s). Finish them, or say which are blocked and why, then stop." &gt;&amp;2
+exit 2</code></pre>
+<button type="button" class="code-copy" data-copy data-target="sh-todo" aria-label="Copy the TODO script">Copy</button>
+</div>
+<p>With two unchecked items, the script exits 2 and prints this to stderr, which Claude receives as the reason to keep going:</p>
+<pre>TODO.md still has 2 unchecked item(s). Finish them, or say which are blocked and why, then stop.</pre>
+<p>Make it executable with <code>chmod +x .claude/hooks/todo-on-stop.sh</code>.</p>
+
+<h2>Example: run tests before Claude finishes</h2>
+<p>The same pattern works for tests: run the suite, and if it fails, exit 2 with the last lines of output. That script is on its own page, <a href="/hooks/run-tests-on-stop/">run tests before Claude finishes</a>.</p>
+
+<h2>Example: save where you left off</h2>
+<p>This is how Leftoff uses Stop. After <code>npx leftoff-ai init</code>, <code>.claude/settings.json</code> has a Stop hook that checks whether project files changed while the notes in <code>.handoff/</code> did not:</p>
+<div class="code-wrap">
+<pre id="sh-leftoff"><code>{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.handoff/hooks/leftoff-hook.mjs",
+              "stop"
+            ],
+            "timeout": 15,
+            "statusMessage": "Checking project memory"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+<button type="button" class="code-copy" data-copy data-target="sh-leftoff" aria-label="Copy the Leftoff Stop hook settings">Copy</button>
+</div>
+<p>When code changed and the notes did not, the hook returns this (real output from leftoff-ai 0.9.6):</p>
+<pre>{"decision":"block","reason":"Project files changed and .handoff was not updated this session. Update the memory, then stop:\n- .handoff/NEXT.md: replace Now with the current next steps\n- .handoff/SESSIONS.md: one short entry at the top if a task finished (heading starts with YYYY-MM-DD HH:mm)\n- .handoff/DECISIONS.md: only if a costly decision was made\nKeep each note to a few lines. Do not paste code. If nothing durable changed, say the memory is current and stop."}</pre>
+<p>The next Stop in the same session returns <code>{}</code>, so Claude stops normally.</p>
+<p>Stop is only one part of it. The same command also installs:</p>
+<ul>
+  <li>A SessionStart hook, matching <code>startup|resume|clear|compact|fork</code>, that loads <code>.handoff/NEXT.md</code>, <code>BRIEF.md</code>, <code>DECISIONS.md</code> and recent <code>SESSIONS.md</code> entries into the new session, and again after compaction.</li>
+  <li>A PreCompact hook, matching <code>manual|auto</code>, that asks once for the notes to be updated before the conversation is summarized, or tells the summary to keep the notes if they are already current.</li>
+</ul>
+<p>Together they mean the plan and decisions written at the end of one turn are in front of Claude at the start of the next session. More on that hook: <a href="/hooks/save-where-you-left-off/">save where you left off when a session ends</a>.</p>
+
+<h2>Gotchas</h2>
+<p><strong>Loops.</strong> If a Stop hook blocks every time, Claude keeps going. Always read the input and let Claude stop when <code>stop_hook_active</code> is <code>true</code>, as the TODO script does. There is a backstop: Claude Code overrides the block after Stop hooks have continued the turn eight times in a row, and you can raise that cap with <code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP</code>. Don't rely on it, because eight extra turns is a lot of wasted usage.</p>
+<p>Leftoff's Stop hook guards against loops a different way. It records a marker file per session in <code>.handoff/state/</code> the first time it asks, and every later Stop in that session returns <code>{}</code>.</p>
+<p><strong>Blocking on something that can't be fixed.</strong> If the condition never becomes true, for example a flaky test, <code>stop_hook_active</code> still lets the second Stop through. Write the reason so Claude can say what is blocked instead of retrying forever.</p>
+<p><strong>Slow hooks.</strong> A Stop hook runs on every turn, so a slow test suite slows every reply. Point it at a fast subset, and set a <code>timeout</code>.</p>
+<p><strong>Exit codes.</strong> Exit 1 does not block on Stop. Use exit 2, or JSON with <code>"decision": "block"</code>. If you print JSON, exit 0.</p>
+<p><strong>Printing stray text.</strong> Debug output on stdout can stop Claude Code from reading your JSON. Send messages for Claude to stderr when you exit 2.</p>
+
+<h2>How we tested it</h2>
+<ul>
+  <li>TODO script, two unchecked items: exited 2, and stderr said <code>TODO.md still has 2 unchecked item(s)</code>.</li>
+  <li>TODO script, <code>stop_hook_active: true</code>: exited 0.</li>
+  <li>TODO script, all items checked: exited 0.</li>
+  <li>TODO script, no <code>TODO.md</code>: exited 0.</li>
+  <li>Leftoff 0.9.6 Stop hook: after a SessionStart and an edit to a file, it returned <code>decision: "block"</code> with the reason above. The next Stop returned <code>{}</code>.</li>
+</ul>
+<p>We piped Stop input in the documented JSON shape into each script and checked the exit code and output. We did not run them inside a live Claude Code session. The settings entries follow the <a href="https://code.claude.com/docs/en/hooks" rel="noopener">Claude Code hooks reference</a>.</p>
+
+<h2>How to remove a Stop hook</h2>
+<ul>
+  <li>Delete the <code>"Stop"</code> entry that runs your script from the settings file.</li>
+  <li>Delete the script.</li>
+  <li>To pause every hook without deleting anything, set <code>"disableAllHooks": true</code> in your settings.</li>
+</ul>
+
+<h2>More hooks</h2>
+<ul>
+  <li><a href="/hooks/save-where-you-left-off/">Save where you left off when a session ends</a></li>
+  <li><a href="/hooks/run-tests-on-stop/">Run tests before Claude finishes</a></li>
+  <li><a href="/hooks/format-on-edit-prettier/">Format files after each edit with Prettier</a></li>
+</ul>
+<p><a href="/hooks/">See all 8 hooks</a>.</p>
+
+<section class="get-started" aria-labelledby="get-started-hook-claude-code-stop-hooks">
+  <h2 id="get-started-hook-claude-code-stop-hooks">Keep your place between sessions</h2>
+  <p>A Stop hook can make sure the notes get written. Leftoff adds the SessionStart and PreCompact hooks that load them back, in Claude Code, Cursor and Codex. Free and MIT licensed.</p>
+  <div class="install">
+    <code id="gs-hook-claude-code-stop-hooks"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init</code>
+    <button type="button" data-copy data-target="gs-hook-claude-code-stop-hooks" aria-label="Copy the init command">Copy</button>
+  </div>
+  <p>Something not wired up? <code>npx leftoff-ai doctor</code> checks the setup and prints the exact fix.</p>
+  <p>If it saves you a recap, a star helps other developers find it. <a href="https://github.com/Leftoff/leftoff" rel="noopener">Star Leftoff on GitHub</a>.</p>
+</section>
+
+<section class="faq" id="questions">
+  <h2>Common questions</h2>
+  <details>
+    <summary>What is a Stop hook in Claude Code?</summary>
+    <p>A command Claude Code runs when Claude finishes responding. It can let Claude stop, or keep Claude working by returning "decision": "block" or exiting with code 2.</p>
+  </details>
+  <details>
+    <summary>What is stop_hook_active?</summary>
+    <p>A field in the Stop hook input. It is true when Claude is already continuing because a Stop hook blocked. A Stop hook that blocks should check it and exit 0 when it is true, so Claude can stop.</p>
+  </details>
+  <details>
+    <summary>How do I stop a Stop hook from looping?</summary>
+    <p>Check stop_hook_active at the top of the script, or only block once per session. Claude Code also ends the turn after eight Stop hook continuations in a row.</p>
+  </details>
+  <details>
+    <summary>What is the difference between Stop and SessionEnd?</summary>
+    <p>Stop runs at the end of every turn. SessionEnd runs when the session ends, and it cannot block.</p>
+  </details>
+  <details>
+    <summary>What are good Claude Code hooks to start with?</summary>
+    <p>A Stop hook that runs your tests, a PostToolUse hook that formats edited files, and a Stop hook that saves where you left off. The <a href="/hooks/">hooks library</a> has tested scripts for each.</p>
+  </details>
+</section>
+<section class="nl-block" aria-labelledby="nl-heading-hook">
+  <p class="eyebrow">The Handoff · by Leftoff</p>
+  <h2 id="nl-heading-hook">Keep up with AI coding agents, once a week.</h2>
+  <p>A free weekly email: what changed in Claude Code, Cursor and Codex, one workflow or tool worth knowing, and one tip you can try the same day.</p>
+  <form class="nl-inline" method="post" action="/api/newsletter/subscribe">
+    <div class="nl-hp" aria-hidden="true">
+      <label>Leave this field empty <input type="text" name="bot-field" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <label class="nl-label" for="nl-email-hook">Email address</label>
+    <div class="nl-row">
+      <input id="nl-email-hook" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="you@company.com" />
+      <button type="submit">Subscribe</button>
+    </div>
+    <label class="nl-consent">
+      <input type="checkbox" name="consent" value="yes" required />
+      <span>Yes, send me The Handoff every week. I'll confirm by clicking a link in the first email. I can unsubscribe at any time.</span>
+    </label>
+    <p class="nl-small">We use your email only to send The Handoff. See the <a href="/privacy/">Privacy Policy</a>.</p>
+  </form>
+</section>
+<p class="fine">Related: <a href="/guides/claude-code-compaction-keep-your-place/">Claude Code /compact and auto-compact</a>, <a href="/guides/claude-code-sessions/">Claude Code sessions</a> and <a href="/compare/memory/">Claude Code memory tools compared</a>.</p>
+<p class="signoff">The Leftoff team</p>
+
+      <p class="fine"><a href="/hooks/">All hooks</a> · <a href="/guides/">Guides</a> · <a href="/">Back to Leftoff</a></p>
+    </main>
+
+    <footer>
+      <ul class="footer-social" aria-label="Leftoff on the web">
+        <li><a href="https://x.com/LeftoffAI" rel="me noopener" aria-label="Leftoff on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
+        <li><a href="https://www.tiktok.com/@leftoffai" rel="me noopener" aria-label="Leftoff on TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li>
+        <li><a href="https://github.com/Leftoff/leftoff" rel="me noopener" aria-label="Leftoff on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai" rel="me noopener" aria-label="leftoff-ai on npm"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a></li>
+      </ul>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/compare/claude-md/">vs CLAUDE.md</a></li>
+        <li><a href="/compare/claude-mem/">vs claude-mem</a></li>
+        <li><a href="/compare/cursor-rules/">vs Cursor rules</a></li>
+        <li><a href="/compare/memory/">Memory tools</a></li>
+        <li><a href="/hooks/">Claude Code hooks</a></li>
+        <li><a href="https://github.com/Leftoff/leftoff">GitHub</a></li>
+        <li><a href="https://www.npmjs.com/package/leftoff-ai">npm</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/newsletter/">Newsletter</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+      </ul>
+      <p>Leftoff. Local files, no account. MIT licensed.</p>
+    </footer>
+      <script type="module" src="/attribution.js"></script>
+      <script type="module" src="/copy.js"></script>
+  </body>
+</html>

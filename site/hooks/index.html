@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta property="article:published_time" content="2026-12-10" />
-    <meta property="article:modified_time" content="2026-12-10" />
+    <meta property="article:modified_time" content="2026-12-23" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@LeftoffAI" />
@@ -77,7 +77,7 @@
       "description": "Claude Code hooks you can copy: block rm -rf, protect .env, run tests on Stop, format with Prettier, desktop alerts and saving where you left off. All tested.",
       "url": "https://leftoffai.com/hooks/",
       "inLanguage": "en",
-      "dateModified": "2026-12-10",
+      "dateModified": "2026-12-23",
       "isPartOf": {
         "@id": "https://leftoffai.com/#website"
       },
@@ -264,7 +264,7 @@
       <p class="eyebrow">Hooks library</p>
       <h1>Claude Code hooks: 8 tested examples to copy</h1>
       <p class="deck">Claude Code hooks are commands that Claude Code runs automatically at set points, such as when a session starts, before a tool runs or when Claude finishes a turn. Below are 8 hooks you can paste into <code>.claude/settings.json</code>, and we tested each one by feeding it real hook input before publishing it here.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-10">December 10, 2026</time></p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-23">December 23, 2026</time></p>
 
 <div class="hook-filters" id="hook-filters" hidden>
   <label class="visually-hidden" for="hook-search">Search hooks</label>
@@ -474,6 +474,7 @@ exit 0
   </tbody>
 </table>
 <p>The full list of events and fields is in the <a href="https://code.claude.com/docs/en/hooks" rel="noopener">Claude Code hooks reference</a>.</p>
+<p>Stop hooks in depth: <a href="/hooks/claude-code-stop-hooks/">Claude Code Stop hooks, how they work, with examples</a> covers blocking, <code>stop_hook_active</code> and loops.</p>
 <h2>How we test every hook</h2>
 <ul>
   <li>Each script gets the JSON input Claude Code documents for its event, piped on stdin, in passing and failing cases.</li>

@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta property="article:published_time" content="2026-12-09" />
-    <meta property="article:modified_time" content="2026-12-09" />
+    <meta property="article:modified_time" content="2026-12-23" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@LeftoffAI" />
@@ -78,10 +78,10 @@
       "url": "https://leftoffai.com/compare/claude-mem/",
       "mainEntityOfPage": "https://leftoffai.com/compare/claude-mem/",
       "datePublished": "2026-12-09",
-      "dateModified": "2026-12-09",
+      "dateModified": "2026-12-23",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
-      "wordCount": 653,
+      "wordCount": 1561,
       "author": {
         "@id": "https://leftoffai.com/#org"
       },
@@ -122,10 +122,34 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "What is the difference between Leftoff and claude-mem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "claude-mem has an observer model capture what the agent does into a SQLite database on your machine. Leftoff keeps short markdown notes in your repo, written by the agent or you. Its free CLI makes no model calls."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is claude-mem free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The engine is open source under Apache-2.0 and runs on your machine. Writing the notes uses a model, which can cost plan usage or API credit unless you use a local model. Cloud Sync is a paid add-on, listed by Geekflare from $12 a month."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does claude-mem send telemetry?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Its README says anonymous usage analytics are on by default, and npx claude-mem telemetry disable turns them off. Its telemetry docs say prompts, source code and project names are never collected."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Is Leftoff a claude-mem alternative?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It solves the same problem in a different way. claude-mem captures observations with a model into a local database; Leftoff keeps short markdown notes in the repo with no model and no background process."
+            "text": "It solves the same problem a different way. If you want automatic capture and search over a long history, claude-mem fits better. If you want a short plan and decisions in git, Leftoff fits better."
           }
         },
         {
@@ -138,10 +162,10 @@
         },
         {
           "@type": "Question",
-          "name": "Can I move my claude-mem memories into Leftoff?",
+          "name": "Does Leftoff send telemetry?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, from a claude-mem JSON export with npx leftoff-ai import --claude-mem export.json. It previews first, writes with --write, and since 0.9.4 brings in every row that has text."
+            "text": "No. The free CLI sends no telemetry and makes no network calls for status, save and tidy."
           }
         }
       ]
@@ -189,32 +213,59 @@
       </nav>
     </header>
 
-    <main id="content" class="faq-page guide">
+        <main id="content" class="faq-page guide">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Leftoff</a> / <a href="/guides/">Guides</a></nav>
       <p class="eyebrow">Comparison</p>
       <h1>Leftoff vs claude-mem</h1>
-      <p class="deck">claude-mem captures what your agent does with an observer model and stores it as searchable observations in a local database, while Leftoff keeps a short plan, decisions and session notes as markdown in your repo, with no model or background process. Choose claude-mem for a deep automatic history, and Leftoff for a small note you can review in a pull request and share through git.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-09">December 9, 2026</time> · 5 min read</p>
+      <p class="deck">claude-mem and Leftoff both try to stop your coding agent from starting every session from zero, and they go about it differently. claude-mem runs a local worker that has a second model write notes about each tool call, and keeps them in a SQLite database in your home folder. Leftoff keeps the current plan and the decisions as plain markdown in <code>.handoff/</code> inside your repo, and its free CLI makes no model calls and sends no telemetry. Pick claude-mem if you want a deep history captured for you. Pick Leftoff if you want a small note you can read, review in a pull request and share through git.</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-23">December 23, 2026</time> · 7 min read</p>
 
-<p>claude-mem is a separate open-source project by Alex Newman. Everything we say about it here comes from its <a href="https://github.com/thedotmack/claude-mem" rel="noopener">README</a> and <a href="https://docs.claude-mem.ai/" rel="noopener">documentation</a>, read on December 9, 2026. It changes quickly, so check those pages for what it does today. Leftoff is our product, so weigh our side accordingly.</p>
+<p>claude-mem is a separate open-source project by Alex Newman. Everything we say about it here comes from its <a href="https://github.com/thedotmack/claude-mem" rel="noopener">README</a>, its <a href="https://docs.claude-mem.ai/" rel="noopener">documentation</a> and <a href="https://geekflare.com/open-source/claude-mem/" rel="noopener">Geekflare's review</a>, read on December 21, 2026. It ships new releases often (Geekflare lists v17.18.0 on December 21, 2026, and npm shows the same version), so check its own pages for what it does today. Leftoff is our product, so weigh our side accordingly.</p>
 
-<h2>How claude-mem works, per its README</h2>
+<h2>The short answer</h2>
+<table>
+  <thead>
+    <tr><th>Question</th><th>claude-mem</th><th>Leftoff</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Where does memory live?</td><td>SQLite database at <code>~/.claude-mem/claude-mem.db</code></td><td>Markdown files in <code>.handoff/</code> in your repo</td></tr>
+    <tr><td>Does it travel with git?</td><td>No, it stays on your machine unless you export or use Cloud Sync</td><td>Yes, you commit it with the code</td></tr>
+    <tr><td>Who writes the notes?</td><td>An observer model, automatically</td><td>The agent or you, prompted by hooks</td></tr>
+    <tr><td>Extra model calls?</td><td>Yes, to write observations and summaries</td><td>None in the free CLI</td></tr>
+    <tr><td>Background process?</td><td>A local worker managed by Bun</td><td>None</td></tr>
+    <tr><td>Telemetry</td><td>Anonymous usage analytics on by default, opt out with <code>npx claude-mem telemetry disable</code></td><td>None</td></tr>
+    <tr><td>Licence</td><td>Apache-2.0</td><td>MIT</td></tr>
+  </tbody>
+</table>
+
+<h2>How claude-mem works, per its docs</h2>
 <ul>
-  <li><strong>It captures automatically.</strong> Hooks hand each tool call to a local worker, and an observer agent turns that activity into short observations, with a summary when the session ends.</li>
-  <li><strong>It injects an index.</strong> A new session starts with a compact index of past observations, and the agent fetches full details only when it needs them. Injection starts from the second session in a project.</li>
-  <li><strong>It uses a model to take notes.</strong> You choose the provider: its hosted observer (a 30-day free trial that asks for a payment method), your own OpenRouter or Gemini key, or your Anthropic plan.</li>
-  <li><strong>Memory lives on your machine.</strong> By default it is in <code>~/.claude-mem</code>, in a SQLite database with full-text and vector search. Cloud sync and a team workspace are opt-in.</li>
-  <li><strong>It works with many agents,</strong> including Claude Code, Codex, Cursor and OpenCode, and it has a web viewer and a search skill.</li>
-  <li><strong>Licence and telemetry.</strong> Apache-2.0. Anonymous usage analytics are on by default, and <code>npx claude-mem telemetry disable</code> turns them off.</li>
+  <li><strong>It captures on its own.</strong> Hooks hand each tool call to a local worker, and an observer turns that activity into short observations, plus a summary when the session ends.</li>
+  <li><strong>A new session starts with a compact index</strong> of past observations, and the agent opens full details only when it needs them. Memory shows up from the second session in a project.</li>
+  <li><strong>The observer needs a model.</strong> You can pick Claude, Gemini, OpenRouter or an OpenAI-compatible endpoint, including local ones like Ollama.</li>
+  <li><strong>Storage is SQLite</strong> at <code>~/.claude-mem/claude-mem.db</code>, which holds the sessions, observations, summaries and both the keyword and semantic indexes.</li>
+  <li><strong>It can export.</strong> Its docs describe export scripts that write matching memories to a portable JSON file, and Leftoff can import that file.</li>
+  <li><strong>Anonymous usage analytics</strong> go to PostHog and are on by default. The docs say prompts, code, file paths and project names are never collected, and <code>DO_NOT_TRACK</code> turns it off too.</li>
 </ul>
+<p>Geekflare tested claude-mem 17.16.1 on December 20, 2026. Its listed cons match the docs on two points: the notes are written by a model, "which uses your plan or API credit", and "Usage analytics are on by default, and you have to turn them off." It also notes that releases come out almost daily.</p>
 
 <h2>How Leftoff works</h2>
 <ul>
-  <li><strong>Short notes, not a full record.</strong> Leftoff keeps four small markdown files in <code>.handoff/</code>: the plan, a brief, decisions with reasons, and recent sessions, each capped.</li>
-  <li><strong>In the repo.</strong> You commit the notes with the code, so they show up in pull requests and reach teammates through git.</li>
-  <li><strong>No model and no service.</strong> Hooks load the notes at session start and after compaction, and nudge the agent to write them back. The free CLI makes no model calls, runs no background process and sends no telemetry.</li>
-  <li><strong>Written by the agent or you.</strong> Leftoff records the files changed and commit subjects by itself, but the plan and the reasons come from the agent or from you.</li>
+  <li><strong>Four small markdown files in <code>.handoff/</code>:</strong> <code>NEXT.md</code> for the current plan, <code>BRIEF.md</code> for the project basics, <code>DECISIONS.md</code> for decisions with reasons, and <code>SESSIONS.md</code> for recent sessions. Each one is capped.</li>
+  <li><strong>They sit in the repo,</strong> so they show up in diffs and pull requests, and anyone who clones gets them.</li>
+  <li><strong>Hooks load the notes</strong> when a session starts and again after compaction. A Stop hook asks the agent to update them when code changed and the notes did not. It asks once per session.</li>
+  <li><strong>The free CLI runs no background worker and makes no model calls.</strong> It sends no telemetry, and the everyday commands run offline.</li>
+  <li><strong>The notes are only as good as what the agent writes.</strong> Leftoff records changed files and commit subjects on its own, but the plan and the reasons come from the agent or from you.</li>
 </ul>
+
+<h2>Files in git or a database on your machine</h2>
+<p>This is the difference that decides it for most people.</p>
+<p>With claude-mem, the memory is a database file in your home folder. That is fine on one machine, and it means the memory is not in the repo. A teammate who clones your project does not get it, and it will not appear in a pull request. Moving it takes an export, or Cloud Sync, which Geekflare lists from $12 a month.</p>
+<p>With Leftoff, the memory is markdown next to the code. You can read it, edit it by hand, and see what changed in <code>git diff</code>.</p>
+
+<h2>Cost of keeping notes</h2>
+<p>claude-mem's observer is a model call for the activity it records. That is what lets it capture without anyone writing notes, and it is also why Geekflare lists model cost as a con. You can point it at a local model to avoid paying a provider.</p>
+<p>Leftoff's free CLI never calls a model. The notes get written by the agent you are already talking to, when a hook asks it to, so the only tokens involved are part of your normal session.</p>
 
 <h2>Side by side</h2>
 <table>
@@ -222,25 +273,31 @@
     <tr><th></th><th>claude-mem</th><th>Leftoff</th></tr>
   </thead>
   <tbody>
-    <tr><td>What it keeps</td><td>Observations captured from every tool call</td><td>A short plan, brief, decisions and session log</td></tr>
-    <tr><td>Where</td><td>A database in <code>~/.claude-mem</code></td><td>Markdown in <code>.handoff/</code>, committed with the code</td></tr>
-    <tr><td>Who writes it</td><td>An observer model, automatically</td><td>The agent or you, prompted by hooks</td></tr>
-    <tr><td>Background process</td><td>A local worker</td><td>None</td></tr>
-    <tr><td>Model calls</td><td>Yes, through the provider you pick</td><td>None in the free CLI</td></tr>
-    <tr><td>Search</td><td>Full-text and vector search, web viewer</td><td><code>leftoff search</code> over the notes and their commits</td></tr>
-    <tr><td>Sharing</td><td>Opt-in cloud sync and team workspace</td><td>Git, or optional end-to-end encrypted Pro sync</td></tr>
+    <tr><td>What it keeps</td><td>Observations captured from tool calls, plus session summaries</td><td>A short plan, brief, decisions and session log</td></tr>
+    <tr><td>Where</td><td><code>~/.claude-mem</code> on your machine</td><td><code>.handoff/</code> in the repo</td></tr>
+    <tr><td>Shared through</td><td>Export to JSON, or paid Cloud Sync</td><td>Git, or optional end-to-end encrypted Pro sync</td></tr>
+    <tr><td>Search</td><td>Keyword and semantic search, local web viewer</td><td><code>leftoff search</code> over the notes</td></tr>
+    <tr><td>Agents</td><td>Claude Code, Codex, Cursor, OpenCode and 11 more, per its README</td><td>Claude Code, Cursor and Codex, plus tools that read AGENTS.md</td></tr>
+    <tr><td>Setup</td><td><code>npx claude-mem install</code>, then pick agents and a provider</td><td><code>npx leftoff-ai init</code></td></tr>
     <tr><td>Licence</td><td>Apache-2.0</td><td>MIT</td></tr>
   </tbody>
 </table>
 
 <h2>Which one fits</h2>
-<p>Pick claude-mem if you want a deep, searchable history of everything the agent did, captured without anyone writing notes, and you are fine with a worker process and a model doing the capture. Pick Leftoff if you want a short note of the plan and the decisions that you can read in a minute, review in a pull request and share through git, with nothing running in the background. Some people use both.</p>
+<p>Pick claude-mem if you want a long, searchable record of what the agent did, written without anyone asking, and you are fine running a worker and paying for the observer's model calls. For recalling a fix from last month, it does more than Leftoff.</p>
+<p>Pick Leftoff if you want the current plan and the reasons behind decisions in a file you can read in a minute, committed with the code, with nothing running in the background.</p>
+<p>You can use both. Some people keep the captured history in claude-mem and a short committed plan in Leftoff.</p>
 
-<h2>Moving between them</h2>
-<p>Leftoff can import a claude-mem JSON export: <code>npx leftoff-ai import --claude-mem export.json</code> shows a preview and writes only with <code>--write</code>. Since 0.9.4 every row with text comes in. The import reads the export file only and never changes claude-mem. The steps are in <a href="/guides/claude-mem-import/">moving from claude-mem to Leftoff</a>.</p>
+<h2>Moving from claude-mem</h2>
+<p>Leftoff reads a claude-mem JSON export:</p>
+<div class="code-wrap">
+<pre id="cm-import"><code>npx leftoff-ai import --claude-mem export.json</code></pre>
+<button type="button" class="code-copy" data-copy data-target="cm-import" aria-label="Copy the import command">Copy</button>
+</div>
+<p>It shows a preview first and writes only with <code>--write</code>. Since 0.9.4 it brings in every row that has text. It only reads the export file and never changes claude-mem. The steps are in <a href="/guides/claude-mem-import/">moving from claude-mem to Leftoff</a>.</p>
 
 <h2>What Leftoff does not do</h2>
-<p>It does not capture every tool call, and it has no vector search or web viewer. Its memory is only as good as the notes the agent writes, and stale notes give you stale context back.</p>
+<p>It does not capture every tool call, and it has no semantic search or web viewer. If the agent writes thin notes, you get thin context back. <code>leftoff check</code> warns when the notes drift from the repo, but someone still has to fix them.</p>
 
 <section class="get-started" aria-labelledby="get-started-claude-mem">
   <h2 id="get-started-claude-mem">Try it in your repo</h2>
@@ -250,26 +307,50 @@
     <button type="button" data-copy data-target="gs-claude-mem" aria-label="Copy the init command">Copy</button>
   </div>
   <p>Something not wired up? <code>npx leftoff-ai doctor</code> checks the setup and prints the exact fix.</p>
+  <p>If it saves you a recap, a star helps other developers find it. <a href="https://github.com/Leftoff/leftoff" rel="noopener">Star Leftoff on GitHub</a>.</p>
 </section>
 
 <section class="faq" id="questions">
   <h2>Common questions</h2>
   <details>
+    <summary>What is the difference between Leftoff and claude-mem?</summary>
+    <p>claude-mem has an observer model capture what the agent does into a SQLite database on your machine. Leftoff keeps short markdown notes in your repo, written by the agent or you. Its free CLI makes no model calls.</p>
+  </details>
+  <details>
+    <summary>Is claude-mem free?</summary>
+    <p>The engine is open source under Apache-2.0 and runs on your machine. Writing the notes uses a model, which can cost plan usage or API credit unless you use a local model. Cloud Sync is a paid add-on, listed by Geekflare from $12 a month.</p>
+  </details>
+  <details>
+    <summary>Does claude-mem send telemetry?</summary>
+    <p>Its README says anonymous usage analytics are on by default, and npx claude-mem telemetry disable turns them off. Its telemetry docs say prompts, source code and project names are never collected.</p>
+  </details>
+  <details>
     <summary>Is Leftoff a claude-mem alternative?</summary>
-    <p>It solves the same problem in a different way. claude-mem captures observations with a model into a local database; Leftoff keeps short markdown notes in the repo with no model and no background process.</p>
+    <p>It solves the same problem a different way. If you want automatic capture and search over a long history, claude-mem fits better. If you want a short plan and decisions in git, Leftoff fits better.</p>
   </details>
   <details>
     <summary>Can I use claude-mem and Leftoff together?</summary>
     <p>Yes. They do not conflict. Some people keep a captured history in claude-mem and a short, committed plan in Leftoff.</p>
   </details>
   <details>
-    <summary>Can I move my claude-mem memories into Leftoff?</summary>
-    <p>Yes, from a claude-mem JSON export with npx leftoff-ai import --claude-mem export.json. It previews first, writes with --write, and since 0.9.4 brings in every row that has text.</p>
+    <summary>Does Leftoff send telemetry?</summary>
+    <p>No. The free CLI sends no telemetry and makes no network calls for status, save and tidy.</p>
   </details>
 </section>
 
+<h2>Sources</h2>
+<p>Checked December 21, 2026:</p>
+<ul>
+  <li><a href="https://github.com/thedotmack/claude-mem" rel="noopener">claude-mem README</a></li>
+  <li><a href="https://docs.claude-mem.ai/telemetry" rel="noopener">claude-mem telemetry docs</a></li>
+  <li><a href="https://docs.claude-mem.ai/architecture/database" rel="noopener">claude-mem database docs</a></li>
+  <li><a href="https://docs.claude-mem.ai/usage/export-import" rel="noopener">claude-mem export and import docs</a></li>
+  <li><a href="https://geekflare.com/open-source/claude-mem/" rel="noopener">Geekflare claude-mem review</a></li>
+  <li><a href="https://github.com/Leftoff/leftoff" rel="noopener">Leftoff on GitHub</a></li>
+</ul>
+
 <p class="fine">More tools: <a href="/compare/memory/">Claude Code memory tools compared</a> adds Basic Memory, Serena and Claude Code auto memory to the table.</p>
-<p class="fine">Related: <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">AGENTS.md vs CLAUDE.md vs .cursor/rules vs a handoff file</a>, <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a> and <a href="/guides/claude-mem-import/">moving from claude-mem to Leftoff</a>. Compare: <a href="/compare/claude-md/">Leftoff vs a hand-maintained CLAUDE.md</a> and <a href="/compare/claude-mem/">Leftoff vs claude-mem</a> and <a href="/compare/cursor-rules/">Leftoff vs Cursor rules</a>. More in the <a href="/faq/">FAQ</a>.</p>
+<p class="fine">Related: <a href="/guides/claude-mem-alternatives/">claude-mem alternatives</a>, <a href="/guides/claude-mem-import/">moving from claude-mem to Leftoff</a>, <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">AGENTS.md vs CLAUDE.md vs .cursor/rules vs a handoff file</a> and <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a>. Compare: <a href="/compare/claude-md/">Leftoff vs a hand-maintained CLAUDE.md</a> and <a href="/compare/cursor-rules/">Leftoff vs Cursor rules</a>. More in the <a href="/faq/">FAQ</a>.</p>
 <p class="signoff">The Leftoff team</p>
 
       <p class="fine"><a href="/guides/">All guides</a> · <a href="/">Back to Leftoff</a> · <a href="https://www.npmjs.com/package/leftoff-ai">leftoff-ai on npm</a></p>

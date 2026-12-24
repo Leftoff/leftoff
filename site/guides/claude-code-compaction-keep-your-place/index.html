@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Leftoff AI. Your agents remember where you left off, shared in your repo." />
     <meta property="article:published_time" content="2026-12-04" />
-    <meta property="article:modified_time" content="2026-12-09" />
+    <meta property="article:modified_time" content="2026-12-23" />
     <meta property="article:author" content="The Leftoff team" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@LeftoffAI" />
@@ -78,7 +78,7 @@
       "url": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/",
       "mainEntityOfPage": "https://leftoffai.com/guides/claude-code-compaction-keep-your-place/",
       "datePublished": "2026-12-04",
-      "dateModified": "2026-12-09",
+      "dateModified": "2026-12-23",
       "inLanguage": "en",
       "image": "https://leftoffai.com/og.jpg",
       "wordCount": 923,
@@ -194,7 +194,7 @@
       <p class="eyebrow">Guide</p>
       <h1>Claude Code /compact and auto-compact: what survives and how to keep your place</h1>
       <p class="deck">When Claude Code compacts, either because you ran <code>/compact</code> or because auto-compact kicked in near the context limit, the conversation is replaced by a summary while files on disk such as <code>CLAUDE.md</code> are reloaded. Anything that lived only in the chat, like the current plan or an approach you rejected, can be lost, so write it to a file first and restore it with a <code>SessionStart</code> hook that matches <code>compact</code>.</p>
-      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-09">December 9, 2026</time> · 5 min read</p>
+      <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-23">December 23, 2026</time> · 5 min read</p>
 
 <p>You are two hours into a refactor when Claude Code compacts the conversation. The next reply is a little off. It re-reads a file it already understood, or proposes something you rejected an hour ago. Compaction is working as designed, but it is lossy. Knowing exactly what comes through it lets you keep your place.</p>
 
@@ -251,6 +251,28 @@
 }</pre>
 <p>That tells the summary what matters and puts your plan back in front of Claude straight away. The weak point is still the file: if <code>NEXT.md</code> is stale, you restore stale notes.</p>
 
+<section class="nl-block" aria-labelledby="nl-cta-guide-compaction-mid">
+  <p class="eyebrow">The Handoff · by Leftoff</p>
+  <h2 id="nl-cta-guide-compaction-mid">Keep your plan through compaction</h2>
+  <p>Subscribe to The Handoff and get the compaction survival kit when you confirm: the copy-paste PreCompact and SessionStart hooks, a NEXT.md template and a short checklist of what survives. Then one free email a week on what changed in Claude Code, Cursor, Codex and similar tools.</p>
+  <form class="nl-inline" method="post" action="/api/newsletter/subscribe">
+    <div class="nl-hp" aria-hidden="true">
+      <label>Leave this field empty <input type="text" name="bot-field" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <input type="hidden" name="source" value="guide-compaction-mid" />
+    <label class="nl-label" for="nl-email-guide-compaction-mid">Email address</label>
+    <div class="nl-row">
+      <input id="nl-email-guide-compaction-mid" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="you@company.com" />
+      <button type="submit">Send me the kit</button>
+    </div>
+    <label class="nl-consent">
+      <input type="checkbox" name="consent" value="yes" required />
+      <span>Yes, send me The Handoff every week. I'll confirm by clicking a link in the first email. I can unsubscribe at any time.</span>
+    </label>
+    <p class="nl-small">Double opt-in: nothing is sent until you confirm. We use your email only to send The Handoff. See the <a href="/privacy/">Privacy Policy</a>.</p>
+  </form>
+</section>
+
 <h2>The same thing with Leftoff</h2>
 <p>Leftoff wires both hooks for you, and adds a check that the notes are current before the summary runs. After <code>npx leftoff-ai init</code>, <code>.claude/settings.json</code> contains a <code>PreCompact</code> hook (matching <code>manual|auto</code>) and a <code>SessionStart</code> hook that includes the <code>compact</code> source.</p>
 <ul>
@@ -294,6 +316,27 @@
 </section>
 
 <p class="fine">More hooks to copy: the <a href="/hooks/">Claude Code hooks library</a>.</p>
+<section class="nl-block" aria-labelledby="nl-cta-guide-compaction-end">
+  <p class="eyebrow">The Handoff · by Leftoff</p>
+  <h2 id="nl-cta-guide-compaction-end">Get the compaction survival kit</h2>
+  <p>Copy-paste PreCompact and SessionStart hooks, a NEXT.md template and a checklist of what survives compaction, shown when you confirm. Plus The Handoff, a free weekly email on AI coding agents.</p>
+  <form class="nl-inline" method="post" action="/api/newsletter/subscribe">
+    <div class="nl-hp" aria-hidden="true">
+      <label>Leave this field empty <input type="text" name="bot-field" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <input type="hidden" name="source" value="guide-compaction-end" />
+    <label class="nl-label" for="nl-email-guide-compaction-end">Email address</label>
+    <div class="nl-row">
+      <input id="nl-email-guide-compaction-end" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="you@company.com" />
+      <button type="submit">Send me the kit</button>
+    </div>
+    <label class="nl-consent">
+      <input type="checkbox" name="consent" value="yes" required />
+      <span>Yes, send me The Handoff every week. I'll confirm by clicking a link in the first email. I can unsubscribe at any time.</span>
+    </label>
+    <p class="nl-small">Double opt-in: nothing is sent until you confirm. We use your email only to send The Handoff. See the <a href="/privacy/">Privacy Policy</a>.</p>
+  </form>
+</section>
 <p class="fine">Related: <a href="/guides/claude-code-remember-context-between-sessions/">how to make Claude Code remember context</a> and <a href="/guides/claude-md-vs-cursor-rules-vs-handoff-file/">CLAUDE.md vs .cursor/rules vs a handoff file</a>. Also: <a href="/guides/mcp-memory-server/">using Leftoff as an MCP memory server</a>. More in the <a href="/faq/">FAQ</a>. On Cursor? See <a href="/guides/cursor-keeps-losing-context-project-memory/">Cursor keeps losing context</a>. Compare: <a href="/compare/claude-md/">Leftoff vs a hand-maintained CLAUDE.md</a> and <a href="/compare/claude-mem/">Leftoff vs claude-mem</a>.</p>
 <p class="signoff">The Leftoff team</p>
 

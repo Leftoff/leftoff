@@ -48,6 +48,7 @@ export default defineConfig({
         hook6: resolve(rootDir, 'site/hooks/format-on-edit-prettier/index.html'),
         hook7: resolve(rootDir, 'site/hooks/desktop-notifications/index.html'),
         hook8: resolve(rootDir, 'site/hooks/log-session-end/index.html'),
+        hook9: resolve(rootDir, 'site/hooks/claude-code-stop-hooks/index.html'),
         notFound: resolve(rootDir, 'site/404.html'),
         privacy: resolve(rootDir, 'site/privacy/index.html'),
         terms: resolve(rootDir, 'site/terms/index.html'),
