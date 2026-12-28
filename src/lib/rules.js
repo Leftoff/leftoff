@@ -273,8 +273,9 @@ export function formatSyncRules(report, { fixCommand = 'npx leftoff-ai sync-rule
     return `${lines.join('\n')}\n`
   }
 
+  const statusWidth = Math.max(9, ...report.results.map((item) => item.status.length + 2))
   for (const item of report.results) {
-    lines.push(`${item.status.padEnd(9)}${item.file}`)
+    lines.push(`${item.status.padEnd(statusWidth)}${item.file}`)
   }
   if (report.sourceAction === 'seeded') {
     lines.push(`Edit ${report.source} going forward. Any custom lines outside the managed markers were preserved.`)

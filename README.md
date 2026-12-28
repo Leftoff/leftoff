@@ -248,6 +248,7 @@ node .handoff/leftoff.mjs check [--json]
 node .handoff/leftoff.mjs brief [--json]
 node .handoff/leftoff.mjs search <query>
 node .handoff/leftoff.mjs sync-rules [--check] [--json]
+node .handoff/leftoff.mjs trim-memory [--dry-run] [--check] [--undo]
 node .handoff/leftoff.mjs import
 node .handoff/leftoff.mjs export
 node .handoff/leftoff.mjs digest
@@ -265,6 +266,8 @@ node .handoff/leftoff.mjs tidy                            # rotate logs past the
 `import` reads memory that is already on this machine: a Memory heading in `CLAUDE.md`, Claude Code auto memory under `~/.claude/projects/<path>/memory/` (or `autoMemoryDirectory` in `.claude/settings.json`), a Cline `memory-bank/` folder, Cursor rules in `.cursor/rules` and `.cursorrules`, and a claude-mem JSON export named `claude-mem-export.json` or passed with `--claude-mem`. It prints a dry run unless you pass `--write`. Running it again replaces the same marked block. Nothing is cut off: long notes and every claude-mem row are brought in, split into parts of at most 4,000 characters, and `import` prints a warning if a file cannot be read, rows had no text, or the result is very large.
 
 `sync-rules` keeps shared project rules in one plain Markdown file (`.handoff/RULES.md`) and syncs a managed block (`<!-- leftoff:rules:start -->` ... `<!-- leftoff:rules:end -->`) into `CLAUDE.md`, `AGENTS.md`, and `.cursor/rules/leftoff-rules.mdc` without overwriting custom rules outside the markers. Pass `--check` in CI (exits non-zero on drift), `--json` for machine-readable output, or run `npx leftoff-ai doctor --fix` to repair drift automatically.
+
+`trim-memory` moves Claude Code `MEMORY.md` overflow (past the 200-line or 25 KB cap) into `.handoff/archive/claude-memory.md`, keeping `MEMORY.md` under the limit while archived notes stay searchable with `leftoff search` and `leftoff_search`. It saves a backup before writing and supports `--dry-run`, `--check`, `--undo`, `--file <path>`, and `--json`.
 
 `export` prints a short notes block for `AGENTS.md` and `CLAUDE.md`. It writes only with `--write`, and only inside `<!-- leftoff:notes -->` markers, so text outside that block stays put. A second write with the same notes changes nothing.
 

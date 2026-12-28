@@ -213,3 +213,24 @@ test('sync-rules gives plain-English errors for empty rules or unclosed markers,
     remove(dir)
   }
 })
+
+test('sync-rules keeps whitespace between status and filename when mixing unchanged and updated', async () => {
+  const dir = tempDir()
+  try {
+    const first = await run(dir, ['sync-rules'])
+    assert.equal(first.code, 0, first.err)
+
+    // Drift only AGENTS.md so CLAUDE.md stays unchanged while AGENTS.md is updated.
+    const agentsPath = path.join(dir, 'AGENTS.md')
+    fs.writeFileSync(agentsPath, fs.readFileSync(agentsPath, 'utf8').replace(RULES_MARK_END, '- drifted line\n' + RULES_MARK_END))
+
+    const mixed = await run(dir, ['sync-rules'])
+    assert.equal(mixed.code, 0, mixed.err)
+    assert.match(mixed.out, /unchanged\s+CLAUDE\.md/)
+    assert.match(mixed.out, /updated\s+AGENTS\.md/)
+    assert.match(mixed.out, /unchanged\s+\.cursor\/rules\/leftoff-rules\.mdc/)
+    assert.doesNotMatch(mixed.out, /unchanged\S/)
+  } finally {
+    remove(dir)
+  }
+})

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.9
+
+- Added `trim-memory` (`npx leftoff-ai trim-memory` and `node .handoff/leftoff.mjs trim-memory`) to move Claude Code `MEMORY.md` overflow (past the 200-line or 25 KB cap) into `.handoff/archive/claude-memory.md` while keeping a concise summary inside `MEMORY.md`. Nothing is lost: archived entries stay searchable via `leftoff search` and the MCP tool `leftoff_search`, a backup is saved before writing, and `--undo` restores the previous `MEMORY.md` and archive. Also supports `--dry-run`, `--check`, `--file <path>`, and `--json`, and `doctor` reports when `MEMORY.md` is over the limit.
+- Fixed: `sync-rules` output now keeps whitespace between the status column and filename when mixing `unchanged` and `updated` lines (previously printed `unchangedCLAUDE.md`).
+
 ## 0.9.8
 
 - Fixed: when `DECISIONS.md` went past its cap, the archived line in `.handoff/archive/decisions.md` kept only the heading and the `- Decision:` text, so the `- Why:` and `- Rejected:` notes were dropped from the archive. The archived line now keeps them: `- <date> — <title> — <decision> | Why: <why> | Rejected: <rejected>` (one line per decision, up to 600 characters). `search` and `leftoff_search` find an archived decision by words that only appeared in its Why or Rejected note. Decisions archived by older versions are not rewritten; their Why and Rejected text is still in git history (`git log -p .handoff/DECISIONS.md`).
