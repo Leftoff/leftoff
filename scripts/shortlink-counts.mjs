@@ -16,7 +16,7 @@ const args = process.argv.slice(2)
 const json = args.includes('--json')
 const daysArg = args.indexOf('--days')
 const days = daysArg >= 0 ? Math.max(1, Number(args[daysArg + 1]) || 14) : 14
-const LINKS = ['r', 'hn', 'x', 'x2', 'x3', 'tt', 'tt2', 'tt3']
+const LINKS = ['r', 'hn', 'x', 'x2', 'x3', 'tt', 'tt2', 'tt3', 'star-home', 'star-memory-guide']
 
 const store = getStore({ name: 'leftoff-shortlinks', siteID: SITE_ID, token })
 
@@ -43,11 +43,12 @@ const recent = Object.fromEntries(Object.entries(daily).filter(([d]) => d >= cut
 if (json) {
   console.log(JSON.stringify({ exact, running, daily: recent }, null, 2))
 } else {
-  console.log('link   clicks  humans  bots  running-counter')
+  const width = Math.max(5, ...LINKS.map(link => link.length))
+  console.log(`${'link'.padEnd(width + 1)} clicks  humans  bots  running-counter`)
   for (const link of LINKS) {
     const e = exact[link] || { clicks: 0, bots: 0 }
     const r = running[link]
-    console.log(`/${link.padEnd(5)} ${String(e.clicks).padStart(6)}  ${String(e.clicks - e.bots).padStart(6)}  ${String(e.bots).padStart(4)}  ${r ? r.count : 0}`)
+    console.log(`/${link.padEnd(width)} ${String(e.clicks).padStart(6)}  ${String(e.clicks - e.bots).padStart(6)}  ${String(e.bots).padStart(4)}  ${r ? r.count : 0}`)
   }
   console.log(`\nBy UTC day (last ${days} days), humans/bots:`)
   for (const [day, links] of Object.entries(recent)) {

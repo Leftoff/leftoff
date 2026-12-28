@@ -1379,6 +1379,30 @@ a.star-link {
   font-size: 0.82rem;
 }
 a.star-link:hover { background: rgba(198, 242, 77, 0.1); }
+.guide .guide-start-top { margin: 1.4rem 0 1.8rem; }
+.guide .guide-start-top > p:first-child { margin-top: 0; }
+.guide .guide-star { margin: 0.8rem 0 0; }
+.guide .guide-star a.star-link {
+  margin-left: 0;
+  padding: 0.65rem 1rem;
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #10140a;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.guide .guide-star .star-symbol { font-family: var(--sans, sans-serif); font-size: 1.1rem; line-height: 1; }
+.guide .guide-star a.star-link:hover { background: var(--lime); filter: brightness(1.08); }
+@media (max-width: 430px) {
+  .guide :is(.guide-start-top, .guide-install) .install { gap: 0.5rem; padding: 0.5rem 0.5rem 0.5rem 0.75rem; }
+  .guide :is(.guide-start-top, .guide-install) .install code { font-size: 0.8rem; white-space: nowrap; }
+  .guide :is(.guide-start-top, .guide-install) .install button { min-height: 44px; }
+}
+@media (max-width: 340px) {
+  .guide :is(.guide-start-top, .guide-install) .install { flex-wrap: wrap; }
+  .guide :is(.guide-start-top, .guide-install) .install code { flex: 1 1 100%; overflow-wrap: anywhere; }
+  .guide :is(.guide-start-top, .guide-install) .install button { margin-left: auto; min-height: 44px; }
+}
 
 /* Claude Code hooks library and memory comparison (Dec 10, 2026) */
 .hook-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.2rem 0 0.8rem; max-width: none; }

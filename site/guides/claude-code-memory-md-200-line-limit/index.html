@@ -193,7 +193,7 @@
         </div>
         <a href="/#pro">Pricing</a>
         <a href="/faq/">FAQ</a>
-        <a class="nav-gh" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star on GitHub</a>
+        <a class="nav-gh" href="/star-memory-guide" rel="noopener">★ Star on GitHub</a>
       </nav>
     </header>
 
@@ -203,6 +203,16 @@
       <h1>Claude Code MEMORY.md 200-line limit: what loads and what to do</h1>
       <p class="deck">Claude Code loads only the first 200 lines or 25KB of <code>MEMORY.md</code> when a session starts, so anything below that line is not in context. Keep <code>MEMORY.md</code> a short index that points at topic files, and put rules Claude must always follow in <code>CLAUDE.md</code> instead.</p>
       <p class="byline">By The Leftoff team · Updated <time datetime="2026-12-24">December 24, 2026</time> · 6 min read</p>
+
+<section class="get-started guide-start-top" aria-label="Install Leftoff or star it on GitHub">
+  <p><strong>Want to try Leftoff?</strong> It's free and keeps your project's working memory in your repo. Install it with:</p>
+  <div class="install">
+    <code id="gs-memory-md-top-install"><span class="prompt" aria-hidden="true">$ </span>npm i -g leftoff-ai</code>
+    <button type="button" data-copy data-target="gs-memory-md-top-install" aria-label="Copy the install command">Copy</button>
+  </div>
+  <p>Then run <code>leftoff init</code> in your project.</p>
+  <p class="guide-star"><a class="star-link" href="/star-memory-guide" rel="noopener"><span class="star-symbol" aria-hidden="true">★</span> Star on GitHub</a></p>
+</section>
 
 <p>You told Claude Code something weeks ago, it said it would remember, and now it acts like it never heard. If your auto memory has grown, there is a simple reason: Claude Code only loads the start of <code>MEMORY.md</code>. Everything after the cutoff stays on disk, but it is not in the session.</p>
 
@@ -267,15 +277,21 @@
 <h2>What it does not do</h2>
 <p>Leftoff does not summarize your sessions with a background model. Claude writes the notes when a hook or the <code>/leftoff</code> command asks it to, or you run <code>save</code> yourself. At the end of a session it also records the files changed, commit subjects and a test result, with no model and nothing leaving your machine. The CLI is free, with no account.</p>
 
-<section class="get-started" aria-labelledby="get-started-memory-md">
+<section class="get-started guide-install" aria-labelledby="get-started-memory-md">
   <h2 id="get-started-memory-md">Try it in your repo</h2>
-  <p>Free and MIT licensed. No account, no API key. Run it from the root of your project:</p>
+  <p>Free and MIT licensed. No account, no API key. Install Leftoff:</p>
+  <div class="install">
+    <code id="gs-memory-md-install"><span class="prompt" aria-hidden="true">$ </span>npm i -g leftoff-ai</code>
+    <button type="button" data-copy data-target="gs-memory-md-install" aria-label="Copy the install command">Copy</button>
+  </div>
+  <p>Then run <code>leftoff init</code> from the root of your project. Or skip the install:</p>
   <div class="install">
     <code id="gs-memory-md"><span class="prompt" aria-hidden="true">$ </span>npx leftoff-ai init</code>
     <button type="button" data-copy data-target="gs-memory-md" aria-label="Copy the init command">Copy</button>
   </div>
   <p>Something not wired up? <code>npx leftoff-ai doctor</code> checks the setup and prints the exact fix.</p>
-  <p class="star-ask">If it saves you a recap, a star helps other developers find it. <a class="star-link" href="https://github.com/Leftoff/leftoff" rel="noopener">★ Star Leftoff on GitHub</a></p>
+  <p class="star-ask">If it saves you a recap, a star helps other developers find it.</p>
+  <p class="guide-star"><a class="star-link" href="/star-memory-guide" rel="noopener"><span class="star-symbol" aria-hidden="true">★</span> Star on GitHub</a></p>
 </section>
 
 <section class="faq" id="questions">

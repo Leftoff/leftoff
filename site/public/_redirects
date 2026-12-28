@@ -21,3 +21,6 @@ http://leftoffai.com/* https://leftoffai.com/:splat 301!
 /manifest.webmanifest /site.webmanifest 301
 /pricing /#pro 301
 /pricing/ /#pro 301
+# GitHub star links. The shortlinks edge function counts clicks; these are fallbacks.
+/star-home https://github.com/Leftoff/leftoff 302!
+/star-memory-guide https://github.com/Leftoff/leftoff 302!

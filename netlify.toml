@@ -200,6 +200,18 @@
   force = true
 
 
+[[redirects]]
+  from = "/star-home"
+  to = "https://github.com/Leftoff/leftoff"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/star-memory-guide"
+  to = "https://github.com/Leftoff/leftoff"
+  status = 302
+  force = true
+
 # The Handoff newsletter: keep the post-signup status pages out of search results.
 [[headers]]
   for = "/newsletter/check-email/*"
