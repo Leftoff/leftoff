@@ -245,6 +245,14 @@
         },
         {
           "@type": "Question",
+          "name": "Do archived decisions stay searchable with their Why and Rejected notes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, from 0.9.8. DECISIONS.md keeps 15 full entries by default. When it goes over that, save, tidy and the session-start hook move the oldest decisions into .handoff/archive/decisions.md, one line each, and that line keeps the Why and Rejected notes. leftoff search and the MCP tool leftoff_search find an archived decision by words that only appeared in its Why or Rejected note. Each archived line holds up to 600 characters, so a very long note can be cut off. Decisions archived by older versions are not rewritten, but if they were committed, their Why and Rejected text is still in git log -p .handoff/DECISIONS.md."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "How does importing and exporting memory work?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -545,6 +553,10 @@ node .handoff/leftoff.mjs tidy</pre>
         <details>
           <summary>Can I search my old notes?</summary>
           <p><code>leftoff search</code> looks through <code>.handoff</code>, the archive, and the commit subjects that touched <code>.handoff</code>. Every word has to appear, and a quoted query is one phrase, for example <code>npx leftoff-ai search "why we dropped Prisma"</code>. <code>--json</code> prints the hits. There is no index, and nothing is uploaded. The MCP tool <code>leftoff_search</code> does the same for your agent.</p>
+        </details>
+        <details>
+          <summary>Do archived decisions stay searchable with their Why and Rejected notes?</summary>
+          <p>Yes, from 0.9.8. <code>DECISIONS.md</code> keeps 15 full entries by default. When it goes over that, <code>save</code>, <code>tidy</code> and the session-start hook move the oldest decisions into <code>.handoff/archive/decisions.md</code>, one line each, and that line keeps the Why and Rejected notes. <code>leftoff search</code> and the MCP tool <code>leftoff_search</code> find an archived decision by words that only appeared in its Why or Rejected note. Each archived line holds up to 600 characters, so a very long note can be cut off. Decisions archived by older versions are not rewritten, but if they were committed, their Why and Rejected text is still in <code>git log -p .handoff/DECISIONS.md</code>.</p>
         </details>
         <details>
           <summary>How does importing and exporting memory work?</summary>
