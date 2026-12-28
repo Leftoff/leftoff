@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.8
+
+- Fixed: when `DECISIONS.md` went past its cap, the archived line in `.handoff/archive/decisions.md` kept only the heading and the `- Decision:` text, so the `- Why:` and `- Rejected:` notes were dropped from the archive. The archived line now keeps them: `- <date> — <title> — <decision> | Why: <why> | Rejected: <rejected>` (one line per decision, up to 600 characters). `search` and `leftoff_search` find an archived decision by words that only appeared in its Why or Rejected note. Decisions archived by older versions are not rewritten; their Why and Rejected text is still in git history (`git log -p .handoff/DECISIONS.md`).
+- `search` and `leftoff_search` show up to 600 characters of a matching line (was 200), and a longer line is shown around the match, so the part that matched stays visible.
+
 ## 0.9.7
 
 - Added `sync-rules` (`npx leftoff-ai sync-rules` and `node .handoff/leftoff.mjs sync-rules`) to keep shared project rules in one plain Markdown file (`.handoff/RULES.md`) and sync a managed block (`<!-- leftoff:rules:start -->` ... `<!-- leftoff:rules:end -->`) into `CLAUDE.md`, `AGENTS.md`, and `.cursor/rules/leftoff-rules.mdc` without overwriting custom content outside the markers.

@@ -173,12 +173,26 @@ export function summarizeSession(entry) {
   return `- ${line}`.slice(0, 220)
 }
 
+// Archived decisions keep one line each, but the line keeps the reason and the
+// rejected options too, so `search` can still find them after rotation.
+const ARCHIVE_DECISION_MAX = 600
+
 export function summarizeDecision(entry) {
-  const title = entry.split('\n')[0].replace(/^##\s*/, '').trim()
-  const decision = entry.split('\n').map((line) => line.trim()).find((line) => line.startsWith('- Decision:'))
-  const rest = decision ? decision.replace(/^- Decision:\s*/, '').trim() : ''
-  const line = rest ? `${title} — ${rest}` : title
-  return `- ${line}`.slice(0, 220)
+  const lines = entry.split('\n').map((line) => line.trim())
+  const title = lines[0].replace(/^##\s*/, '').trim()
+  const field = (label) => {
+    const found = lines.find((line) => line.startsWith(`- ${label}:`))
+    return found ? found.slice(label.length + 3).replace(/\s+/g, ' ').trim() : ''
+  }
+  const decision = field('Decision')
+  const why = field('Why')
+  const rejected = field('Rejected')
+  let line = decision ? `${title} — ${decision}` : title
+  if (why) line += ` | Why: ${why}`
+  if (rejected) line += ` | Rejected: ${rejected}`
+  line = `- ${line}`
+  if (line.length > ARCHIVE_DECISION_MAX) line = `${line.slice(0, ARCHIVE_DECISION_MAX - 1).trimEnd()}…`
+  return line
 }
 
 function appendArchive(existing, title, lines) {

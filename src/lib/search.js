@@ -18,6 +18,21 @@ function matches(line, terms) {
   return terms.every((term) => lower.includes(term))
 }
 
+const SNIPPET_MAX = 600
+
+// Show the whole line when it fits. A longer line is cut around the first match,
+// so the part that matched (for example a Rejected note) is still visible.
+function snippet(line, terms) {
+  if (line.length <= SNIPPET_MAX) return line
+  const lower = line.toLowerCase()
+  const found = terms.map((term) => lower.indexOf(term)).filter((index) => index >= 0)
+  const at = found.length ? Math.min(...found) : 0
+  let start = Math.max(0, at - 120)
+  if (start + SNIPPET_MAX > line.length) start = Math.max(0, line.length - SNIPPET_MAX)
+  const end = Math.min(line.length, start + SNIPPET_MAX)
+  return `${start > 0 ? '…' : ''}${line.slice(start, end)}${end < line.length ? '…' : ''}`
+}
+
 function walk(dir, hits, terms, root, limit) {
   if (hits.length >= limit || !fs.existsSync(dir)) return
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -38,7 +53,7 @@ function walk(dir, hits, terms, root, limit) {
       hits.push({
         where: path.relative(root, full).split(path.sep).join('/'),
         line: index + 1,
-        text: trimmed.slice(0, 200),
+        text: snippet(trimmed, terms),
       })
     })
   }
