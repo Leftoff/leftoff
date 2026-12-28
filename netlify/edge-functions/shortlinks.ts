@@ -20,6 +20,8 @@ export const TARGETS: Record<string, string> = {
   tt: "/?utm_source=tiktok&utm_medium=video&utm_campaign=profile",
   tt2: "/?utm_source=tiktok&utm_medium=video&utm_campaign=clip2",
   tt3: "/?utm_source=tiktok&utm_medium=video&utm_campaign=clip3",
+  "star-home": "https://github.com/Leftoff/leftoff",
+  "star-memory-guide": "https://github.com/Leftoff/leftoff",
 };
 
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|curl|wget|python|go-http|headless|lighthouse|monitor/i;
@@ -69,5 +71,5 @@ export default async (req: Request, context: any) => {
 };
 
 export const config = {
-  path: ["/r", "/r/", "/hn", "/hn/", "/x", "/x/", "/x2", "/x2/", "/x3", "/x3/", "/tt", "/tt/", "/tt2", "/tt2/", "/tt3", "/tt3/"],
+  path: ["/r", "/r/", "/hn", "/hn/", "/x", "/x/", "/x2", "/x2/", "/x3", "/x3/", "/tt", "/tt/", "/tt2", "/tt2/", "/tt3", "/tt3/", "/star-home", "/star-home/", "/star-memory-guide", "/star-memory-guide/"],
 };
