@@ -22,6 +22,7 @@ import {
 import { readSaveStdin, runMcp } from './hooks/mcp.mjs'
 import { runProCommand } from './hooks/pro.mjs'
 import { runTeamCommand } from './hooks/team.mjs'
+import { formatTrimMemory, trimMemory, undoTrimMemory } from './hooks/memory-overflow.mjs'
 import { formatSyncRules, syncRules } from './hooks/rules.mjs'
 import {
   commandHelp,
@@ -47,6 +48,7 @@ Usage
   ${LOCAL_CMD} import [--write]
   ${LOCAL_CMD} export [--write]
   ${LOCAL_CMD} sync-rules [--check] [--json]
+  ${LOCAL_CMD} trim-memory [--dry-run] [--check] [--undo] [--file <path>] [--json]
   ${LOCAL_CMD} digest [--daily]
   ${LOCAL_CMD} doctor
   ${LOCAL_CMD} save --did "what changed" --next "what is next"
@@ -123,7 +125,7 @@ function asList(value) {
 const KNOWN_FLAGS = new Set([
   'help', 'h', 'json', 'yes', 'fix', 'write', 'daily', 'did', 'title', 'next', 'now',
   'blocked', 'dont', 'files', 'decision', 'why', 'rejected', 'recovery', 'agents', 'claude',
-  'email', 'claude-mem', 'no-color', 'color', 'body', 'status', 'no-license', 'network-error', 'force', 'check',
+  'email', 'claude-mem', 'no-color', 'color', 'body', 'status', 'no-license', 'network-error', 'force', 'check', 'dry-run', 'undo', 'file',
 ])
 // Team invite flags: `team invite --expires 7d`, `team remove <member> --rotate`.
 for (const flag of ['expires', 'rotate']) KNOWN_FLAGS.add(flag)
@@ -229,6 +231,28 @@ async function main() {
       if (flags.json) log(JSON.stringify(report, null, 2))
       else log(formatSyncRules(report, { fixCommand: `${INIT_CMD} sync-rules` }).trimEnd())
       return report.inSync ? 0 : 1
+    }
+    if (command === 'trim-memory') {
+      const file = typeof flags.file === 'string' ? flags.file : undefined
+      const cmdLabel = `${LOCAL_CMD} trim-memory`
+      const searchLabel = `${LOCAL_CMD} search`
+      if (flags.undo) {
+        const report = undoTrimMemory(root, { file })
+        if (flags.json) log(JSON.stringify(report, null, 2))
+        else log(formatTrimMemory(report, { command: cmdLabel, searchCommand: searchLabel }).trimEnd())
+        return report.restored ? 0 : 1
+      }
+      const report = trimMemory(root, {
+        file,
+        dryRun: Boolean(flags['dry-run']),
+        check: Boolean(flags.check),
+      })
+      if (flags.json) log(JSON.stringify(report, null, 2))
+      else if (report.status === 'missing' && report.explicit) warn(formatTrimMemory(report, { command: cmdLabel, searchCommand: searchLabel }).trimEnd())
+      else log(formatTrimMemory(report, { command: cmdLabel, searchCommand: searchLabel }).trimEnd())
+      if (report.status === 'missing' && report.explicit) return 1
+      if (report.status === 'check-failed') return 1
+      return 0
     }
     if (command === 'export') {
       const targets = []

@@ -26,6 +26,7 @@ import { runTeamCommand, teamDoctorChecks } from './hook/team.js'
 import { hintsEnabled, setHints, takeHint, takeNewsletterLine } from './hook/tips.js'
 import { CODEX_GLOBAL_NOTE, WINDSURF_LEGACY_NOTE, formatMcpNotes, installMcp } from './mcp/install.js'
 import { detectCodex, detectWindsurf } from './lib/tools.js'
+import { formatTrimMemory, trimMemory, undoTrimMemory } from './lib/memory-overflow.js'
 import { formatSyncRules, inspectRulesSync, syncRules } from './lib/rules.js'
 import {
   commandHelp,
@@ -59,6 +60,7 @@ Usage
   ${LOCAL_CMD} import [--write]
   ${LOCAL_CMD} export [--write]
   ${LOCAL_CMD} sync-rules [--check] [--json]
+  ${LOCAL_CMD} trim-memory [--dry-run] [--check] [--undo] [--file <path>] [--json]
   ${LOCAL_CMD} digest [--daily]
   ${LOCAL_CMD} doctor [--fix]
   ${LOCAL_CMD} save --did "what changed" --next "what is next"
@@ -279,7 +281,7 @@ const KNOWN_FLAGS = new Set([
   'help', 'h', 'version', 'v', 'json', 'yes', 'fix', 'mcp', 'digest', 'write', 'daily',
   'did', 'title', 'next', 'now', 'blocked', 'dont', 'files', 'decision', 'why', 'rejected',
   'recovery', 'agents', 'claude', 'email', 'claude-mem', 'no-color', 'color',
-  'body', 'status', 'no-license', 'network-error', 'force', 'codex', 'windsurf', 'check',
+  'body', 'status', 'no-license', 'network-error', 'force', 'codex', 'windsurf', 'check', 'dry-run', 'undo', 'file',
 ])
 
 function unknownFlag(flags) {
@@ -521,6 +523,31 @@ export async function main(argv = [], options = {}) {
       if (flags.json) log(JSON.stringify(report, null, 2))
       else log(formatSyncRules(report, { fixCommand: `${INIT_CMD} sync-rules` }).trimEnd())
       return report.inSync ? 0 : 1
+    }
+    if (command === 'trim-memory') {
+      const home = options.env && 'HOME' in options.env ? options.env.HOME : undefined
+      const file = typeof flags.file === 'string' ? flags.file : undefined
+      const cmdLabel = `${INIT_CMD} trim-memory`
+      const searchLabel = `${INIT_CMD} search`
+      if (flags.undo) {
+        const report = undoTrimMemory(cwd, { file, home })
+        if (flags.json) log(JSON.stringify(report, null, 2))
+        else log(formatTrimMemory(report, { command: cmdLabel, searchCommand: searchLabel }).trimEnd())
+        return report.restored ? 0 : 1
+      }
+      const report = trimMemory(cwd, {
+        file,
+        home,
+        dryRun: Boolean(flags['dry-run']),
+        check: Boolean(flags.check),
+        now: options.now,
+      })
+      if (flags.json) log(JSON.stringify(report, null, 2))
+      else if (report.status === 'missing' && report.explicit) warn(formatTrimMemory(report, { command: cmdLabel, searchCommand: searchLabel }).trimEnd())
+      else log(formatTrimMemory(report, { command: cmdLabel, searchCommand: searchLabel }).trimEnd())
+      if (report.status === 'missing' && report.explicit) return 1
+      if (report.status === 'check-failed') return 1
+      return 0
     }
     if (command === 'export') {
       const targets = []

@@ -98,8 +98,11 @@ function installHooks(root, actions, warnings) {
   actions.push({ file: path.join(destDir, 'mcp.mjs'), action: writeManaged(path.join(destDir, 'mcp.mjs'), mcpSrc) })
   const rulesSrc = fs.readFileSync(path.join(HOOK_SOURCE, '..', 'lib', 'rules.js'), 'utf8')
   actions.push({ file: path.join(destDir, 'rules.mjs'), action: writeManaged(path.join(destDir, 'rules.mjs'), rulesSrc) })
+  const memoryOverflowSrc = fs.readFileSync(path.join(HOOK_SOURCE, '..', 'lib', 'memory-overflow.js'), 'utf8')
+  actions.push({ file: path.join(destDir, 'memory-overflow.mjs'), action: writeManaged(path.join(destDir, 'memory-overflow.mjs'), memoryOverflowSrc) })
   const guideSrc = fs.readFileSync(path.join(HOOK_SOURCE, '..', 'lib', 'guide.js'), 'utf8')
     .replaceAll("from './rules.js'", "from './rules.mjs'")
+    .replaceAll("from './memory-overflow.js'", "from './memory-overflow.mjs'")
   actions.push({ file: path.join(destDir, 'guide.mjs'), action: writeManaged(path.join(destDir, 'guide.mjs'), guideSrc) })
   if (hookOwned || engineOwned) {
     actions.push({ file: hookFile, action: 'skipped' }, { file: engineFile, action: 'skipped' })

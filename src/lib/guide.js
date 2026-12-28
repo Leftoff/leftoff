@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { inspectMemoryOverflow, formatBytes } from './memory-overflow.js'
 import { inspectRulesSync } from './rules.js'
 
 function isInitialized(dir) {
@@ -10,7 +11,7 @@ function isInitialized(dir) {
 
 export const COMMANDS = [
   'init', 'mcp', 'status', 'check', 'brief', 'search', 'import', 'export',
-  'digest', 'save', 'handoff', 'tidy', 'login', 'logout', 'sync', 'sync-rules', 'team', 'doctor',
+  'digest', 'save', 'handoff', 'tidy', 'trim-memory', 'login', 'logout', 'sync', 'sync-rules', 'team', 'doctor',
 ]
 
 const HELP = {
@@ -49,6 +50,13 @@ const HELP = {
 
   npx leftoff-ai sync-rules
   npx leftoff-ai sync-rules --check   # exit non-zero if any rule file has drifted`,
+  'trim-memory': `Move Claude Code MEMORY.md overflow (over 200 lines or 25 KB) into .handoff/archive/claude-memory.md so notes stay searchable with \`leftoff search\` and \`leftoff_search\`. Saves a backup before writing.
+
+  npx leftoff-ai trim-memory
+  npx leftoff-ai trim-memory --dry-run
+  npx leftoff-ai trim-memory --check
+  npx leftoff-ai trim-memory --undo
+  npx leftoff-ai trim-memory --file /path/to/MEMORY.md`,
   digest: `Print a weekly brief from notes already in the repo.
 
   npx leftoff-ai digest
@@ -82,7 +90,7 @@ export function commandHelp(name) {
 const FLAGS = [
   'help', 'json', 'yes', 'fix', 'mcp', 'digest', 'write', 'daily', 'did', 'title',
   'next', 'now', 'blocked', 'dont', 'files', 'decision', 'why', 'rejected', 'recovery', 'force',
-  'codex', 'windsurf', 'check',
+  'codex', 'windsurf', 'check', 'dry-run', 'undo', 'file',
 ]
 
 export function suggestCommand(input) {
@@ -215,7 +223,7 @@ Email is optional, through your own Resend account:
 `
 }
 
-export function inspectDoctor(dir, { version, nodeVersion = process.versions.node } = {}) {
+export function inspectDoctor(dir, { version, nodeVersion = process.versions.node, home } = {}) {
   const checks = []
   const major = Number(String(nodeVersion).split('.')[0])
   checks.push(major >= 18
@@ -305,6 +313,17 @@ export function inspectDoctor(dir, { version, nodeVersion = process.versions.nod
       } else {
         checks.push({ id: 'rules', ok: true, level: 'info', title: 'Rules in .handoff/RULES.md are not synced yet', detail: 'Edit .handoff/RULES.md and run npx leftoff-ai sync-rules to update CLAUDE.md, AGENTS.md, and .cursor/rules/leftoff-rules.mdc.' })
       }
+    }
+
+    const memCheck = inspectMemoryOverflow(project, home !== undefined ? { home } : {})
+    if (memCheck.status === 'over-limit') {
+      checks.push({
+        id: 'claude-memory',
+        ok: true,
+        level: 'info',
+        title: `Claude Code MEMORY.md is over the 200-line / 25 KB limit (${memCheck.before.lines} lines, ${formatBytes(memCheck.before.bytes)})`,
+        detail: 'Run npx leftoff-ai trim-memory to move overflow into .handoff/archive/claude-memory.md with a backup.',
+      })
     }
 
     const digest = readText(path.join(project, '.github', 'workflows', 'leftoff-digest.yml'))
